@@ -33,10 +33,12 @@
         "Las URLs consultadas quedan indexadas con 'run rag index_urls --urls ...' y 'run rag search' las encuentra",
         "./init.sh termina con ENTORNO LISTO"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "SCOPE-001"
-      ]
+      ],
+      "closed": "2026-10-18",
+      "touched_files": []
     },
     {
       "id": "EDA-001",
