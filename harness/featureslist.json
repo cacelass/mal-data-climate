@@ -4,20 +4,22 @@
   "project": "mal-data-climate",
   "features": [
     {
-  "id": "SCOPE-001",
-  "title": "Definir qué se quiere resolver",
-  "description": "Antes de tocar un dato: escribir qué pregunta responde este proyecto, cómo se mide que la respuesta es buena, con qué datos se cuenta y cuándo se da por terminado. Es la feature que da rumbo a todas las demás — sin un criterio de éxito numérico, ninguna decisión posterior (qué modelo, qué features, cuándo parar) se toma sobre otra cosa que no sea intuición. Al arrancar un proyecto recién generado, `harness next` propone `plan scope`: la entrevista de arranque que construye el spec y siembra el backlog en orden lógico.",
-  "acceptance_criteria": [
-    "references/00-objetivo.md existe y se construyó con `plan scope` (entrevista: pregunta, métrica, datos, parada, usuarios, alcance, riesgos)",
-    "Existe references/00-objetivo.md con cuatro apartados: pregunta a responder, métrica de éxito, datos de partida y criterio de parada",
-    "La métrica de éxito es un número con umbral (p. ej. 'F1 macro >= 0.80 en validación'), no 'que funcione bien'",
-    "El criterio de parada dice explícitamente qué resultado haría replantear o abandonar el proyecto",
-    "El backlog queda sembrado en orden lógico (SCOPE-001 → RESEARCH-001 → EDA-001 → DATA-001 → FEAT-001 → MODEL-001 y las propuestas)",
-    "El README describe el objetivo en una frase propia, no con el texto de la plantilla",
-    "./init.sh termina con ENTORNO LISTO"
-  ],
-  "status": "pending",
-  "depends_on": []
+      "id": "SCOPE-001",
+      "title": "Definir qué se quiere resolver",
+      "description": "Antes de tocar un dato: escribir qué pregunta responde este proyecto, cómo se mide que la respuesta es buena, con qué datos se cuenta y cuándo se da por terminado. Es la feature que da rumbo a todas las demás — sin un criterio de éxito numérico, ninguna decisión posterior (qué modelo, qué features, cuándo parar) se toma sobre otra cosa que no sea intuición. Al arrancar un proyecto recién generado, `harness next` propone `plan scope`: la entrevista de arranque que construye el spec y siembra el backlog en orden lógico.",
+      "acceptance_criteria": [
+        "references/00-objetivo.md existe y se construyó con `plan scope` (entrevista: pregunta, métrica, datos, parada, usuarios, alcance, riesgos)",
+        "Existe references/00-objetivo.md con cuatro apartados: pregunta a responder, métrica de éxito, datos de partida y criterio de parada",
+        "La métrica de éxito es un número con umbral (p. ej. 'F1 macro >= 0.80 en validación'), no 'que funcione bien'",
+        "El criterio de parada dice explícitamente qué resultado haría replantear o abandonar el proyecto",
+        "El backlog queda sembrado en orden lógico (SCOPE-001 → RESEARCH-001 → EDA-001 → DATA-001 → FEAT-001 → MODEL-001 y las propuestas)",
+        "El README describe el objetivo en una frase propia, no con el texto de la plantilla",
+        "./init.sh termina con ENTORNO LISTO"
+      ],
+      "status": "done",
+      "depends_on": [],
+      "closed": "2026-10-18",
+      "touched_files": []
     },
     {
       "id": "RESEARCH-001",
@@ -32,7 +34,9 @@
         "./init.sh termina con ENTORNO LISTO"
       ],
       "status": "pending",
-      "depends_on": ["SCOPE-001"]
+      "depends_on": [
+        "SCOPE-001"
+      ]
     },
     {
       "id": "EDA-001",
@@ -47,7 +51,9 @@
         "./init.sh termina con ENTORNO LISTO"
       ],
       "status": "pending",
-      "depends_on": ["RESEARCH-001"]
+      "depends_on": [
+        "RESEARCH-001"
+      ]
     },
     {
       "id": "DATA-001",
@@ -60,7 +66,9 @@
         "Los hallazgos quedan escritos en harness/progress/ y en la documentación del proyecto"
       ],
       "status": "pending",
-      "depends_on": ["EDA-001"]
+      "depends_on": [
+        "EDA-001"
+      ]
     },
     {
       "id": "FEAT-001",
@@ -73,7 +81,9 @@
         "El escalado/encoding se ajusta solo con datos de train"
       ],
       "status": "pending",
-      "depends_on": ["DATA-001"]
+      "depends_on": [
+        "DATA-001"
+      ]
     },
     {
       "id": "MODEL-001",
@@ -87,7 +97,9 @@
         "make test pasa y la cobertura no baja"
       ],
       "status": "pending",
-      "depends_on": ["FEAT-001"]
+      "depends_on": [
+        "FEAT-001"
+      ]
     },
     {
       "id": "QA-001",
@@ -142,7 +154,9 @@
       "priority": "high",
       "effort": "medium",
       "status": "pending",
-      "depends_on": ["CLIMATE-001"],
+      "depends_on": [
+        "CLIMATE-001"
+      ],
       "acceptance_criteria": [
         "Las matrices de transición se estiman a nivel de bioma (no de celda individual)",
         "Se aplica corrección celda estilo-Maher (λ = exp(μ + efecto_bioma + efecto_celda))",
@@ -177,7 +191,10 @@
       "priority": "medium",
       "effort": "medium",
       "status": "pending",
-      "depends_on": ["CLIMATE-002", "CLIMATE-003"],
+      "depends_on": [
+        "CLIMATE-002",
+        "CLIMATE-003"
+      ],
       "acceptance_criteria": [
         "HMM con 2-4 estados latentes implementado en transition.py",
         "Estados latentes capturan ciclos activo/break mejor que bins observados",
@@ -193,7 +210,9 @@
       "priority": "medium",
       "effort": "low",
       "status": "pending",
-      "depends_on": ["CLIMATE-002"],
+      "depends_on": [
+        "CLIMATE-002"
+      ],
       "acceptance_criteria": [
         "Markov de orden 2 implementado (transición depende de estado_t y estado_{t-1})",
         "Captura de rachas húmeda/seca validada OOS",
@@ -209,7 +228,9 @@
       "priority": "medium",
       "effort": "low",
       "status": "pending",
-      "depends_on": ["CLIMATE-004"],
+      "depends_on": [
+        "CLIMATE-004"
+      ],
       "acceptance_criteria": [
         "ATL3 implementado como covariable en NHMM",
         "IOD implementado como covariable en NHMM",
@@ -226,7 +247,9 @@
       "priority": "medium",
       "effort": "medium",
       "status": "pending",
-      "depends_on": ["CLIMATE-003"],
+      "depends_on": [
+        "CLIMATE-003"
+      ],
       "acceptance_criteria": [
         "SEAS5 integrado vía CDS (misma auth que ERA5)",
         "SEAS5 usado para meses 1-12, Markov×ENSO para meses 13-24",
@@ -243,7 +266,10 @@
       "priority": "medium",
       "effort": "medium",
       "status": "pending",
-      "depends_on": ["CLIMATE-001", "CLIMATE-002"],
+      "depends_on": [
+        "CLIMATE-001",
+        "CLIMATE-002"
+      ],
       "acceptance_criteria": [
         "Miembros MC completos guardados (no solo percentiles)",
         "Re-weighting mensual con CHIRPS observado implementado",
@@ -260,7 +286,10 @@
       "priority": "medium",
       "effort": "low",
       "status": "pending",
-      "depends_on": ["CLIMATE-003", "CLIMATE-008"],
+      "depends_on": [
+        "CLIMATE-003",
+        "CLIMATE-008"
+      ],
       "acceptance_criteria": [
         "Gate CRPS por bioma implementado (pre-registrado antes de entrenar)",
         "Bioma que falla gate → muestra 'climatología únicamente'",
@@ -276,7 +305,9 @@
       "priority": "low",
       "effort": "low",
       "status": "pending",
-      "depends_on": ["CLIMATE-003"],
+      "depends_on": [
+        "CLIMATE-003"
+      ],
       "acceptance_criteria": [
         "Inventario estático de depresiones (DEM 30m) disponible",
         "Activación climatológica histórica calculada por depresión",
@@ -293,7 +324,11 @@
       "priority": "low",
       "effort": "low",
       "status": "pending",
-      "depends_on": ["CLIMATE-003", "CLIMATE-005", "CLIMATE-007"],
+      "depends_on": [
+        "CLIMATE-003",
+        "CLIMATE-005",
+        "CLIMATE-007"
+      ],
       "acceptance_criteria": [
         "Gancho de escenario implementado en la cadena de cálculo",
         "Escenario '+0.5°C adicional' genera trayectorias MC consistentes",
@@ -309,7 +344,10 @@
       "priority": "low",
       "effort": "medium",
       "status": "pending",
-      "depends_on": ["CLIMATE-005", "CLIMATE-001"],
+      "depends_on": [
+        "CLIMATE-005",
+        "CLIMATE-001"
+      ],
       "acceptance_criteria": [
         "GEV ajustado a máximos anuales de racha húmeda (por celda)",
         "Parámetros GEV estimados (shape, scale, location) con IC",

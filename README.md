@@ -6,7 +6,9 @@
 ![Author](https://img.shields.io/badge/Author-David%20Fierrez%20Mazuera-blueviolet)
 ![Template](https://img.shields.io/badge/Generado%20con-dskit-58a6ff?logo=github)
 
-> Data pipeline para predicción climática interanual de hábitat de malaria —马尔aria Sentinel
+> Pipeline de datos climáticos para la eliminación de la malaria en Ghana:
+> proyecta, mes a mes durante 24 meses, la probabilidad de activación
+> (agua ≥ 7–14 días) de cada depresión del DEM como capa de hábitat del SDSS.
 
 **Tipo de ML:** `hibrido`
 **Autor:** David Fierrez Mazuera

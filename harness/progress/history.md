@@ -18,3 +18,20 @@ Formato de cada entrada:
 ---
 
 _(sin features completadas todavía — este proyecto acaba de generarse)_
+
+## SCOPE-001 — Definir qué se quiere resolver
+
+- **Cerrada:** 2026-10-18
+- **Verificación:** ./init.sh en verde · 49 passed, 13 warnings in 80.18s (0:01:20)
+- **Revisión:** sin informe de reviewer
+- **Cambios:** _(no indicados)_
+- **Decisiones:** _(ninguna reseñable)_
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+references/00-objetivo.md creado. Init.sh --quick en verde.
+```
+
+</details>

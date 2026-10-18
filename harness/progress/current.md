@@ -3,9 +3,6 @@
 > Estado vivo de la ejecución en curso. Es la memoria **fuera** de la ventana de
 > contexto: cualquier agente que arranque de cero lee este fichero y sabe dónde
 > está el trabajo sin releer el proyecto entero.
->
-> Al terminar una feature, mueve el resumen a `history.md` y deja este fichero
-> otra vez en el estado vacío de abajo.
 
 **Feature:** _(ninguna)_
 **Estado:** idle
