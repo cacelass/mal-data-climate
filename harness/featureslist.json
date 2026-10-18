@@ -1,0 +1,322 @@
+{
+  "$comment": "Backlog del arnés. Fuente de verdad de QUÉ hay que hacer. El orden no es decorativo: las tres primeras features fijan el rumbo (qué se quiere resolver → qué se sabe ya del tema → qué dicen los datos) antes de que nadie escriba una línea de pipeline. Saltárselas es como se acaba entrenando un modelo muy bueno para una pregunta que a nadie le importaba. Los agentes leen la primera feature pendiente, la marcan in_progress y no la marcan done hasta que ./init.sh pasa en verde. Tras cerrar (harness finish), el líder propone el commit del cierre con git commit_feature --dry-run y espera confirmación del usuario. Estados válidos: pending | in_progress | done | blocked.",
+  "version": 1,
+  "project": "mal-data-climate",
+  "features": [
+    {
+  "id": "SCOPE-001",
+  "title": "Definir qué se quiere resolver",
+  "description": "Antes de tocar un dato: escribir qué pregunta responde este proyecto, cómo se mide que la respuesta es buena, con qué datos se cuenta y cuándo se da por terminado. Es la feature que da rumbo a todas las demás — sin un criterio de éxito numérico, ninguna decisión posterior (qué modelo, qué features, cuándo parar) se toma sobre otra cosa que no sea intuición. Al arrancar un proyecto recién generado, `harness next` propone `plan scope`: la entrevista de arranque que construye el spec y siembra el backlog en orden lógico.",
+  "acceptance_criteria": [
+    "references/00-objetivo.md existe y se construyó con `plan scope` (entrevista: pregunta, métrica, datos, parada, usuarios, alcance, riesgos)",
+    "Existe references/00-objetivo.md con cuatro apartados: pregunta a responder, métrica de éxito, datos de partida y criterio de parada",
+    "La métrica de éxito es un número con umbral (p. ej. 'F1 macro >= 0.80 en validación'), no 'que funcione bien'",
+    "El criterio de parada dice explícitamente qué resultado haría replantear o abandonar el proyecto",
+    "El backlog queda sembrado en orden lógico (SCOPE-001 → RESEARCH-001 → EDA-001 → DATA-001 → FEAT-001 → MODEL-001 y las propuestas)",
+    "El README describe el objetivo en una frase propia, no con el texto de la plantilla",
+    "./init.sh termina con ENTORNO LISTO"
+  ],
+  "status": "pending",
+  "depends_on": []
+    },
+    {
+      "id": "RESEARCH-001",
+      "title": "Qué se sabe ya sobre este problema",
+      "description": "Reunir el estado del arte antes de improvisar una arquitectura: qué enfoques se usan para este tipo de problema, qué métricas reporta la literatura, qué datasets públicos existen y qué callejones sin salida ya recorrió otro. Media semana de modelado se ahorra con dos horas de lectura.",
+      "acceptance_criteria": [
+        "uv run python -m agents run research find_papers devuelve success=true con al menos 3 referencias relevantes",
+        "references/01-estado-del-arte.md resume cada fuente en 2-3 líneas y dice explícitamente qué se toma de ella y qué se descarta",
+        "Queda anotado el rango de resultados que reporta la literatura, para poder saber si el baseline propio es bueno o solo lo parece",
+        "Los enfoques a probar y los descartados están escritos con su motivo, no en la cabeza de nadie",
+        "Las URLs consultadas quedan indexadas con 'run rag index_urls --urls ...' y 'run rag search' las encuentra",
+        "./init.sh termina con ENTORNO LISTO"
+      ],
+      "status": "pending",
+      "depends_on": ["SCOPE-001"]
+    },
+    {
+      "id": "EDA-001",
+      "title": "Exploración inicial en los notebooks",
+      "description": "Recorrer los notebooks de la plantilla sobre los datos reales: 0-0 descarga, 0-1 procesamiento y 0-2 ejecución. El notebook es para mirar y descartar hipótesis; lo que sobreviva a esta exploración es lo que después se convierte en código de pipeline. Aquí se decide si los datos que hay pueden responder la pregunta de SCOPE-001 — y si no pueden, es ahora cuando hay que enterarse.",
+      "acceptance_criteria": [
+        "notebooks/0-0-David Fierrez Mazuera-DescargaDatos.ipynb se ejecuta de principio a fin sin errores y deja el dataset en data/raw/",
+        "uv run python -m agents run data list_datasets encuentra el dataset descargado",
+        "uv run python -m agents run notebook extract_outputs --notebook_path notebooks/0-1-David Fierrez Mazuera-ProcesamientoDatos.ipynb devuelve success=true (el notebook está ejecutado, no en blanco)",
+        "references/02-eda.md recoge los hallazgos: tamaño, tipos, nulos, cardinalidad, desbalanceo y cualquier cosa rara que convenga vigilar",
+        "Está respondido por escrito si estos datos permiten responder la pregunta de SCOPE-001, y qué falta si no",
+        "./init.sh termina con ENTORNO LISTO"
+      ],
+      "status": "pending",
+      "depends_on": ["RESEARCH-001"]
+    },
+    {
+      "id": "DATA-001",
+      "title": "EDA del dataset principal",
+      "description": "Convertir la exploración del notebook en un informe reproducible: tipos, nulos, cardinalidad, distribuciones y correlaciones generados por comando y no a mano. Detectar fugas de información antes de construir features.",
+      "acceptance_criteria": [
+        "make data se ejecuta sin errores y deja los datos en data/processed/",
+        "uv run python -m agents run data eda_report --filename <dataset> devuelve success=true",
+        "El informe de fugas no reporta correlaciones sospechosas con el target sin justificar",
+        "Los hallazgos quedan escritos en harness/progress/ y en la documentación del proyecto"
+      ],
+      "status": "pending",
+      "depends_on": ["EDA-001"]
+    },
+    {
+      "id": "FEAT-001",
+      "title": "Pipeline de features reproducible",
+      "description": "Implementar la construcción de features en mal_data_climate/features/ de forma determinista: mismo input, mismo output. Sin fugas del conjunto de test.",
+      "acceptance_criteria": [
+        "make features se ejecuta sin errores",
+        "Ejecutar make features dos veces produce artefactos idénticos",
+        "Existe un test que verifica el shape y las columnas del output",
+        "El escalado/encoding se ajusta solo con datos de train"
+      ],
+      "status": "pending",
+      "depends_on": ["DATA-001"]
+    },
+    {
+      "id": "MODEL-001",
+      "title": "Baseline entrenado y evaluado",
+      "description": "Entrenar el modelo baseline con validación honesta (split o CV sin fugas) y registrar las métricas de clasificacion. No optimizar nada hasta tener este número de referencia.",
+      "acceptance_criteria": [
+        "make train se ejecuta sin errores y guarda el modelo en models/",
+        "Las métricas de validación quedan registradas y son reproducibles con seed fija",
+        "uv run python -m agents run ml check_overfitting no reporta sobreajuste sin explicar",
+        "El resultado se compara con el umbral de SCOPE-001 y con el rango de RESEARCH-001",
+        "make test pasa y la cobertura no baja"
+      ],
+      "status": "pending",
+      "depends_on": ["FEAT-001"]
+    },
+    {
+      "id": "QA-001",
+      "title": "Batería de calidad en verde",
+      "description": "Dejar make check (lint + typecheck + test) pasando de punta a punta. Es la condición que ./init.sh verifica antes de dejar trabajar a cualquier agente.",
+      "acceptance_criteria": [
+        "make lint pasa sin errores",
+        "make typecheck pasa con mypy --strict",
+        "make test pasa con cobertura >= 80%",
+        "./init.sh termina con ENTORNO LISTO"
+      ],
+      "status": "pending",
+      "depends_on": []
+    },
+    {
+      "id": "KNOW-001",
+      "title": "Corpus de conocimiento al día",
+      "description": "Mantener el corpus de conocimiento profundo (docs/knowledge/) vigente: verificar que las fuentes de sources.json siguen siendo útiles y descargar los papers nuevos relevantes que aparezcan. El corpus es lo que consulta el líder para aconsejar con fundamento — si se queda viejo, el consejo se queda viejo. El agente rag lo ejecuta; el dry-run primero, la descarga después. El corpus debe crecer hacia la pregunta del proyecto: los topics derivados de references/00-objetivo.md (SCOPE-001) tienen prioridad sobre los genéricos del registro.",
+      "acceptance_criteria": [
+        "uv run python -m agents --json run rag refresh --dry-run devuelve success=true con un informe: papers nuevos detectados y estado de cada fuente",
+        "Cada fuente de docs/knowledge/sources.json queda marcada como vigente o superada con su motivo escrito (versión más reciente en arXiv, reemplazada por un paper nuevo, o caída)",
+        "Todo paper nuevo relevante queda en docs/knowledge/papers/ en markdown (HTML de arXiv o PDF convertido) e indexado en el RAG",
+        "uv run python -m agents --json run rag search --query \"<tema del corpus>\" --file_type knowledge encuentra contenido indexado",
+        "Los topics derivados de references/00-objetivo.md quedan reflejados en sources.json (o se documenta por escrito por qué no)",
+        "docs/knowledge/sources.json tiene actualizada la fecha de última verificación",
+        "./init.sh termina con ENTORNO LISTO"
+      ],
+      "status": "pending",
+      "depends_on": []
+    },
+    {
+      "id": "CLIMATE-001",
+      "title": "Coherencia espacial en el Monte Carlo (años-analog)",
+      "description": "Si se muestrean trayectorias por celda de forma independiente, dos efectos incorrectos: (1) Mapas incoherentes — una celda vive un año Niña húmedo y su vecina uno seco, cuando ENSO mueve regiones enteras juntas. (2) Incertidumbre regional subestimada — al agregar celdas independientes la varianza se cancela, pero en la realidad la anomalía es común — el P10-P90 agregado sale demasiado estrecho. Solución: muestrear años-analog completos (campos espacialmente enteros de años históricos elegidos por similitud: fase ENSO × estación × tendencia). Los miembros MC pasan a ser 'años tipo' enteros.",
+      "group": "A",
+      "priority": "high",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "El muestreo MC usa años-analog completos (campos espacialmente enteros), no celda individual",
+        "Las trayectorias MC preservan la correlación espacial de ENSO",
+        "El P10-P90 agregado regional es >= al P10-P90 individual (no subestimado)",
+        "Documentación en docs/knowledge/ explica la decisión de arquitectura"
+      ]
+    },
+    {
+      "id": "CLIMATE-002",
+      "title": "Pooling jerárquico de matrices de transición por bioma",
+      "description": "No puedes estimar una matriz por celda × mes × ENSO. Con ~40 años de registro: por celda-mes-fase ENSO ≈ 40 años × P(fase); Niño/Niña ≈ 20-25% → ≈ 7-14 muestras para estimar una matriz 3×3 (9 parámetros) ⇒ inviable. Solución: estimar a nivel de bioma (miles de muestras) y aplicar efectos celda estilo-Maher (λ = exp(μ + efecto_bioma + efecto_celda)). La clusterización de biomas se vuelve el mecanismo de estimación, no decorativa.",
+      "group": "A",
+      "priority": "high",
+      "effort": "medium",
+      "status": "pending",
+      "depends_on": ["CLIMATE-001"],
+      "acceptance_criteria": [
+        "Las matrices de transición se estiman a nivel de bioma (no de celda individual)",
+        "Se aplica corrección celda estilo-Maher (λ = exp(μ + efecto_bioma + efecto_celda))",
+        "El pooling usa shrinkage por bioma con efecto celda",
+        "Documentación en docs/knowledge/matematicas/1982_MAHES_POISSON_MODEL.md"
+      ]
+    },
+    {
+      "id": "CLIMATE-003",
+      "title": "Estudio de techo de predecibilidad (1-2 días)",
+      "description": "Antes de construir nada, medir cuánto hay que ganar. Si el techo es 12% de mejora, el proyecto es 'útil pero modesto' y lo sabes en 2 días; si es 35%, sabes que vale la pena pulir meses. Hindcast walk-forward sobre CHIRPS diario 1981-2024 (Ghana AOI) + ONI/ERSSTv5. Métricas: días lluviosos anuales, totales por estación, racha máx. Baselines: (A) climatología, (B) ENSO, (C) tendencia, (D) combinado. Gate pre-registrado: S < 0.05 → replantear; 0.05-0.12 → modesto; 0.12-0.30 → sano; > 0.30 → alto.",
+      "group": "A",
+      "priority": "high",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Hindcast walk-forward con split temporal estricto (train ≤ Y-1, test = Y)",
+        "Baseline A (climatología): predecir Y con media 1981-(Y-1)",
+        "Baseline B (ENSO): regresión ~ ONI lags (SON Y-1, MAM Y)",
+        "Baseline C (tendencia): recta temporal ajustada ≤ Y-1",
+        "Combined: B + C juntas",
+        "Scoring: CRPS o RMSE, reportar por estación × bioma",
+        "Gate pre-registrado en docs/ antes del primer commit del prototipo"
+      ]
+    },
+    {
+      "id": "CLIMATE-004",
+      "title": "HMM con estados latentes (monzón activo/break)",
+      "description": "Los estados 'seco/húmedo/lluvioso' son observaciones ruidosas de un régimen oculto (monzón activo / break). Un HMM con 2-4 estados latentes captura los ciclos activo/break mejor que los bins observados. Implementar como NHMM con covariables (logit multinomial o kernel gaussiano) — Hughes & Guttorp 1994.",
+      "group": "B",
+      "priority": "medium",
+      "effort": "medium",
+      "status": "pending",
+      "depends_on": ["CLIMATE-002", "CLIMATE-003"],
+      "acceptance_criteria": [
+        "HMM con 2-4 estados latentes implementado en transition.py",
+        "Estados latentes capturan ciclos activo/break mejor que bins observados",
+        "Comparación OOS: HMM vs Markov crudo (CRPS por estado)",
+        "Referencia en docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md"
+      ]
+    },
+    {
+      "id": "CLIMATE-005",
+      "title": "Markov de orden 2 para captura de rachas",
+      "description": "El umbral biológico es '≥7-14 días de agua estancada' — eso es persistencia, que el orden 1 modela mal. Orden 2 sigue siendo estimable (con pooling de CLIMATE-002) y captura que los meses lluviosos son estriados. Alternativa: modelar distribución de longitudes de racha húmeda o Hidden Semi-Markov (HSMM).",
+      "group": "B",
+      "priority": "medium",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": ["CLIMATE-002"],
+      "acceptance_criteria": [
+        "Markov de orden 2 implementado (transición depende de estado_t y estado_{t-1})",
+        "Captura de rachas húmeda/seca validada OOS",
+        "Comparación con distribución de longitudes de racha (Geometric/NegBinomial)",
+        "Umbral biológico 7-14 días verificado como output del modelo"
+      ]
+    },
+    {
+      "id": "CLIMATE-006",
+      "title": "Incorporar modos de teleconexión (ATL3, IOD, AMO)",
+      "description": "ATL3 (Atlántico tropical) afecta directamente la costa guineana — Ghana está en su huella. IOD (Océano Índico) — teleconexión al monzón. AMO — señal multidecadal del Sahel (solo como covariable de tendencia). Guardia n ≥ 30 por régimen (umbral de edgebet). Implementar como covariables en NHMM.",
+      "group": "B",
+      "priority": "medium",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": ["CLIMATE-004"],
+      "acceptance_criteria": [
+        "ATL3 implementado como covariable en NHMM",
+        "IOD implementado como covariable en NHMM",
+        "AMO implementado como covariable de tendencia",
+        "n ≥ 30 por régimen verificado para cada modo",
+        "Skill reportado por modo (CRPS por ATL3/IOD/AMO)"
+      ]
+    },
+    {
+      "id": "CLIMATE-007",
+      "title": "Híbrido estadístico-dinámico con SEAS5 para el año 1",
+      "description": "SEAS5 (~7 meses de lead, ya vía CDS) condiciona los primeros 1-2 ciclos estacionales; Markov×ENSO cubre más allá. Tercer miembro del ensemble (§10.3). Sube el skill del año 1 donde se mira primero. Fusión λ_fusion con pesos OOS por bioma.",
+      "group": "B",
+      "priority": "medium",
+      "effort": "medium",
+      "status": "pending",
+      "depends_on": ["CLIMATE-003"],
+      "acceptance_criteria": [
+        "SEAS5 integrado vía CDS (misma auth que ERA5)",
+        "SEAS5 usado para meses 1-12, Markov×ENSO para meses 13-24",
+        "SEAS5 como tercer miembro del ensemble (λ_fusion con w OOS)",
+        "Skill del año 1 mejorado vs Markov solo",
+        "Referencia en docs/knowledge/references/2021_COPERNICUS_SEAS5.md"
+      ]
+    },
+    {
+      "id": "CLIMATE-008",
+      "title": "Filtro de partículas: pronóstico auto-correctivo mensual",
+      "description": "MC produce N miembros. Cada mes llega CHIRPS observado (~2 días lag) → re-ponderar miembros: los que predijeron bien ganan peso. Los primeros 12-18 meses se corrigen solos. Requisito arquitectónico: guardar miembros MC completos (no solo percentiles) — el filtro es re-weighting, no re-entrenamiento.",
+      "group": "C",
+      "priority": "medium",
+      "effort": "medium",
+      "status": "pending",
+      "depends_on": ["CLIMATE-001", "CLIMATE-002"],
+      "acceptance_criteria": [
+        "Miembros MC completos guardados (no solo percentiles)",
+        "Re-weighting mensual con CHIRPS observado implementado",
+        "Peso de cada miembro proporcional a log-likelihood del mes observado",
+        "Primeros 12-18 meses se corrigen con observación real",
+        "Producto dinámico: PDF actualizable mensualmente"
+      ]
+    },
+    {
+      "id": "CLIMATE-009",
+      "title": "Degradación elegante por bioma con kill switch",
+      "description": "Si el hindcast falla el gate CRPS para un bioma, ese bioma se muestra como 'climatología únicamente' (sin claim de skill). El mapa nunca miente — cada región declara su nivel de skill real. Patrón edgebet degraded_zones / kill_switches.",
+      "group": "C",
+      "priority": "medium",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": ["CLIMATE-003", "CLIMATE-008"],
+      "acceptance_criteria": [
+        "Gate CRPS por bioma implementado (pre-registrado antes de entrenar)",
+        "Bioma que falla gate → muestra 'climatología únicamente'",
+        "Mapa declara skill real por región (no miente)",
+        "Kill switch implementado (patrón edgebet degraded_zones)"
+      ]
+    },
+    {
+      "id": "CLIMATE-010",
+      "title": "Índice de prioridad de depresiones",
+      "description": "Inventario estático (depresiones DEM 30m) × activación climatológica histórica = ranking 'top-N depresiones hotspot' por región. Accionable ya para larvicidas dirigidos — estático × media histórica, no necesita proyección.",
+      "group": "D",
+      "priority": "low",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": ["CLIMATE-003"],
+      "acceptance_criteria": [
+        "Inventario estático de depresiones (DEM 30m) disponible",
+        "Activación climatológica histórica calculada por depresión",
+        "Ranking 'top-N depresiones hotspot' generado por región",
+        "Output: CSV/Parquet con depresión_id, región, índice_prioridad, prob_activación_histórica",
+        "Producto usable inmediatamente (sin esperar proyección)"
+      ]
+    },
+    {
+      "id": "CLIMATE-011",
+      "title": "Escenarios what-if de calentamiento",
+      "description": "Como la tendencia es paramétrica (el evolutivo), abrir el gancho: '+0.5°C adicional' o 'año Niño con doble frecuencia'. Los programas de eliminación planifican con escenarios, no con una sola trayectoria.",
+      "group": "D",
+      "priority": "low",
+      "effort": "low",
+      "status": "pending",
+      "depends_on": ["CLIMATE-003", "CLIMATE-005", "CLIMATE-007"],
+      "acceptance_criteria": [
+        "Gancho de escenario implementado en la cadena de cálculo",
+        "Escenario '+0.5°C adicional' genera trayectorias MC consistentes",
+        "Escenario 'año Niño con doble frecuencia' implementado",
+        "Output: comparativa de escenarios (trayectorias + estadísticas)"
+      ]
+    },
+    {
+      "id": "CLIMATE-012",
+      "title": "GEV en máximos de racha húmeda",
+      "description": "Para la pregunta '¿cuál es el peor mes de los próximos 2 años?': ajuste de extremos (GEV) a los máximos anuales de longitud de racha húmeda. Cola de la distribución, no la media. Alternativa: GPD (peaks-over-threshold) con umbral biológico directo (7-14 días).",
+      "group": "D",
+      "priority": "low",
+      "effort": "medium",
+      "status": "pending",
+      "depends_on": ["CLIMATE-005", "CLIMATE-001"],
+      "acceptance_criteria": [
+        "GEV ajustado a máximos anuales de racha húmeda (por celda)",
+        "Parámetros GEV estimados (shape, scale, location) con IC",
+        "'Peor mes de los próximos 2 años' calculable por celda",
+        "P(racha ≥ 14 días) calculable vía GPD (peaks-over-threshold)",
+        "Extremos reportados por bioma × estación"
+      ]
+    }
+  ]
+}
