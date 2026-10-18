@@ -1,7 +1,7 @@
 [project]
 name = "mal_data_climate"
 version = "0.1.0"
-description = "Data pipeline para predicción climática interanual de hábitat de malaria —马尔aria Sentinel"
+description = "Data pipeline para predicción climática interanual de hábitat de malaria — MalariaSentinel"
 authors = [
   { name = "David Fierrez Mazuera" }
 ]
