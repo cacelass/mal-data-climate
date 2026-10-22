@@ -361,6 +361,120 @@
         "P(racha ≥ 14 días) calculable vía GPD (peaks-over-threshold)",
         "Extremos reportados por bioma × estación"
       ]
+    },
+    {
+      "id": "GLOBAL-001",
+      "title": "Región como entidad de primer clase: catálogo versionado + geometría",
+      "description": "AOI_GHANA y GRID_CHIRPS son constantes de código: 'global' exige cambiar el código. La región (id, geometría, bbox, país, bioma) pasa a ser una entidad del catálogo versionado, instanciable en cualquier nivel (distrito, provincia, país, región OMS) con el mismo código. El bbox deja de ser la única geometría admitida (entra polígono).",
+      "acceptance_criteria": [
+        "El catálogo de regiones está versionado en el repo y se puede listar y consultar desde la CLI",
+        "Ninguna región está hardcodeada en el código: AOI y Grid se construyen a partir de la entrada del catálogo",
+        "Una región con geometría poligonal se recorta correctamente y su manifest registra la geometría usada",
+        "Los datos descargados para Ghana siguen siendo los mismos que antes del cambio (sin regresión de cifras)"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-002",
+      "title": "Lectura por ventana sobre COG remoto, sin materializar",
+      "description": "Hoy el modulo materializa: mosaico de 44 teselas GLO-30 -> 879 MB y NetCDF completo para CHIRPS. Todos los productos son COG servidos por HTTP y se pueden leer por ventana (rasterio /vsicurl + read(window)). Convierte 'descargar el dataset' en 'leer la ventana que necesito'.",
+      "acceptance_criteria": [
+        "Existe una funcion que lee la ventana de un producto remoto (CHIRPS mensual/diario, DEM GLO-30, JRC GSW) para un bbox dado y devuelve el array con su provenance",
+        "La lectura devuelve el MISMO valor que la ruta local (test contra el fichero ya descargado, celda a celda)",
+        "No se descarga el fichero completo: el test mide que los bytes transferidos son proporcionales a la ventana, no al dataset",
+        "La cache de ventanas respeta cache_dir externo (fuera del repo) y es idempotente"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-003",
+      "title": "Paquete de region: build / inspect / status desde un spec declarativo",
+      "description": "El paquete es la unidad de distribucion y de coste: region + datos + derivados + manifest, autocontenido y versionable por su manifest. Global pasa a ser 'el catalogo tiene N paquetes' en vez de 'un dataset global'. Construccion idempotente: rebuild solo descarga lo que falta.",
+      "acceptance_criteria": [
+        "Dado un spec de region (id, bbox/geom, anios, productos), la CLI lo construye: datos cacheados, derivados por celda y manifest",
+        "La construccion es idempotente: repetirla no vuelve a descargar lo que ya esta (se comprueba por hash)",
+        "'status' informa de cada paquete del catalogo: built / partial / stale, con el motivo",
+        "El manifest de cada paquete registra URL, sha256, fecha, licencia y atribucion de cada fichero",
+        "Los derivados de un paquete se leen con load_region(id) sin rutas hardcodeadas"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-001",
+        "GLOBAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-004",
+      "title": "Bucle de exploracion por punto: semilla, pull, piso, evalua, expande",
+      "description": "Loop explicito de trabajo: se dice un caso en un punto concreto y se mira como se esparce. Cada iteracion pide solo lo minimo (ventana DEM, celda CHIRPS, GSW), pisa las depresiones de la ventana, evalua skill y propone los siguientes nodos. Presupuesto de bytes y tiempo por iteracion.",
+      "acceptance_criteria": [
+        "Dado un punto semilla y un radio, una iteracion descarga solo la ventana necesaria y produce la lista de depresiones detectadas dentro (mas de una por lectura)",
+        "La evaluacion produce CRPS/Brier del punto contra climatologia y el gate de SCOPE-001 se puede calcular sobre los puntos visitados",
+        "Las propuestas de expansion salen de tres modos: vecinos ya en la ventana, nodos senalados por el ABM y mayor incertidumbre del modelo",
+        "El bucle respeta un presupuesto de bytes y de tiempo y se detiene cuando se agota o cuando el skill deja de mejorar",
+        "El estado de la exploracion (pool, puntos visitados, skill) es persistente y reanudable"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002",
+        "GLOBAL-003"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-005",
+      "title": "Pool incremental de la matriz de transicion por bioma",
+      "description": "La matriz NO se estima por punto ni por paquete: se estima por bioma con todo el pool acumulado y se actualiza bayesianamente con cada punto nuevo. Asi el numero de anios climaticos no se multiplica por el numero de regiones: el pool es global, los paquetes aportan localmente.",
+      "acceptance_criteria": [
+        "Cada celda-mes-anio-ENSI visitada se anade al pool con su bioma y no se pierde al reiniciar",
+        "La matriz se re-estima a partir del pool completo y el resultado es reproducible dado el pool",
+        "La estimacion por celda no se intenta (queda constancia del motivo: muestras insuficientes) y se usa el prior de bioma con efecto local",
+        "El skill de la matriz se reporta por bioma, no solo en promedio"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-003"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-006",
+      "title": "Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados",
+      "description": "Hoy el DEM se agrega a 0,05 grados con media, lo que destruye la depresion que el producto predice. La deteccion (fill/TWI/curvatura) debe hacerse a 30 m dentro de la ventana leida, y de ahi al grid 0,05 grados se agregan atributos de depresion, no pixeles.",
+      "acceptance_criteria": [
+        "La deteccion de depresiones se ejecuta sobre la ventana DEM a resolucion nativa (30 m) y devuelve id, area, volumen, TWI y profundidad",
+        "Agregar a 0,05 grados produce atributos de depresion, no elevacion media",
+        "Una lectura de ventana produce N depresiones (el coste es por ventana, no por nodo)",
+        "El conteo de depresiones deja de depender del agregado y se documenta la diferencia con el numero actual (305 celdas sink)"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-007",
+      "title": "Estrategia de coste de la serie diaria (peticiones, no bytes)",
+      "description": "El diario de CHIRPS son 365 ficheros globales por ano: 44 anos por celda son 16.425 range-reads. El coste dominante a escala es la latencia, no el almacenamiento. Mitigaciones: paralelismo acotado, cache por celda-mes, pentadal como alternativa y muestreo de anos por celda.",
+      "acceptance_criteria": [
+        "El lector diario soporta N workers acotados y cachea por (celda, mes) en el cache_dir externo",
+        "El pentadal esta soportado como fuente alternativa y se documenta que se pierde de resolucion para el criterio de 7-14 dias",
+        "El muestreo de anos por celda es una opcion explicita y su impacto en el skill esta medido",
+        "El numero de peticiones por paquete queda instrumentado y reportado"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002"
+      ],
+      "touched_files": []
     }
   ]
 }
