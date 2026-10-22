@@ -52,10 +52,14 @@
         "Está respondido por escrito si estos datos permiten responder la pregunta de SCOPE-001, y qué falta si no",
         "./init.sh termina con ENTORNO LISTO"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "RESEARCH-001"
-      ]
+      ],
+      "started": "2026-10-22",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-10-22"
     },
     {
       "id": "DATA-001",

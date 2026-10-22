@@ -280,6 +280,86 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+#  4b. Rutas absolutas en las salidas de los notebooks
+#
+#  Un notebook ejecutado y versionado no puede filtrar la ruta del disco de
+#  quien lo ejecutó: ni "/home/cancelas/...", ni "/Users/...". Es un dato
+#  personal y hace que el informe no sea reproducible en otra máquina.
+#  Determinista, sin red y rápido: se leen los .ipynb del repo y nada más.
+# ─────────────────────────────────────────────────────────────────────────────
+if [ -n "$PY" ] && [ -d "notebooks" ]; then
+  RUTAS_OUT="$("$PY" - <<'PYEOF'
+import json
+import os
+import re
+import sys
+
+MARCAS = ("/home/", "/root/", "/Users/", "C:\\")
+FIN_TOKEN = " \t\r\n\"',;)]}>|"
+
+def texto_salida(salida):
+    partes = "".join(salida.get("text", []) or [])
+    for clave in ("text/plain", "text/html", "text/markdown"):
+        partes += "".join((salida.get("data", {}) or {}).get(clave, []) or [])
+    return partes
+
+def tokens_con_marca(texto):
+    vistos = set()
+    for marca in MARCAS:
+        inicio = texto.find(marca)
+        while inicio != -1:
+            fin = inicio + len(marca)
+            while fin < len(texto) and texto[fin] not in FIN_TOKEN:
+                fin += 1
+            token = texto[inicio:fin]
+            if token not in vistos:
+                vistos.add(token)
+                yield token
+            inicio = texto.find(marca, inicio + 1)
+
+celdas_revisadas = 0
+problemas = []
+for nombre in sorted(os.listdir("notebooks")):
+    if not nombre.endswith(".ipynb"):
+        continue
+    ruta = os.path.join("notebooks", nombre)
+    try:
+        with open(ruta, encoding="utf-8") as fh:
+            cuaderno = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        problemas.append("%s: no se pudo leer (%s)" % (nombre, exc))
+        continue
+    for indice, celda in enumerate(cuaderno.get("cells", [])):
+        if celda.get("cell_type") != "code":
+            continue
+        for salida in celda.get("outputs", []) or []:
+            celdas_revisadas += 1
+            for token in tokens_con_marca(texto_salida(salida)):
+                problemas.append("%s celda %d: %s" % (nombre, indice + 1, token))
+
+for problema in problemas:
+    print("fail\t%s" % problema)
+if problemas:
+    print("ok\t%d salidas revisadas, %d ruta(s) filtrada(s)" % (celdas_revisadas, len(problemas)))
+elif celdas_revisadas == 0:
+    print("ok\tsin salidas de codigo que revisar")
+else:
+    print("ok\t%d salidas sin rutas absolutas" % celdas_revisadas)
+PYEOF
+)"
+  while IFS=$'\t' read -r status detail; do
+    [ -z "$status" ] && continue
+    case "$status" in
+      ok)   ok   "rutas absolutas" "$detail" ;;
+      warn) warn "rutas absolutas" "$detail" ;;
+      fail) fail "rutas absolutas" "$detail" ;;
+    esac
+  done <<< "$RUTAS_OUT"
+else
+  ok "rutas absolutas" "sin notebooks/ que revisar"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 #  5. Suite de tests — la prueba de que el proyecto no está roto
 # ─────────────────────────────────────────────────────────────────────────────
 section "Verificación"

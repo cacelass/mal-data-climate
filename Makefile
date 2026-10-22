@@ -1,5 +1,5 @@
 .PHONY: setup install-deps \
-        data features train predict pipeline \
+        data-download data features train predict pipeline \
         test smoke lint format typecheck security audit check lock \
         lab notebook tb \
         docs \
@@ -42,6 +42,7 @@ help:
 	@echo "    make info           versiones y paquetes instalados"
 	@echo ""
 	@echo "  Pipeline de datos y modelos"
+	@echo "    make data-download  descarga los datos crudos (CHIRPS, ENSO, DEM, GSW)"
 	@echo "    make data           descarga/preprocesa datos crudos"
 	@echo "    make features       construye features desde datos procesados"
 	@echo "    make train          entrena el modelo"
@@ -145,6 +146,25 @@ install-deps:
 #    $(MODULE)/models/train_model.py       → lee data/interim/, escribe models/
 #    $(MODULE)/models/predict_model.py     → lee models/ + data/interim/, escribe reports/
 # ─────────────────────────────────────────────────────────────────────────────
+#  Descarga de datos crudos (EDA-001)
+#
+#    uv run python -m mal_data_climate.data.download --dataset all
+#
+#  Escribe en data/raw/ y deja la trazabilidad en data/raw/manifest.json.
+#  Variables: DATASET, YEARS, BBOX, WORKERS, FORCE
+# ─────────────────────────────────────────────────────────────────────────────
+DOWNLOAD_ARGS = --dataset $(or $(DATASET),all) --years $(or $(YEARS),1981-2024) --workers $(or $(WORKERS),4)
+ifneq ($(BBOX),)
+DOWNLOAD_ARGS += --bbox $(BBOX)
+endif
+ifneq ($(FORCE),)
+DOWNLOAD_ARGS += --force
+endif
+
+data-download:
+	@echo "▶  Descargando datos crudos → data/raw/"
+	uv run $(PYTHON) -m $(MODULE).data.download $(DOWNLOAD_ARGS)
+
 data:
 	@echo "▶  Procesando datos crudos → data/processed/"
 	uv run $(PYTHON) $(MODULE)/data/make_dataset.py

@@ -1,9 +1,9 @@
 [project]
 name = "mal_data_climate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Data pipeline para predicción climática interanual de hábitat de malaria — MalariaSentinel"
 authors = [
-  { name = "David Fierrez Mazuera" }
+  { name = "Alejandro Cancelas Chapela" }
 ]
 readme = "README.md"
 requires-python = ">= 3.12"
@@ -29,6 +29,9 @@ dependencies = [
     "loguru",          # logging estructurado
     "rich",            # output de consola con color y tablas
     "tqdm",            # barras de progreso
+    "rasterio>=1.5.2",    # rasters (DEM, Global Surface Water) y COG por ventana
+    "xarray>=2026.9.0",   # NetCDF (CHIRPS)
+    "netcdf4>=1.7.5",     # motor de NetCDF4 para xarray
 ]
 
 [project.optional-dependencies]

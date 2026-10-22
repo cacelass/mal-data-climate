@@ -4,8 +4,8 @@ import sys
 sys.path.insert(0, os.path.abspath('../..'))
 
 project = 'mal_data_climate'
-copyright = '2026, David Fierrez Mazuera'
-author = 'David Fierrez Mazuera'
+copyright = '2026, Alejandro Cancelas Chapela'
+author = 'Alejandro Cancelas Chapela'
 
 extensions = [
     'sphinx.ext.autodoc',

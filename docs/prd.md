@@ -1,0 +1,184 @@
+# Product Requirements Document
+
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-22
+
+## Objetivo
+
+# 00 — Objetivo del proyecto (contrato SCOPE-001)
+
+> Este documento es el **contrato** de `mal-data-climate`. Define qué pregunta
+> responde el proyecto, cómo se mide que la respuesta es buena (con umbral
+> numérico), con qué datos se cuenta y cuándo se da por terminado o se
+> replantea. Todas las features posteriores se deciden contra este contrato.
+>
+> Fuente: `resumen_llm.md` (investigación 2026-10-17), §1, §11 y §12.1-A3.
+
+---
+
+## 1. Pregunta a responder
+
+**¿Qué probabilidad de activación (agua ≥ 7–14 días) tiene cada depresión del
+DEM, mes a mes, en cada trayectoria Monte Carlo de 24 meses?**
+
+La cadena completa es: clima → zonas de acumulación de agua (charcas) →
+hábitat de cría de *Anopheles* → riesgo de malaria. Este proyecto cubre el
+tramo **clima → activación de depresiones**. Complementa al ABM del Centinela:
+el ABM simula transmisión; esta capa climática **anticipa el forzamiento**.
+
+El insight de diseño clave: las ubicaciones de charcas son ~**estáticas** (las
+depresiones del DEM no cambian en 2 años); lo **dinámico** es la *frecuencia de
+activación* de esas depresiones. El producto no es "dónde habrá charcas" (eso
+es el inventario de depresiones, se calcula una vez), sino la probabilidad de
+que cada depresión se active con agua persistente mes a mes.
+
+### Horizonte: 24 meses (2 años)
+
+No se predice el tiempo de mañana — se proyecta la **evolución del riesgo de
+hábitat de cría** a escala interanual. A 24 meses el NWP (pronóstico numérico,
+skill hasta ~2 semanas) **no entra**; la herramienta adecuada es cadenas de
+Markov estacionales condicionadas a ENSO + Monte Carlo, más una corrección de
+tendencia que es quien carga la no estacionariedad.
+
+### Qué NO es este proyecto
+
+- **No predice casos de malaria** — de hábitat a incidencia van los factores
+  humanos (intervenciones, resistencia, movilidad, inmunidad) que modela el
+  ABM con sus propios escenarios. Decir "en 2 años habrá X% más malaria" con
+  solo clima sería overclaiming.
+- **No hace NWP de corto plazo** — no compite con ECMWF/Open-Meteo a plazos
+  de días-semanas.
+- **No predice charcas sub-píxel** — a 30 m ningún DEM ve charcas métricas;
+  se modela *activación de depresiones*, no charca observada.
+
+## 2. Métrica de éxito (con umbral)
+
+**Métrica:** CRPS (Continuous Ranked Probability Score) de las trayectorias
+Monte Carlo vs **climatología mensual + tendencia lineal** como baseline.
+
+**Skill:**
+
+```
+S = 1 − CRPS_modelo / CRPS_climatology
+```
+
+**Gate pre-registrado** (`resumen_llm.md` §12.1-A3 — declarado ANTES de mirar
+resultados; se mide con hindcast walk-forward sobre CHIRPS diario 1981–2024 +
+ONI/Niño3.4, split temporal estricto train ≤ Y−1 / test = Y, y se reporta **por
+estación × bioma**, no solo en promedio):
+
+| S (ENSO + tendencia) | Interpretación | Acción |
+|---|---|---|
+| **S < 0.05** | Techo casi nulo a esta escala | Replantear alcance (¿solo picos estacionales?) o abandonar la predicción de años |
+| **0.05 ≤ S < 0.12** | Techo modesto — proyecto "útil pero no espectacular" | Seguir con expectativas bajadas; priorizar A1/A2 y no pulir de más |
+| **0.12 ≤ S < 0.30** | Techo sano | Construir el sistema completo con gates |
+| **S ≥ 0.30** | Techo alto (señal fuerte) | Priors: priorizar rapidez sobre perfección |
+
+El número S resultante queda escrito en `docs/` **antes** del primer commit
+del prototipo (resultado obligatorio del estudio de techo, feature CLIMATE-003).
+
+## 3. Datos de partida
+
+| Dato | Qué aporta | Estado |
+|---|---|---|
+| CHIRPS diario 0,05° (~5 km), 1981–presente | Lluvia histórico → estados bins, días húmedos, rachas | ✅ ya integrado en el manifest (`chirps_rainfall_daily`) |
+| ONI / ENSO Niño3.4 (ERSSTv5) | Motor de variabilidad interanual; condicionamiento de matrices | Fuente externa, integración pendiente |
+| ERA5 / ERA5-Land 0,1°–0,25° | tmean, humidity → ETo FAO-56; soil water | ✅ ya integrado (`era5_temp`, etc.) |
+| DEM 30 m (Copernicus GLO-30 primario, NASADEM fallback en bosque, MERIT para hidrología) | Inventario estático de depresiones + TWI | Parcial (MERIT en repo; GLO-30/NASADEM vía OpenTopography/CDSE) |
+| JRC GSW Yearly/Monthly History 30 m | Proxy estacional de agua para calibrar activación | ✅ loader `jrc_gsw`; export GEE pendiente |
+| SoilGrids 250 m | Infiltración por depresión (balance hídrico) | ❌ loader nuevo pendiente |
+| SMAP soil moisture 9 km | Validación satélite de la señal de humedad | ❌ loader nuevo pendiente (el `smap` actual es salinidad oceánica) |
+
+Contrato de datos: `data/<aoi>/manifest.json` (schema v3.1, spec
+`docs/specs/data/spec.md`) — única fuente de verdad; nada se hardcodea.
+
+## 4. Criterio de parada
+
+1. **El estudio de techo de predecibilidad (CLIMATE-003) se completa ANTES de
+   invertir en el pipeline completo.** Coste: 1–2 días de hindcast walk-forward
+   sobre datos ya disponibles. El número S se escribe en `docs/` antes del
+   primer commit del prototipo.
+2. **Si S < 0.05 → el proyecto se replantea.** Techo casi nulo: o se acota el
+   alcance (p. ej. solo picos estacionales, sin proyección de 2 años) o se
+   abandona la predicción interanual. No se construye el sistema completo para
+   descubrir después que no hay señal.
+3. Cada componente posterior (matrices Markov×ENSO, MC, traducción a charcas)
+   se gatea contra climatología con ΔCRPS/ΔBrier pre-registrado OOS; un bioma
+   que falla su gate degrada a "climatología únicamente" en el mapa (el mapa
+   nunca miente).
+
+## 5. Usuarios y producto
+
+- **Usuario:** programa de eliminación de malaria (Ghana, primera AOI) —
+  planificación estacional e interanual de intervenciones (larvicidas,
+  equipos), no alertas de corto plazo.
+- **Producto:** probabilidad de activación por depresión × mes × miembro MC
+  (`activation_pred`), agregada a mapa de hábitat con escenario modal + bandas
+  P10–P90, como capa de entrada del SDSS/ABM. Interfaz de entrega:
+  `forcing_interannual` (Parquet por AOI) según el contrato de `resumen_llm.md`
+  §11.3.
+- **Productos accionables ya** (sin esperar a los 2 años): índice de prioridad
+  de depresiones (hotspots para larvicida), escenarios what-if de
+  calentamiento, "peor mes de los próximos 2 años" (GEV/GPD).
+
+## 6. Alcance y riesgos
+
+**En alcance:** motor climático (NHMM/Markov×ENSO + tendencia + MC con
+años-analog), contrato `forcing_interannual`, traducción físico-estadística a
+activación de depresiones, gates de skill por bioma, filtro de partículas
+mensual.
+
+**Fuera de alcance:** incidencia de malaria (ABM), NWP corto plazo, charcas
+sub-píxel, resolución sub-5 km.
+
+**Riesgos principales:**
+
+| Riesgo | Mitigación |
+|---|---|
+| Señal ENSO débil/estación-dependiente en Ghana (África Occidental) | Es exactamente lo que mide CLIMATE-003 antes de invertir |
+| Matrices celda×mes×ENSO inviables (~7–14 muestras) | Pooling jerárquico por bioma + efectos celda Maher (CLIMATE-002) |
+| MC celda-a-celda → mapas incoherentes e incertidumbre subestimada | Años-analog completos (CLIMATE-001) |
+| No estacionariedad (cambio climático) | Corrección de tendencia (evolutivo) como pieza explícita del modelo |
+| Resolución de los datos (5–9 km) limita la predicción a 30 m | Techo de ejecución declarado: modelar activación de depresiones, no charcas observadas |
+
+## 7. Referencias
+
+- **Kelly et al. 2012** — SDSS framework para eliminación de malaria (paper de
+  referencia del Centinela): `papers/spatial-analysis/MalariaEliminationWithSpatialDecisionSupportSystems.md`
+  (repo raíz). Este proyecto es la capa climática del SDSS.
+- Investigación interna: `resumen_llm.md` §1 (horizonte e idea central),
+  §9 (modelos transferidos de edgebet: gate pre-registrado, walk-forward
+  anti-leakage, baseline fuerte), §11 (contrato de interfaz 24 meses),
+  §12.1-A3 (gate de techo de predecibilidad), §13 (NHMM/MARX, familias
+  candidatas).
+- Corpus de conocimiento: `docs/knowledge/references/` (se amplía en
+  RESEARCH-001).
+
+## Alcance
+
+**Backlog:** 3 done · 17 pending
+
+| Feature | Estado | Título |
+|---------|--------|--------|
+| SCOPE-001 | done | Definir qué se quiere resolver |
+| RESEARCH-001 | done | Qué se sabe ya sobre este problema |
+| EDA-001 | done | Exploración inicial en los notebooks |
+| DATA-001 | pending | EDA del dataset principal |
+| FEAT-001 | pending | Pipeline de features reproducible |
+| MODEL-001 | pending | Baseline entrenado y evaluado |
+| QA-001 | pending | Batería de calidad en verde |
+| KNOW-001 | pending | Corpus de conocimiento al día |
+| CLIMATE-001 | pending | Coherencia espacial en el Monte Carlo (años-analog) |
+| CLIMATE-002 | pending | Pooling jerárquico de matrices de transición por bioma |
+| CLIMATE-003 | pending | Estudio de techo de predecibilidad (1-2 días) |
+| CLIMATE-004 | pending | HMM con estados latentes (monzón activo/break) |
+| CLIMATE-005 | pending | Markov de orden 2 para captura de rachas |
+| CLIMATE-006 | pending | Incorporar modos de teleconexión (ATL3, IOD, AMO) |
+| CLIMATE-007 | pending | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
+| CLIMATE-008 | pending | Filtro de partículas: pronóstico auto-correctivo mensual |
+| CLIMATE-009 | pending | Degradación elegante por bioma con kill switch |
+| CLIMATE-010 | pending | Índice de prioridad de depresiones |
+| CLIMATE-011 | pending | Escenarios what-if de calentamiento |
+| CLIMATE-012 | pending | GEV en máximos de racha húmeda |
+
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012
+

@@ -60,6 +60,10 @@ data/**/*.pkl
 data/**/*.pickle
 data/**/*.h5
 data/**/*.hdf5
+data/**/*.nc
+data/**/*.tif
+data/**/*.tiff
+data/**/*.data
 data/**/*.xlsx
 data/**/*.xls
 data/**/*.zip

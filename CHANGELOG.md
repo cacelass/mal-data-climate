@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-10-22
+
+### Añadido
+
+- descarga real de datos, notebooks ejecutados y hallazgos con respuesta a SCOPE-001 (EDA-001)
+
 ## [0.1.0] — yyyy-mm-dd
 
 ### Añadido

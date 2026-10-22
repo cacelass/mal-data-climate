@@ -58,6 +58,27 @@ CRITERIOS_REVISION: tuple[tuple[str, str], ...] = (
     ("R-4", "¿El diff no toca nada fuera del alcance de la feature?"),
     ("R-5", "¿No hay abstracción anticipada? (una sola implementación real no es interfaz)"),
     ("R-6", "¿No hay secretos ni rutas absolutas? (agents run secrets scan)"),
+    # R-7 nació de EDA-001 (dos rondas de revisión, dos rechazos por lo mismo):
+    # cifras del informe escritas a mano que no cuadran con los datos. Una vez
+    # fueron nulos de ENSO que el fichero contradecía ("0% nulos"); otra vez, un
+    # denominador mal calculado (12.460 x 24 escrito como 298.960). Ninguna de
+    # las dos venía de una salida ejecutada. La regla solo cuesta cuando el
+    # informe inventa un número: cada cifra tiene que ser rastreable a una
+    # salida del notebook o a un comando, y si el informe la relaciona con otra
+    # (una flecha, un "=>"), la relación tiene que sostenerse.
+    #
+    # Ronda 3 (EDA-001, tercer rechazo): la segunda mitad de R-7 se escapó dos
+    # veces, y las dos por la misma razón: la relación estaba escrita en
+    # prosa, no como número, así que ningún sweep la mordía. No basta con que
+    # las cifras tengan origen: una AFIRMACIÓN QUALITATIVA del informe ("en
+    # meses secos ~0", "en meses húmedos -29,9%", "el diario nunca supera al
+    # mensual") es también una cifra, y se verifica como se verifica un
+    # número: tiene que ser la que sale de la salida ejecutada, y no puede
+    # contradecir ni la tabla que la acompaña ni otra sección del propio
+    # informe. En EDA-001 el -29,9% se atribuyó a la estación húmeda cuando
+    # era del mes más seco del año, y la viñeta siguiente del mismo apartado
+    # decía lo contrario.
+    ("R-7", "¿Cada cifra del entregable sale de una salida ejecutada o de un comando, y las relaciones entre cifras —incluida su atribución a meses, estaciones o a la dirección del efecto— se sostienen?"),
 )
 
 #: Categorías de decisión de criterio. No son irreversibles — configuran el
