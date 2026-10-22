@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 done · 24 pending
+**Backlog:** 3 done · 26 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -186,6 +186,8 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-005 | pending | Pool incremental de la matriz de transicion por bioma |
 | GLOBAL-006 | pending | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
 | GLOBAL-007 | pending | Estrategia de coste de la serie diaria (peticiones, no bytes) |
+| GLOBAL-008 | pending | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
+| GLOBAL-009 | pending | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-001, GLOBAL-002, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-001, GLOBAL-002, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009
 

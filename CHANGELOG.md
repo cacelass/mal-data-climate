@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- plan de almacenamiento: Parquet, cache con tope y estado en bits (GLOBAL-008..009) (GLOBAL-008)
+
+## [Unreleased] — 2026-10-22
+
+### Añadido
+
 - descarga real de datos, notebooks ejecutados y hallazgos con respuesta a SCOPE-001 (EDA-001)
 
 ## [0.1.0] — yyyy-mm-dd
