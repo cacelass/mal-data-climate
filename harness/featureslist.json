@@ -512,6 +512,127 @@
         "GLOBAL-008"
       ],
       "touched_files": []
+    },
+    {
+      "id": "GLOBAL-010",
+      "title": "Techo de ejecucion medido: cuantos GB y horas cuesta un pais",
+      "description": "El techo no se estima, se mide. Para Ghana y para un pais endemico de referencia: bytes en reposo, bytes transferidos por ventana, peticiones y horas con N workers, a resolucion nativa y todo el historico. La cifra '600 GB para Ghana a 30 m' que circula no esta trazada a ningun dataset del pipeline (CHIRPS diario 44 anos ventana Ghana ~140 GB de transferencia; Landsat 30 m 40 anos serian cientos de GB si entrara): hay que sustituirla por numeros medidos y derivar de ahi el presupuesto del bucle de exploracion.",
+      "acceptance_criteria": [
+        "Una tabla de coste por dataset (bytes en reposo, bytes transferidos por ventana, peticiones, horas con N workers) para Ghana y un pais de referencia, generada por un comando reproducible y versionada en docs/",
+        "Cada cifra de la tabla sale de una ejecucion real sobre una muestra de N ventanas o de un calculo explicito con su fuente y fecha, y ninguna queda sin traza",
+        "El bucle de exploracion recibe un presupuesto en GB y horas, lo respeta y al agotarlo para y reporta que nodos quedaron sin datos",
+        "La tabla decide que datasets no entran en alcance y por que, incluida la decision sobre datos de 30 m con historia (Landsat/Sentinel): coste frente a valor anadido"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-011",
+      "title": "Descarga por frente epidemico: los nodos cerrados no se piden",
+      "description": "La expansion no es el bbox entero, es la onda. Si la malaria sube de sur a norte, cuando el frente esta en el norte no se descargan nodos del sur ya cerrados. Un nodo se pide solo si es alcanzable desde un nodo activo y su prioridad (riesgo x incertidumbre) supera un umbral; el resto no se toca. Es el 'si estas en Madrid pide Madrid y luego Avila y Burgos' llevado al grafo de nodos.",
+      "acceptance_criteria": [
+        "Un nodo solo se descarga si es alcanzable desde un nodo activo por la red de conectividad y su prioridad (riesgo x incertidumbre) supera un umbral configurable",
+        "Los nodos marcados como cerrados (sin casos y sin conectividad) no generan ninguna peticion: un test lo demuestra contando peticiones",
+        "Se mide el ahorro frente a descargar el bbox completo en un caso sintetico con frente conocido y se reporta el numero",
+        "El orden de expansion es reproducible y queda en el manifest: que nodo, por que y cuando"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-004"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "BM-001",
+      "title": "Frontera Python <-> C++ del simulador BM",
+      "description": "El BM (simulacion y visualizador) vive en C++ por eficiencia; los dos primeros pasos y los dos ultimos van en Python. Falta el contrato de la frontera: como se invoca, que datos cruzan (formato, unidades, orden), como se reporta progreso y error, y como se construye y se testea sin el binario real en CI.",
+      "acceptance_criteria": [
+        "Contrato documentado: entrada (matriz de transicion, estado inicial, parametros), salida (trayectorias, agregados, frames), formato de intercambio y semantica de unidades",
+        "El pipeline Python invoca al BM por una unica frontera y un stub permite correr los tests sin el binario (CI sin C++)",
+        "El build del BM es reproducible con un comando unico y su version queda registrada en el manifest de la simulacion",
+        "Un test de humo compara stub y binario real sobre el mismo caso y verifica que el contrato se cumple",
+        "Se documenta que lado es dueno de que: el BM simula y visualiza, Python prepara y analiza"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "BM-002",
+      "title": "Visualizacion incremental: el BM emite frames mientras simula",
+      "description": "El visualizador ya es parte del BM y en C++, y genera imagenes conforme avanza la simulacion (mas rapido y mas visual). El lado Python debe consumir ese flujo: frames con su paso temporal, manifest de la animacion y modo headless para CI y servidor.",
+      "acceptance_criteria": [
+        "El BM emite frames y progreso de forma incremental y el consumidor Python los recibe sin esperar al final de la simulacion",
+        "Cada frame va asociado a su paso temporal y el conjunto queda descrito en un manifest (ruta, paso, checksum)",
+        "Existe un modo headless sin ventana que produce los frames para CI y servidor",
+        "La visualizacion no altera el resultado: mismo estado final con y sin frames"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "BM-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "BM-003",
+      "title": "Formalizacion del BM para publicacion",
+      "description": "El feedback de los tutores: falta formalizar. Estados, transiciones, priors, verosimilitud, supuestos e identificabilidad, con una tabla que mapea cada ecuacion a su implementacion y una seccion de falsabilidad. Es el documento que permite que un revisor externo audite el BM y que el paper sea presentable.",
+      "acceptance_criteria": [
+        "Documento con notacion, estados, transiciones, priors y verosimilitud, supuestos y bibliografia, en docs/knowledge/",
+        "Tabla ecuacion -> funcion/fichero del codigo verificada: cada simbolo del documento existe en el codigo y viceversa",
+        "Seccion de identificabilidad: que parametros no se pueden separar con los datos disponibles y que se hace al respecto",
+        "Seccion de falsabilidad: que resultado observado obligaria a cambiar el modelo",
+        "Las discrepancias con el feedback de los tutores quedan registradas y resueltas"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "PROC-001",
+      "title": "Flujo de rama y PR para el trabajo externo",
+      "description": "El colaborador trabaja en una rama secundaria, avisa, el dueno revisa, abre PR y hace merge. El repo necesita la politica escrita: los agentes no hacen push, el PR trae gate verde mas spec y evidencia, y el arnes sabe que features vienen de fuera.",
+      "acceptance_criteria": [
+        "Politica documentada: rama, PR, revision y merge",
+        "los agentes nunca hacen push ni merge",
+        "Plantilla de PR con checklist (gate verde, criterios, evidencia, riesgos) y CI que la exige",
+        "Un PR externo puede referenciar features del backlog y el arnes las marca y registra sin que el autor toque harness/",
+        "Se documenta como revisar un PR que toca el BM en C++ (build y smoke)"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "DATA-010",
+      "title": "Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos",
+      "description": "Prioridad baja, area futura. En vez de varias APIs para covariates estaticos (terreno, agua), una sola fuente de embeddings del pasado. Para clima y temperatura no sirve: se necesitan datos reales. Para terreno y agua puede reducir descargas, memoria y latencia. Spike acotado con criterio de no-go explicito.",
+      "acceptance_criteria": [
+        "Spike con un AOI de referencia: embeddings de OLMoEarth v1.3 para las celdas y comparacion contra las features propias en el baseline",
+        "Se miden ahorro de bytes, memoria y latencia frente a las fuentes actuales",
+        "Criterio de no-go explicito: si no bate o iguala al baseline con features propias, se descarta y se documenta por que",
+        "Queda documentado que variables no puede sustituir (clima, temperatura) y por que"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "STAKE-001",
+      "title": "Validacion externa con ONGs y asociaciones de malaria",
+      "description": "Prioridad baja, no es codigo. Contacto abierto con asociaciones que ya hacen mapas de malaria: contraste de premisas, que necesitan, que podemos darles y con que limites de datos.",
+      "acceptance_criteria": [
+        "Guion de entrevista con las preguntas que validan o refutan las premisas del proyecto",
+        "Se documenta que piden ellos y que podemos darles (mapas, escenarios) con limites de datos",
+        "Borrador revisable de terminos de comparticion y atribucion",
+        "Resultado de las conversaciones registrado en docs/: que cambio en el proyecto o por que no"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
     }
   ]
 }

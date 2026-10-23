@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- tickets del BM en C++, techo de ejecucion, frente epidemico y areas futuras (GLOBAL-010)
+
+## [Unreleased] — 2026-10-23
+
+### Añadido
+
 - lectura por ventana sobre COG remoto sin materializar (GLOBAL-002)
 
 ## [Unreleased] — 2026-10-23

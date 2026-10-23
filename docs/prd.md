@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 done · 24 pending
+**Backlog:** 5 done · 32 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -188,6 +188,14 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-007 | pending | Estrategia de coste de la serie diaria (peticiones, no bytes) |
 | GLOBAL-008 | pending | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
 | GLOBAL-009 | pending | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
+| GLOBAL-010 | pending | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
+| GLOBAL-011 | pending | Descarga por frente epidemico: los nodos cerrados no se piden |
+| BM-001 | pending | Frontera Python <-> C++ del simulador BM |
+| BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
+| BM-003 | pending | Formalizacion del BM para publicacion |
+| PROC-001 | pending | Flujo de rama y PR para el trabajo externo |
+| DATA-010 | pending | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
+| STAKE-001 | pending | Validacion externa con ONGs y asociaciones de malaria |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-001, BM-002, BM-003, PROC-001, DATA-010, STAKE-001
 
