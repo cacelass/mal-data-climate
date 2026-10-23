@@ -556,9 +556,10 @@
         "Un test de humo compara stub y binario real sobre el mismo caso y verifica que el contrato se cumple",
         "Se documenta que lado es dueno de que: el BM simula y visualiza, Python prepara y analiza"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "El ABM ya existe y su frontera ya esta definida: ../mal-core/src/mal_core/abm (C++20 + CMake, CLI11, wrapper.py=CppAbmWrapper, runner.py=run_abm_from_manifest(), compile.py, output_contract.hpp, spec en docs/specs/abm/spec.md). Este ticket partia de 'falta el contrato': se sustituye por BM-004 (verificar y documentar el contrato real)."
     },
     {
       "id": "BM-002",
@@ -632,6 +633,72 @@
       ],
       "status": "pending",
       "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "BM-004",
+      "title": "Verificar y documentar el contrato real del ABM existente",
+      "description": "El ABM vive en ../mal-core/src/mal_core/abm y ya tiene contrato: CLI `malariasim abm` (CLI11, 50+ flags), manifest de AOI en data/<aoi>/manifest.json que referencia env/habitat/hosts/mobility, y salida COG + sidecar JSON con contract_version, generator_version y abm_params_hash. Falta verificarlo y documentarlo desde aqui, incluido el pitfall de resolucion del binario (wrapper.py prefiere bin/mal_abm_fast_<platform> sobre build/src/mal_abm_fast, asi que tras compilar hay que copiar el binario o se corre el viejo en silencio).",
+      "acceptance_criteria": [
+        "Documento references/04-abm.md con el contrato real: comando, flags, claves del manifest de AOI, esquema de la salida (COG + sidecar) y resolucion del binario",
+        "Cada afirmacion del documento esta verificada ejecutando el binario real sobre un AOI sintetico pequeno, con su salida literal",
+        "El sidecar de una corrida valida contra contract_version y contiene generator_version y hash de parametros",
+        "El version/hash del binario usado queda registrado en el manifest de la corrida",
+        "El pitfall del binario obsoleto esta documentado con el comando que lo evita"
+      ],
+      "status": "pending",
+      "depends_on": [],
+      "touched_files": []
+    },
+    {
+      "id": "INT-001",
+      "title": "Mapa del contrato de integracion con mal-core y mal-commonlib",
+      "description": "mal-data-climate es el banco de EDA (este repo, submodulo del monorepo); la produccion es mal-core + mal-commonlib, que ya tienen los loaders (chirps, dem, jrc_gsw, era5, smap, modis, worldcover, worldpop, glw...) con firma load_<dataset>(aoi, *, cache_dir=None) y dict DOWNLOADER. Hoy no hay ninguna referencia cruzada entre ambos: hay que fijar el mapa dataset -> loader, unidades, nodata y claves de manifest, y un check que falle si el contrato deriva.",
+      "acceptance_criteria": [
+        "Tabla dataset -> modulo de mal_commonlib.data.loaders con unidades, nodata, rejilla, cache_dir y claves de manifest, verificada importando el loader real y leyendo un AOI de una celda",
+        "Los huecos entre lo que produce mal-data-climate y lo que consume mal-core quedan listados con su decision (adaptar aqui, adaptar alli o descartar)",
+        "Un comando reproducible (make integration-check) falla si cambia una firma, una unidad o una clave de manifest",
+        "Queda documentado el flujo de cambios entre submodulo y monorepo (commit en mal-data-climate + bump del puntero + PR en el monorepo)"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "INT-002",
+      "title": "CHIRPS diario: leer el COG por ventana en vez del tif.gz completo",
+      "description": "El loader de produccion (mal-commonlib/data/loaders/chirps.py) usa global_daily/tifs/p05/<YYYY>/*.tif.gz. Un .gz NO admite range requests: hay que bajar el fichero entero (~8,5 MB) por dia, y el historico completo son 16.425 lecturas (~140 GB sin contar lo que se escribe). El COG equivalente (global_daily/cogs/p05/<YYYY>/*.cog) si es range-readable: medido aqui, una ventana de 140x100 tarda ~7 s y transfiere ~56 KB. Es el mayor ahorro de almacenamiento del proyecto, y esta en produccion, no en este repo.",
+      "acceptance_criteria": [
+        "El loader de CHIRPS diario lee el COG por ventana y no descarga el fichero completo",
+        "Igualdad celda a celda contra el tif.gz actual (tolerancia 0) sobre un mes completo",
+        "Bytes transferidos < 10 % del fichero, medidos con un servidor que cuenta respuestas Range",
+        "La cache es idempotente y respeta cache_dir externo",
+        "Los tests del contrato de descarga de mal-core (tests/test_download_contract.py) siguen verdes"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "INT-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "GLOBAL-012",
+      "title": "Piloto con 2-3 zonas y presupuesto de disco explicito",
+      "description": "No hay espacio para barrer el pais: se experimenta con unas pocas zonas y un presupuesto declarado. Elegir 2-3 zonas con criterio (bioma, regimen de lluvia, nivel de transmision), fijar GB por zona y total, correr el bucle completo de punta a punta y reportar GB, horas, nodos y peticiones. Veredicto explicito: cabe o no cabe el estudio en un disco de 20 GB.",
+      "acceptance_criteria": [
+        "2-3 zonas elegidas con criterio explicito y justificado (bioma, regimen de lluvia, transmision)",
+        "Presupuesto de disco declarado por zona y total, y verificado con du al final del piloto",
+        "El bucle completo corre de punta a punta en cada zona y se reportan GB, horas, nodos y peticiones",
+        "La cache cruda se purga al terminar y el derivado queda por debajo del presupuesto",
+        "Veredicto go/no-go documentado sobre si el estudio cabe en 20 GB"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002",
+        "BM-004"
+      ],
       "touched_files": []
     }
   ]

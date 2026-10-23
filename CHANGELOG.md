@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- integracion real con mal-core: ABM existente, contrato de loaders y CHIRPS por COG (INT-001)
+
+## [Unreleased] — 2026-10-23
+
+### Añadido
+
 - tickets del BM en C++, techo de ejecucion, frente epidemico y areas futuras (GLOBAL-010)
 
 ## [Unreleased] — 2026-10-23
