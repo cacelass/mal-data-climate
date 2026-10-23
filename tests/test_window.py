@@ -15,12 +15,13 @@ import rasterio
 from rasterio.transform import Affine, from_origin
 
 from mal_data_climate.data import window as window_module
+from mal_data_climate.data.download import cli as cli_module
 from mal_data_climate.data.download import base as base_module
 from mal_data_climate.data.download import chirps as chirps_module
 from mal_data_climate.data.download import dem as dem_module
 from mal_data_climate.data.download.base import StacItem
 from mal_data_climate.data.regions import AOI
-from mal_data_climate.data.window import read_cog_window, resolve_cache_dir
+from mal_data_climate.data.window import cache_bytes, evict, purge_cache, read_cog_window, resolve_cache_dir
 from mal_data_climate.utils import paths
 
 
@@ -260,3 +261,62 @@ def test_equal_offline_and_real_dem_via_local_server(tmp_path: Path, range_serve
 
     result = read_cog_window(href, bbox, cache_dir=cache_dir, product="dem")
     np.testing.assert_array_equal(result.array, expected)
+
+
+def test_evict_borra_por_lru_hasta_caber_en_el_tope(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "external_cache"
+    (cache_dir / "dem").mkdir(parents=True)
+    old = cache_dir / "dem" / "viejo.npz"
+    new = cache_dir / "dem" / "nuevo.npz"
+    old.write_bytes(b"a" * 600)
+    new.write_bytes(b"b" * 600)
+    os.utime(old, (1_000, 1_000))
+    os.utime(new, (2_000, 2_000))
+
+    report = evict(cache_dir, max_gb=0.000001)  # 1.000 B
+
+    assert report["before_bytes"] == 1_200
+    assert report["after_bytes"] == 600
+    assert report["evicted_files"] == 1
+    assert not old.exists()
+    assert new.exists()
+    assert cache_bytes(cache_dir) == 600
+
+
+def test_purge_cache_vacia_solo_la_cache(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "external_cache"
+    (cache_dir / "dem").mkdir(parents=True)
+    (cache_dir / "dem" / "ventana.npz").write_bytes(b"x" * 100)
+    processed = tmp_path / "data" / "processed"
+    processed.mkdir(parents=True, exist_ok=True)
+    derivado = processed / "ghana_cells.parquet"
+    derivado.write_bytes(b"derivado")
+
+    report = purge_cache(cache_dir)
+
+    assert report == {"files": 1, "bytes": 100}
+    assert cache_bytes(cache_dir) == 0
+    assert derivado.read_bytes() == b"derivado"
+
+
+def test_storage_metrics_compara_paquete_con_aoi(tmp_path: Path) -> None:
+    package = tmp_path / "paquete.npz"
+    aoi = tmp_path / "aoi.tif"
+    package.write_bytes(b"p" * 100)
+    aoi.write_bytes(b"a" * 10_000)
+
+    metrics = cli_module._storage_metrics(package, [aoi, tmp_path / "no-existe.tif"])
+
+    assert metrics == {"package_bytes": 100, "aoi_bytes": 10_000}
+
+
+def test_cli_no_materializa_por_defecto_y_el_flag_es_explicito() -> None:
+    parser = cli_module.build_parser()
+
+    por_defecto = parser.parse_args([])
+    explicito = parser.parse_args(["--materialize", "--max-gb", "2"])
+
+    assert por_defecto.materialize is False
+    assert not hasattr(por_defecto, "no_materialize")
+    assert explicito.materialize is True
+    assert explicito.max_gb == 2.0

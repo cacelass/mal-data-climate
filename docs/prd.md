@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-23
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-24
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 1 blocked · 5 done · 39 pending
+**Backlog:** 3 blocked · 5 done · 1 in_progress · 37 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -168,7 +168,7 @@ sub-píxel, resolución sub-5 km.
 | QA-001 | pending | Batería de calidad en verde |
 | KNOW-001 | pending | Corpus de conocimiento al día |
 | CLIMATE-001 | pending | Coherencia espacial en el Monte Carlo (años-analog) |
-| CLIMATE-002 | pending | Pooling jerárquico de matrices de transición por bioma |
+| CLIMATE-002 | blocked | Pooling jerárquico de matrices de transición por bioma |
 | CLIMATE-003 | pending | Estudio de techo de predecibilidad (1-2 días) |
 | CLIMATE-004 | pending | HMM con estados latentes (monzón activo/break) |
 | CLIMATE-005 | pending | Markov de orden 2 para captura de rachas |
@@ -186,7 +186,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-005 | pending | Pool incremental de la matriz de transicion por bioma |
 | GLOBAL-006 | pending | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
 | GLOBAL-007 | pending | Estrategia de coste de la serie diaria (peticiones, no bytes) |
-| GLOBAL-008 | pending | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
+| GLOBAL-008 | in_progress | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
 | GLOBAL-009 | pending | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 | GLOBAL-010 | pending | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
 | GLOBAL-011 | pending | Descarga por frente epidemico: los nodos cerrados no se piden |
@@ -202,8 +202,9 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-012 | pending | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | pending | Tope duro de 10 GB y data/ fuera de git |
 | HAB-001 | pending | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
-| HAB-002 | pending | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
+| HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
+| CLIMATE-013 | pending | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, GLOBAL-013, HAB-001, HAB-002, NB-001
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, GLOBAL-013, HAB-001, NB-001, CLIMATE-013
 

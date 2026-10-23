@@ -318,7 +318,7 @@ def test_cli_force_invalidates_the_chirps_cache(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setattr(chirps_module, "default_cache_dir", lambda: tmp_path / "cache")
     monkeypatch.setattr(chirps_module, "write_manifest_entry", lambda *args, **kwargs: tmp_path / "manifest.json")
     out = tmp_path / "chirps.nc"
-    args = ["--dataset", "chirps", "--years", "1981", "--months", "1", "--out", str(out), "--workers", "1"]
+    args = ["--materialize", "--dataset", "chirps", "--years", "1981", "--months", "1", "--out", str(out), "--workers", "1"]
 
     assert main(args) == 0
     assert len(calls) == 1
@@ -381,7 +381,7 @@ def test_cli_daily_dataset_uses_its_own_default_years(monkeypatch: pytest.Monkey
     monkeypatch.setattr(chirps_module, "download_chirps_daily", fake_daily)
     out = tmp_path / "daily.nc"
 
-    assert main(["--dataset", "chirps_daily", "--out", str(out)]) == 0
+    assert main(["--materialize", "--dataset", "chirps_daily", "--out", str(out)]) == 0
     assert captured["years"] == [2023, 2024]
 
 

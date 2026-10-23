@@ -312,7 +312,7 @@ def test_la_cli_recorta_la_region_y_anota_el_manifest(tmp_path, monkeypatch):
     monkeypatch.setattr(dem_module, "download_dem", _fake_download_dem)
     salida = tmp_path / "dem.tif"
 
-    assert main(["--dataset", "dem", "--region", "gh-kumasi", "--out", str(salida)]) == 0
+    assert main(["--materialize", "--dataset", "dem", "--region", "gh-kumasi", "--out", str(salida)]) == 0
 
     with rasterio.open(salida) as source:
         datos = source.read(1)

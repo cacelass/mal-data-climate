@@ -42,8 +42,8 @@ GSW_TIF = RAW / "jrc_gsw" / "ghana_gsw_occurrence.tif"
 ONI_CSV = RAW / "enso" / "oni.csv"
 NINA34_CSV = RAW / "enso" / "nina34.csv"
 MANIFEST = RAW / "manifest.json"
-CLIM_CSV = INTERIM / "ghana_chirps_cell_climatology.csv"
-CELLS_CSV = PROCESSED / "ghana_cells.csv"
+CLIM_PARQUET = INTERIM / "ghana_chirps_cell_climatology.parquet"
+CELLS_PARQUET = PROCESSED / "ghana_cells.parquet"
 REGIONAL_CSV = PROCESSED / "ghana_regional_monthly.csv"
 
 NECESARIOS = (
@@ -54,8 +54,8 @@ NECESARIOS = (
     ONI_CSV,
     NINA34_CSV,
     MANIFEST,
-    CLIM_CSV,
-    CELLS_CSV,
+    CLIM_PARQUET,
+    CELLS_PARQUET,
     REGIONAL_CSV,
 )
 
@@ -114,8 +114,8 @@ def datos() -> dict[str, Any]:
         "gsw": gsw_to_grid(GSW_TIF),
         "oni": read_oni(ONI_CSV),
         "nina": read_nina34(NINA34_CSV),
-        "clim": pd.read_csv(CLIM_CSV),
-        "celdas": pd.read_csv(CELLS_CSV),
+        "clim": pd.read_parquet(CLIM_PARQUET),
+        "celdas": pd.read_parquet(CELLS_PARQUET),
         "regional": pd.read_csv(REGIONAL_CSV, parse_dates=["date"]),
         "manifest": json.loads(MANIFEST.read_text(encoding="utf-8")),
     }

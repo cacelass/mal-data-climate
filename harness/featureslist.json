@@ -159,7 +159,7 @@
       "group": "A",
       "priority": "high",
       "effort": "medium",
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "CLIMATE-001"
       ],
@@ -168,7 +168,9 @@
         "Se aplica corrección celda estilo-Maher (λ = exp(μ + efecto_bioma + efecto_celda))",
         "El pooling usa shrinkage por bioma con efecto celda",
         "Documentación en docs/knowledge/matematicas/1982_MAHES_POISSON_MODEL.md"
-      ]
+      ],
+      "blocked_reason": "superseded por CLIMATE-003: 3 estados optimos (no 10), 4 biomas Köppen, conditioning por ENSO, pooling jerarquico Maher, validacion spatial block CV",
+      "touched_files": []
     },
     {
       "id": "CLIMATE-003",
@@ -491,11 +493,24 @@
         "La serie diaria se conserva como estado seco/humedo empaquetado en bits (1 bit por celda-dia) y el roundtrip bit->float reproduce la secuencia original",
         "La perdida de informacion de cada recorte queda documentada (que se pierde, como se re-deriva por red y con que coste)"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [
+        "Makefile",
+        "mal_data_climate/data/window.py",
+        "mal_data_climate/data/download/cli.py",
+        "tests/test_window.py",
+        "tests/test_eda_report_numbers.py",
+        "mal_data_climate/data/parquet.py",
+        "mal_data_climate/data/bits.py",
+        "tests/test_parquet.py",
+        "tests/test_bits.py",
+        "references/03-almacenamiento.md"
+      ],
+      "started": "2026-10-23",
+      "review_rounds": 0
     },
     {
       "id": "GLOBAL-009",
@@ -748,11 +763,12 @@
         "Importancia de variables y PDP sobre el modelo adaptado, con veredicto explicito sobre si aporta frente a la regla fisica de la depresion",
         "Atribucion a ANFAIA/En-Peu y decision de licencia registradas en references/, dejando claro que se reutiliza el metodo y no el codigo"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GLOBAL-006"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "superseded por CLIMATE-003: XGBoost (no RF/GBM/SVR), spatial block CV (no random), 3 estados (no 10), validacion por bioma"
     },
     {
       "id": "NB-001",
@@ -772,6 +788,27 @@
         "INT-001",
         "BM-004",
         "HAB-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CLIMATE-013",
+      "title": "Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial",
+      "description": "Diseno optimizado tras investigacion exhaustiva. Hallazgos criticos: (1) 3 estados es el optimo (no 10): Hughes y Guttorp 1994, Robertson 2004, Gelati 2010, AlMutairi 2023 — 6 params vs 90 con 10 estados. (2) Estados nublado/sol/mucho-sol NO son discrimi-nables con CHIRPS (solo precipitacion). Requieren ERA5 sin credenciales. (3) 4 biomas Köppen para Ghana: Guinean forest-savanna, Sudan savanna, Guinea savanna, Sahelian tropical dry. (4) 12.491 celdas x 527 meses = 6,5M transiciones -> 1,6M/biome -> 549K/matriz -> 12.200x el minimo teorico. (5) ML recomendado: XGBoost para regresion PLA con spatial block CV (no random). (6) Pooling jerarquico Maher si <500 transiciones. Arquitectura hibrida: estado(t) -> matriz ENSO-bioma -> estado(t+1) -> ML(XGBoost) -> PLA(t+1). Una vez el ML funciona con datos temporales completos, se reemplazan por la matriz de transicion del biome para aligerar el disco.",
+      "acceptance_criteria": [
+        "Diseno de 3 estados (seco/transitorio/humedo) con umbrales de precipitacion definidos desde CHIRPS diario",
+        "cada dia del historico etiquetado con su estado y dias sin datos documentados",
+        "Matrices de transicion 3x3 por 3 fases ENSO -> 9 matrices por biome x 4 biomas = 36 matrices x 6 params = 216 params totales",
+        "Cuantificacion de muestras: 6,5M transiciones totales -> 1,6M por biome -> 549K por matriz, superando el minimo teorico 12.200x",
+        "Validacion espacial del ML: spatial block CV o leave-one-bioma-out (NO CV aleatorio) para autocorrelacion espacial",
+        "ML: XGBoost o LightGBM para regresion PLA con ~27-30 features (CHIRPS mensual 12 + diario 4 + DEM 4 + GSW 1 + ENSO 2-4)",
+        "Pooling jerarquico Maher implementado para biomas con <500 transiciones (lambda = exp(mu + efecto_bioma + efecto_celda))",
+        "Comparacion rendimiento ML con datos temporales completos vs matriz de transicion (R2, RMSE, MAE)",
+        "Veredicto explicito: si la degradacion al sustituir datos temporales por matriz es <20% R2 se autoriza purga de datos temporales crudos de disco"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-002"
       ],
       "touched_files": []
     }

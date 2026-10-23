@@ -3,10 +3,15 @@
     python -m mal_data_climate.data.download --list
     python -m mal_data_climate.data.download --list-regions
     python -m mal_data_climate.data.download --dataset chirps --years 1981-2024
-    python -m mal_data_climate.data.download --dataset all --workers 4
+    python -m mal_data_climate.data.download --dataset all --workers 4 --materialize
     python -m mal_data_climate.data.download --region gh-kumasi --dataset dem
 
-Lo que se descarga, y donde:
+Por defecto **no se materializa ningun raster**: se lee la ventana del COG y
+solo se escribe el derivado pequeno (``.npz``). Para bajar y escribir los
+ficheros completos hay que pasar ``--materialize``. `make data-download` lo
+pasa porque su trabajo es dejar los crudos en disco.
+
+Lo que se descarga, y donde (con ``--materialize``):
 
     chirps  data/raw/chirps/ghana_chirps_monthly_1981_2024.nc   (NetCDF, mm/mes)
     chirps_daily  data/raw/chirps/ghana_chirps_daily_2023_2024.nc (NetCDF, mm/dia)
@@ -58,6 +63,7 @@ from mal_data_climate.data.regions import (
     get_region,
     list_regions,
 )
+from mal_data_climate.data.window import evict
 
 DATASETS = ("chirps", "enso", "dem", "gsw")
 
@@ -142,9 +148,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="re-descargar aunque el fichero ya exista (invalida tambien el cache de CHIRPS)",
     )
     parser.add_argument(
-        "--no-materialize",
+        "--materialize",
         action="store_true",
-        help="leer por ventana (COG) y escribir solo la rejilla derivada, sin mosaico ni NetCDF grande",
+        help="bajar y escribir los rasters completos (por defecto se lee por ventana y solo se guarda lo derivado)",
+    )
+    parser.add_argument(
+        "--max-gb",
+        type=float,
+        default=None,
+        help="tope de la cache de ventanas en GB (por defecto: MCLIMATE_CACHE_MAX_GB o 10)",
     )
     parser.add_argument("--list", action="store_true", help="listar los datasets disponibles y salir")
     parser.add_argument("--list-regions", action="store_true", help="listar las regiones del catálogo y salir")
@@ -202,6 +214,30 @@ def _save_grid(path: Path, *, grid: np.ndarray, bbox: BBox, resolution: float) -
     np.savez_compressed(path, grid=grid, bbox=np.asarray(bbox, dtype="float64"), resolution=np.asarray(resolution, dtype="float64"))
 
 
+def _aoi_paths(region: Region, dataset: str, years: Sequence[int], *, product: str | None = None) -> list[Path]:
+    """Ficheros crudos del AOI entero con los que se compara el paquete."""
+    if dataset == "dem":
+        return [RAW / "dem" / f"{region.id}_dem_glo30.tif"]
+    if dataset == "gsw":
+        return [RAW / "jrc_gsw" / f"{region.id}_gsw_{product}.tif"]
+    return [chirps_output(region.id, years, None)]
+
+
+def _storage_metrics(package: Path, aoi: Sequence[Path]) -> dict[str, int]:
+    """Bytes del paquete derivado frente a los del AOI entero en crudo."""
+    package_bytes = package.stat().st_size if package.exists() else 0
+    aoi_bytes = sum(path.stat().st_size for path in aoi if path.exists())
+    return {"package_bytes": package_bytes, "aoi_bytes": aoi_bytes}
+
+
+def _print_storage(metrics: dict[str, int]) -> None:
+    """Enseña el tamaño del paquete y cuanto se ahorra frente al AOI entero."""
+    package_bytes = metrics["package_bytes"]
+    aoi_bytes = metrics["aoi_bytes"]
+    ratio = f"{aoi_bytes / package_bytes:.0f}x" if package_bytes else "sin paquete"
+    print(f"  paquete: {package_bytes:,} B · AOI entero: {aoi_bytes:,} B ({ratio} menor)")
+
+
 def _run_no_materialize(
     args: argparse.Namespace,
     region: Region,
@@ -221,6 +257,7 @@ def _run_no_materialize(
         provenance: dict[str, Any] = {}
         grid = dem_module.load_dem_grid(aoi, provenance=provenance)
         _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution)
+        metrics = _storage_metrics(output, _aoi_paths(region, "dem", years))
         write_manifest_entry(
             "dem",
             source_url=dem_module.DEM_SOURCE,
@@ -230,13 +267,14 @@ def _run_no_materialize(
             attribution=dem_module.DEM_ATTRIBUTION,
             files=[output],
             region=manifest_region,
-            extra={"mode": "window", **provenance},
+            extra={"mode": "window", **provenance, **metrics},
         )
     elif dataset == "gsw":
         provenance = {}
         product = "occurrence"
         grid = gsw_module.load_gsw_grid(aoi, product, provenance=provenance)
         _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution)
+        metrics = _storage_metrics(output, _aoi_paths(region, "gsw", years, product=product))
         write_manifest_entry(
             f"jrc_gsw_{product}",
             source_url=gsw_module.GSW_SOURCE,
@@ -246,7 +284,7 @@ def _run_no_materialize(
             attribution=gsw_module.GSW_ATTRIBUTION,
             files=[output],
             region=manifest_region,
-            extra={"mode": "window", **provenance},
+            extra={"mode": "window", **provenance, **metrics},
         )
     else:  # chirps
         values = chirps_module.load_chirps_monthly_window(aoi, years, months)
@@ -259,6 +297,7 @@ def _run_no_materialize(
             lon=values["lon"].values,
             bbox=np.asarray(bbox, dtype="float64"),
         )
+        metrics = _storage_metrics(output, _aoi_paths(region, "chirps", years))
         write_manifest_entry(
             "chirps",
             source_url=chirps_module.CHIRPS_SOURCE,
@@ -274,12 +313,21 @@ def _run_no_materialize(
                 "window": values.attrs["window"],
                 "array_bytes": values.attrs["array_bytes"],
                 "cache_hit": values.attrs["cache_hit"],
+                **metrics,
             },
         )
 
     print(f"  rejilla derivada: {output} ({output.stat().st_size / 1e6:.1f} MB)")
+    _print_storage(metrics)
     print(f"  {RAW / 'manifest.json'}")
     return 0
+
+
+def _evict_cache(max_gb: float | None) -> None:
+    """Aplica el tope de la cache de ventanas y cuenta lo que ha salido."""
+    report = evict(max_gb=max_gb)
+    if report["evicted_files"]:
+        print(f"  cache: {report['evicted_files']} entradas antiguas borradas, {report['after_bytes']:,} B en disco")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -311,10 +359,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     years = parse_years(args.years)
     daily_years = DEFAULT_DAILY_YEARS if args.years == DEFAULT_YEARS_SPAN else years
     months = parse_months(args.months)
-    if args.no_materialize:
+    if not args.materialize:
         if args.dataset not in ("dem", "gsw", "chirps"):
-            parser.error("--no-materialize requiere --dataset dem, gsw o chirps")
-        return _run_no_materialize(args, region, bbox, years, months)
+            parser.error("sin --materialize solo se puede leer --dataset dem, gsw o chirps")
+        status = _run_no_materialize(args, region, bbox, years, months)
+        _evict_cache(args.max_gb)
+        return status
     selected = DATASETS if args.dataset == "all" else (args.dataset,)
     shown_years = daily_years if selected == ("chirps_daily",) else years
 
@@ -394,6 +444,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         size = path.stat().st_size if path.exists() else 0
         print(f"  {path}  ({size / 1e6:.1f} MB)")
     print(f"  {RAW / 'manifest.json'}")
+    _evict_cache(args.max_gb)
     return 0
 
 

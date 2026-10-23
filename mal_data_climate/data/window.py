@@ -41,6 +41,10 @@ CACHE_ENV = "MCLIMATE_CACHE"
 #: Cache por defecto: en el home, nunca dentro del repositorio.
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "mal-data-climate"
 
+#: Tope por defecto de la cache en GB (``MCLIMATE_CACHE_MAX_GB`` lo cambia).
+DEFAULT_MAX_CACHE_GB = 10.0
+CACHE_MAX_ENV = "MCLIMATE_CACHE_MAX_GB"
+
 #: Tipo de dato con el que se lee cada producto (entra en la clave de cache).
 #: Para llamadas genericas sin `product` se usa "native": el dtype real se
 #: guarda en el `.npz` y da igual para localizar la entrada.
@@ -126,6 +130,56 @@ def is_window_cached(
 ) -> bool:
     """Si la ventana ya esta en la cache (sin abrir el COG ni pedir la firma)."""
     return window_cache_path(href, bbox, crs=crs, cache_dir=cache_dir, product=product).exists()
+
+
+def cache_bytes(cache_dir: Path | str | None = None) -> int:
+    """Bytes que ocupa hoy la cache de ventanas."""
+    directory = resolve_cache_dir(cache_dir)
+    return sum(path.stat().st_size for path in directory.rglob("*") if path.is_file())
+
+
+def evict(cache_dir: Path | str | None = None, max_gb: float | None = None) -> dict[str, int | float]:
+    """Borrar entradas por LRU (mtime) hasta que la cache quepa en ``max_gb``.
+
+    La entrada mas antigua es la que hace mas tiempo que no se usa: leer de la
+    cache actualiza su ``mtime`` (``_load_cached``), asi que el orden es el de
+    uso real y no el de escritura. Devuelve las cuentas antes y despues para
+    poder instrumentar el resultado.
+    """
+    directory = resolve_cache_dir(cache_dir)
+    limit_gb = _max_cache_gb() if max_gb is None else max_gb
+    limit_bytes = max(0, int(limit_gb * 1_000_000_000))
+    files = sorted(
+        (path for path in directory.rglob("*") if path.is_file()),
+        key=lambda path: path.stat().st_mtime,
+    )
+    before = sum(path.stat().st_size for path in files)
+    total = before
+    evicted = 0
+    for path in files:
+        if total <= limit_bytes:
+            break
+        size = path.stat().st_size
+        path.unlink()
+        total -= size
+        evicted += 1
+    return {"before_bytes": before, "after_bytes": total, "evicted_files": evicted, "limit_bytes": limit_bytes}
+
+
+def purge_cache(cache_dir: Path | str | None = None) -> dict[str, int]:
+    """Vacia la cache de ventanas (solo ella: los derivados no viven aqui)."""
+    directory = resolve_cache_dir(cache_dir)
+    files = [path for path in directory.rglob("*") if path.is_file()]
+    before = sum(path.stat().st_size for path in files)
+    for path in files:
+        path.unlink()
+    return {"files": len(files), "bytes": before}
+
+
+def _max_cache_gb() -> float:
+    """Tope de cache: ``MCLIMATE_CACHE_MAX_GB`` o el valor por defecto."""
+    from_env = os.environ.get(CACHE_MAX_ENV)
+    return float(from_env) if from_env else DEFAULT_MAX_CACHE_GB
 
 
 def read_cog_window(
@@ -230,7 +284,8 @@ def _vsi_href(href: str) -> str:
 
 
 def _load_cached(cache_path: Path, href: str, bbox: BBox, product: str | None) -> Window:
-    """Carga una ventana de la cache sin tocar la red."""
+    """Carga una ventana de la cache sin tocar la red (y marca su uso para la LRU)."""
+    os.utime(cache_path, None)
     with np.load(cache_path, allow_pickle=False) as payload:
         array = np.asarray(payload["array"])
         transform = Affine(*[float(value) for value in payload["transform"]])
