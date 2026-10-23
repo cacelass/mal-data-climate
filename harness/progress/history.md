@@ -69,3 +69,20 @@ references/01-estado-del-arte.md creado con síntesis de 12 papers: tabla toma/d
 ```
 
 </details>
+
+## GLOBAL-001 — Región como entidad de primer clase: catálogo versionado + geometría
+
+- **Cerrada:** 2026-10-23
+- **Verificación:** ./init.sh en verde · 188 passed, 6 deselected, 13 warnings in 110.48s (0:01:50)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/regions.py;mal_data_climate/data/catalog/regions.v1.json;mal_data_climate/data/download/base.py;mal_data_climate/data/download/cli.py;tests/test_regions.py;uv.lock
+- **Decisiones:** La region pasa a ser entidad del catalogo versionado dentro del paquete (regions.py como fuente unica de AOI/Grid/Region; base.py re-exporta para no romper imports ni crear ciclos);El recorte poligonal se hace solo con rasterio (features.rasterize + warp.transform) porque el entorno no tiene shapely ni pyproj y no se anaden dependencias;El catalogo admite niveles country y district; el distrito de ejemplo lleva geometria simplificada declarada como no oficial, para no presentar limites inventados como oficiales;Precedencia de area: --bbox explicito > --region > Ghana por defecto;Deudas declaradas fuera de alcance: GSW_SLUG hardcodeado en jrc_gsw.py, pyproject sin package-data (el JSON no entraria en el wheel) y aoi_mask sin uso
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+Entorno: pytest 188 passed, 6 deselected, 13 warnings in 112.71s | init.sh: ENTORNO LISTO, 42 salidas sin rutas absolutas | Revisor: APROBADO mu.cert 0.90, R-1..R-7 OK | Mutaciones: literal de bbox reintroducido -> 1 failed/24 passed; mascara poligonal anulada -> 3 failed/22 passed
+```
+
+</details>

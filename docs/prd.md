@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-22
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-23
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 done · 26 pending
+**Backlog:** 4 done · 25 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -179,7 +179,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-010 | pending | Índice de prioridad de depresiones |
 | CLIMATE-011 | pending | Escenarios what-if de calentamiento |
 | CLIMATE-012 | pending | GEV en máximos de racha húmeda |
-| GLOBAL-001 | pending | Región como entidad de primer clase: catálogo versionado + geometría |
+| GLOBAL-001 | done | Región como entidad de primer clase: catálogo versionado + geometría |
 | GLOBAL-002 | pending | Lectura por ventana sobre COG remoto, sin materializar |
 | GLOBAL-003 | pending | Paquete de region: build / inspect / status desde un spec declarativo |
 | GLOBAL-004 | pending | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
@@ -189,5 +189,5 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-008 | pending | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
 | GLOBAL-009 | pending | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-001, GLOBAL-002, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-002, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009
 

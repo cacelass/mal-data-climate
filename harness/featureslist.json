@@ -372,9 +372,12 @@
         "Una región con geometría poligonal se recorta correctamente y su manifest registra la geometría usada",
         "Los datos descargados para Ghana siguen siendo los mismos que antes del cambio (sin regresión de cifras)"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-10-22",
+      "review_rounds": 0,
+      "closed": "2026-10-23"
     },
     {
       "id": "GLOBAL-002",

@@ -34,10 +34,17 @@ from typing import Any, Callable, Iterator, Sequence, TypeVar
 import numpy as np
 import rasterio
 import requests
+import xarray as xr
 from rasterio import Affine, transform as rio_transform
 from rasterio.errors import RasterioIOError
+from rasterio.features import rasterize
 from rasterio.windows import Window
 
+# AOI, BBox y Grid se re-exportan desde aqui (el resto del proyecto los
+# importa desde base). El `as` repetido es la forma de re-exportar en
+# mypy --strict: sin el, `from ...base import AOI` deja de valido.
+from mal_data_climate.data.regions import AOI as AOI, BBox as BBox, Grid as Grid
+from mal_data_climate.data.regions import Region, get_region
 from mal_data_climate.utils import paths
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -59,7 +66,7 @@ for _gdal_key, _gdal_value in GDAL_ENV.items():
     os.environ.setdefault(_gdal_key, _gdal_value)
 
 # bbox = (oeste, sur, este, norte) en lon/lat
-BBox = tuple[float, float, float, float]
+# (BBox vive en mal_data_climate.data.regions y se re-exporta aqui)
 
 #: Cuantas conexiones HTTP se abren a la vez. La red va a ~0.5 MB/s por
 #: conexion, asi que la paralelizacion es lo que hace que esto sea viable.
@@ -121,74 +128,15 @@ T = TypeVar("T")
 # ─────────────────────────────────────────────────────────────────────────────
 #  AOI y rejilla
 # ─────────────────────────────────────────────────────────────────────────────
-@dataclass(frozen=True)
-class AOI:
-    """Area de interes: bbox en lon/lat (oeste, sur, este, norte)."""
+# AOI, Grid y Region viven en mal_data_climate.data.regions: la geometria de
+# un area se pide al catalogo versionado, no se escribe en el codigo. Aqui se
+# re-exportan para que los imports que ya existian sigan valiendo.
 
-    slug: str
-    bbox: BBox
-    crs: str = "EPSG:4326"
+#: Ghana: la region por defecto del pipeline (su bbox lo dice el catalogo).
+AOI_GHANA = get_region("ghana").aoi()
 
-    @property
-    def west(self) -> float:
-        return float(self.bbox[0])
-
-    @property
-    def south(self) -> float:
-        return float(self.bbox[1])
-
-    @property
-    def east(self) -> float:
-        return float(self.bbox[2])
-
-    @property
-    def north(self) -> float:
-        return float(self.bbox[3])
-
-    def as_list(self) -> list[float]:
-        return [float(v) for v in self.bbox]
-
-
-#: Ghana: la caja que cubre el pais con algo de margen.
-AOI_GHANA = AOI(slug="ghana", bbox=(-3.5, 4.5, 1.5, 11.5))
-
-
-@dataclass(frozen=True)
-class Grid:
-    """Rejilla regular en lon/lat. Las coordenadas son centros de celda."""
-
-    resolution: float
-    bbox: BBox
-    crs: str = "EPSG:4326"
-
-    @property
-    def n_rows(self) -> int:
-        return int(round((self.bbox[3] - self.bbox[1]) / self.resolution))
-
-    @property
-    def n_cols(self) -> int:
-        return int(round((self.bbox[2] - self.bbox[0]) / self.resolution))
-
-    @property
-    def lat(self) -> np.ndarray:
-        """Centros de celda de norte a sur (lat descendente, como CHIRPS)."""
-        return self.bbox[3] - self.resolution * (np.arange(self.n_rows) + 0.5)
-
-    @property
-    def lon(self) -> np.ndarray:
-        """Centros de celda de oeste a este."""
-        return self.bbox[0] + self.resolution * (np.arange(self.n_cols) + 0.5)
-
-    @property
-    def transform(self) -> Any:
-        return rio_transform.from_origin(self.bbox[0], self.bbox[3], self.resolution, self.resolution)
-
-    def as_list(self) -> list[float]:
-        return [float(v) for v in self.bbox]
-
-
-#: Rejilla de trabajo: CHIRPS a 0.05 grados (140 filas x 100 columnas).
-GRID_CHIRPS = Grid(resolution=0.05, bbox=AOI_GHANA.bbox)
+#: Rejilla de trabajo: la que el catalogo define para Ghana.
+GRID_CHIRPS = get_region("ghana").grid()
 
 
 def bbox_window(transform: Any, bbox: BBox) -> Any:
@@ -849,6 +797,154 @@ def raster_to_grid(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+#  Recorte por AOI
+# ─────────────────────────────────────────────────────────────────────────────
+def aoi_mask(aoi: AOI, *, n_rows: int, n_cols: int) -> np.ndarray:
+    """Mascara booleana (n_rows, n_cols) de la geometria del AOI.
+
+    La rejilla es la del bbox del AOI (la de la region). Sin geometria la
+    mascara es entera: el bbox ya define el area.
+    """
+    if aoi.geometry is None:
+        return np.ones((n_rows, n_cols), dtype=bool)
+    west, south, east, north = aoi.bbox
+    transform = rio_transform.from_origin(west, north, (east - west) / n_cols, (north - south) / n_rows)
+    mask = rasterize(
+        [aoi.geometry],
+        out_shape=(n_rows, n_cols),
+        transform=transform,
+        fill=0,
+        default_value=1,
+        dtype="uint8",
+    )
+    return np.asarray(mask, dtype=bool)
+
+
+def clip_dataset_to_aoi(
+    path: Path | str,
+    aoi: AOI,
+    out_path: Path | str | None = None,
+    *,
+    nodata: float | None = None,
+) -> Path:
+    """Recorta un raster al AOI: por ventana si no hay poligono, con mascara si lo hay.
+
+    La geometria del AOI esta en lon/lat (EPSG:4326): el raster de entrada
+    tiene que estar en el mismo CRS. Lo que queda fuera del poligono se
+    escribe como nodata.
+    """
+    source_path = Path(path)
+    destination = Path(out_path) if out_path is not None else source_path
+
+    with rasterio.open(source_path) as source:
+        if aoi.geometry is not None and source.crs is not None and source.crs.to_string() != aoi.crs:
+            raise ValueError(
+                f"el raster {source_path.name} esta en {source.crs.to_string()} y la geometria del AOI "
+                f"esta en {aoi.crs}: no se puede aplicar la mascara sin reproyectar"
+            )
+        window = bbox_window(source.transform, aoi.bbox)
+        col_start = max(0, int(window.col_off))
+        row_start = max(0, int(window.row_off))
+        width = min(int(window.width), source.width - col_start)
+        height = min(int(window.height), source.height - row_start)
+        if width <= 0 or height <= 0:
+            raise RuntimeError(f"el AOI {aoi.bbox} no solapa el raster {source_path.name}")
+        read_window = Window(col_start, row_start, width, height)
+        data = source.read(1, window=read_window)
+        transform = source.window_transform(read_window)
+        crs = source.crs
+        fill = nodata if nodata is not None else source.nodata
+
+    out_data = data
+    out_nodata = fill
+    if aoi.geometry is not None:
+        mask = rasterize(
+            [aoi.geometry],
+            out_shape=(height, width),
+            transform=transform,
+            fill=0,
+            default_value=1,
+            dtype="uint8",
+        ).astype(bool)
+        if fill is None:
+            out_data = np.where(mask, data.astype("float64"), np.nan)
+            out_nodata = None
+        else:
+            out_data = np.where(mask, data, np.asarray(fill, dtype=data.dtype))
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with rasterio.open(
+        destination,
+        "w",
+        driver="GTiff",
+        width=width,
+        height=height,
+        count=1,
+        dtype=out_data.dtype,
+        crs=crs,
+        transform=transform,
+        nodata=out_nodata,
+    ) as output:
+        output.write(out_data, 1)
+    return destination
+
+
+def clip_netcdf_to_aoi(path: Path | str, aoi: AOI, out_path: Path | str | None = None) -> Path:
+    """Aplica la geometria del AOI a un NetCDF (time, lat, lon).
+
+    Las celdas fuera del poligono quedan a NaN: ahi no hay dato. Sin geometria
+    el fichero no se toca (el bbox ya define el area).
+    """
+    source_path = Path(path)
+    destination = Path(out_path) if out_path is not None else source_path
+    if aoi.geometry is None:
+        return destination
+
+    with xr.open_dataset(source_path) as dataset:
+        data = dataset.load()
+
+    mask = _netcdf_mask(aoi, data)
+    for name, variable in list(data.data_vars.items()):
+        if {"lat", "lon"} <= set(variable.dims):
+            data[name] = variable.where(mask)
+
+    encoding = {name: {"_FillValue": np.float32(np.nan)} for name in data.data_vars if data[name].dtype.kind == "f"}
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(destination.name + ".tmp")
+    data.to_netcdf(temporary, format="NETCDF4", engine="netcdf4", encoding=encoding)
+    data.close()
+    os.replace(temporary, destination)
+    return destination
+
+
+def _netcdf_mask(aoi: AOI, dataset: xr.Dataset) -> xr.DataArray:
+    """Mascara (lat, lon) del poligono del AOI sobre la rejilla del NetCDF."""
+    if "lat" not in dataset.coords or "lon" not in dataset.coords:
+        raise ValueError("el NetCDF necesita las coordenadas lat/lon para aplicar la geometria")
+    lat = np.asarray(dataset["lat"].values, dtype="float64")
+    lon = np.asarray(dataset["lon"].values, dtype="float64")
+    dlon = abs(float(lon[1] - lon[0]))
+    dlat = abs(float(lat[1] - lat[0]))
+    transform = rio_transform.from_origin(
+        float(lon.min()) - dlon / 2,
+        float(lat.max()) + dlat / 2,
+        dlon,
+        dlat,
+    )
+    mask = rasterize(
+        [aoi.geometry],
+        out_shape=(lat.size, lon.size),
+        transform=transform,
+        fill=0,
+        default_value=1,
+        dtype="uint8",
+    )
+    if lat[0] < lat[-1]:
+        mask = mask[::-1, :]
+    return xr.DataArray(mask.astype(bool), dims=("lat", "lon"), coords={"lat": lat, "lon": lon})
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 #  Manifest
 # ─────────────────────────────────────────────────────────────────────────────
 def manifest_path() -> Path:
@@ -881,11 +977,14 @@ def write_manifest_entry(
     attribution: str | None = None,
     files: Sequence[Path | str] | None = None,
     path: Path | str | None = None,
+    region: Region | None = None,
 ) -> Path:
     """Anade (o reemplaza) la entrada de un dataset en data/raw/manifest.json.
 
     ``sha256`` y ``bytes`` son los del fichero principal (el primero de
-    ``files``) y cada fichero lleva ademas su propia ficha.
+    ``files``) y cada fichero lleva ademas su propia ficha. Con ``region`` se
+    registra de que region del catalogo viene el area (id, version del
+    catalogo y geometria).
     """
     target = Path(path) if path is not None else manifest_path()
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -904,7 +1003,32 @@ def write_manifest_entry(
         "crs": crs,
         "license": license_,
         "attribution": attribution,
+        "region_id": region.id if region is not None else None,
+        "catalog_version": region.catalog_version if region is not None else None,
+        "geometry": region.geometry if region is not None else None,
         "files": records,
     }
+    target.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return target
+
+
+def annotate_manifest_region(region: Region, datasets: Sequence[str], *, path: Path | str | None = None) -> Path:
+    """Anade la region (id, version del catalogo y geometria) a las entradas del manifest.
+
+    Los modulos de descarga escriben su entrada con el bbox que les pasan; quien
+    sabe de donde salio ese bbox es la region, y se anade despues.
+    """
+    target = Path(path) if path is not None else manifest_path()
+    if not target.exists():
+        return target
+
+    manifest = json.loads(target.read_text(encoding="utf-8"))
+    for dataset in datasets:
+        entry = manifest.get(dataset)
+        if not isinstance(entry, dict):
+            continue
+        entry["region_id"] = region.id
+        entry["catalog_version"] = region.catalog_version
+        entry["geometry"] = region.geometry
     target.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return target
