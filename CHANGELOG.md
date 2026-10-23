@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- charcos como interfaz: tope de 10 GB, contrato de habitat para el ABM y adaptacion de En-Peu (HAB-001)
+
+## [Unreleased] — 2026-10-23
+
+### Añadido
+
 - integracion real con mal-core: ABM existente, contrato de loaders y CHIRPS por COG (INT-001)
 
 ## [Unreleased] — 2026-10-23

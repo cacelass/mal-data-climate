@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 1 blocked · 5 done · 35 pending
+**Backlog:** 1 blocked · 5 done · 39 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -200,6 +200,10 @@ sub-píxel, resolución sub-5 km.
 | INT-001 | pending | Mapa del contrato de integracion con mal-core y mal-commonlib |
 | INT-002 | pending | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
 | GLOBAL-012 | pending | Piloto con 2-3 zonas y presupuesto de disco explicito |
+| GLOBAL-013 | pending | Tope duro de 10 GB y data/ fuera de git |
+| HAB-001 | pending | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
+| HAB-002 | pending | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
+| NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-002, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-008, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, GLOBAL-013, HAB-001, HAB-002, NB-001
 

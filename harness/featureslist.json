@@ -700,6 +700,80 @@
         "BM-004"
       ],
       "touched_files": []
+    },
+    {
+      "id": "GLOBAL-013",
+      "title": "Tope duro de 10 GB y data/ fuera de git",
+      "description": "Regla del proyecto: ningun experimento puede descargar mas de 10 GB y ningun dato entra en git. Hoy data/ pesa 1,5 GB y solo esta ignorado por extension (data/**/*.tif, *.csv...), asi que un .bin o un .zarr si se versionaria. Se unifica la regla, se pone tope por defecto y se comprueba en la puerta: si data/ o la cache pasan de 10 GB, init.sh falla en vez de descubrirlo con el disco lleno.",
+      "acceptance_criteria": [
+        "data/ ignorado con una sola regla (data/ + excepcion .gitkeep) y verificado con git check-ignore para .bin, .zarr, .txt y .tif",
+        "git ls-files data/ esta vacio: ningun fichero de datos versionado",
+        "Toda descarga y la cache tienen tope de 10 GB por defecto y superarlo exige un --force explicito",
+        "init.sh falla con el tamano real en el mensaje si data/ o la cache superan 10 GB",
+        "make data-purge deja ambas en cero sin tocar los derivados versionados (catalogo, manifest, estadisticos)",
+        "Un test demuestra que una descarga que excede el tope se rechaza sin escribir nada"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-008"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "HAB-001",
+      "title": "El ABM pregunta si en un nodo se forma charco; respondemos con evidencia",
+      "description": "Inversion del flujo actual: el ABM no recibe un raster de habitat ya cocinado, pregunta por un nodo y una fecha y nosotros contestamos si alli se forma charco, cuanto dura y con que confianza. La respuesta se deriva de depresiones a 30 m, ocurrencia de agua (GSW), lluvia antecedente y matrices de transicion, y viaja al ABM por el manifest de AOI: precomputada por ventana y mes, nunca por HTTP dentro del bucle C++. El ABM ya tiene logica propia de habitat (habitat_engine.hpp, pool_hydrology) asi que el contrato debe decir quien manda donde, o tendremos dos modelos discutiendo.",
+      "acceptance_criteria": [
+        "Contrato de consulta documentado y versionado: (nodo, fecha, lluvia antecedente) devuelve P(charco), profundidad, area, duracion, confianza y procedencia",
+        "La respuesta se precomputa por ventana y mes y llega al ABM por el manifest de AOI, sin red en el bucle",
+        "Cada respuesta es trazable a la depresion y a la lluvia que la justifican, y reproducible bit a bit",
+        "Se compara con la logica de habitat del ABM (habitat_engine, pool_hydrology) y se documenta quien manda en cada caso",
+        "La cache por (nodo, mes) es idempotente y el total no supera el tope de 10 GB"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-006",
+        "CLIMATE-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "HAB-002",
+      "title": "Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana",
+      "description": "En-Peu (ANFAIA/En-Peu) predice la profundidad de lamina de agua (PLA) en inundaciones urbanas con RF, GBM y SVM sobre variables geoespaciales y urbanas (altitud, pendiente, uso del suelo, orientacion de calles, proximidad a barrancos), con seleccion de variables, importancia y PDP. La maquinaria sirve; el problema no. Para charcas el objetivo es profundidad y duracion de agua en depresiones a 30 m, y los predictores son de terreno e hidrologia (pendiente, curvatura, TWI, volumen y profundidad de depresion, acumulacion de flujo, suelo, uso del suelo), no urbanos. El repo no declara LICENSE: se reutiliza el metodo y el diseno experimental, no el codigo.",
+      "acceptance_criteria": [
+        "Inventario de las variables de En-Peu clasificado en reutilizable, sustituible o inaplicable a charcas, con justificacion por variable",
+        "Dataset de entrenamiento construido desde las depresiones a 30 m con target de profundidad y duracion y features de terreno, reproducible y versionado por hash",
+        "Baseline trivial declarado antes de modelar y comparado con RF y GBM (R2, RMSE, MAE) con validacion espacial por bloques, no aleatoria",
+        "Importancia de variables y PDP sobre el modelo adaptado, con veredicto explicito sobre si aporta frente a la regla fisica de la depresion",
+        "Atribucion a ANFAIA/En-Peu y decision de licencia registradas en references/, dejando claro que se reutiliza el metodo y no el codigo"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-006"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "NB-001",
+      "title": "Notebooks del sistema completo, solo cuando la infraestructura este cerrada",
+      "description": "Orden decidido por el usuario: primero infraestructura, despues notebooks. Este ticket es la puerta de esa secuencia: no se escribe un notebook de analisis nuevo hasta que el presupuesto de disco, el contrato de integracion, el ABM verificado y el contrato de charcos esten cerrados. Cuando lo esten, tres notebooks cortos que respondan una pregunta cada uno, con su conclusion escrita.",
+      "acceptance_criteria": [
+        "Los notebooks se escriben despues de que GLOBAL-008, GLOBAL-013, INT-001, BM-004 y HAB-001 esten done",
+        "Un notebook por pregunta (datos, charcos y bucle pregunta-respuesta del ABM), cada uno con su conclusion escrita y no solo graficos",
+        "Se ejecutan de punta a punta sin rutas absolutas y sin superar los 10 GB",
+        "Las salidas quedan guardadas en el notebook y son verificables sin reejecutar lo ya cacheado",
+        "El hallazgo de cada notebook queda referenciado en references/ con su numero"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-008",
+        "GLOBAL-013",
+        "INT-001",
+        "BM-004",
+        "HAB-001"
+      ],
+      "touched_files": []
     }
   ]
 }
