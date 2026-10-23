@@ -139,6 +139,17 @@ AOI_GHANA = get_region("ghana").aoi()
 GRID_CHIRPS = get_region("ghana").grid()
 
 
+def intersect_bbox(a: BBox, b: BBox) -> BBox | None:
+    """Interseccion de dos cajas, o None si no se solapan."""
+    west = max(a[0], b[0])
+    south = max(a[1], b[1])
+    east = min(a[2], b[2])
+    north = min(a[3], b[3])
+    if west >= east or south >= north:
+        return None
+    return (west, south, east, north)
+
+
 def bbox_window(transform: Any, bbox: BBox) -> Any:
     """Ventana pixel (col_off, row_off, width, height) que cubre el bbox.
 
@@ -317,6 +328,17 @@ class StacItem:
     transform: Any
     width: int
     height: int
+
+
+def item_bbox(item: StacItem) -> BBox:
+    """Caja (oeste, sur, este, norte) de un item STAC a partir de su transform."""
+    if item.transform is None:
+        raise ValueError(f"El item {item.item_id} no trae proj:transform")
+    west = float(item.transform.c)
+    north = float(item.transform.f)
+    east = west + item.width * float(item.transform.a)
+    south = north + item.height * float(item.transform.e)
+    return (west, south, east, north)
 
 
 class _TransientError(Exception):
@@ -732,6 +754,65 @@ def _read_chunk_result(dataset: Any, lock: threading.Lock, window: Any) -> tuple
 # ─────────────────────────────────────────────────────────────────────────────
 #  Raster -> rejilla
 # ─────────────────────────────────────────────────────────────────────────────
+def window_to_grid(
+    array: np.ndarray,
+    transform: Any,
+    grid: Grid,
+    *,
+    agg: str = "mean",
+    nodata: float | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Reduce una ventana ya leida (array + transform) a la rejilla de trabajo.
+
+    Devuelve ``(valores, conteo)`` por celda: la media o el maximo de los
+    pixeles con dato, y cuantos pixeles han contribuido. Es la version
+    incremental de `raster_to_grid`: una ventana puede ser solo una parte de
+    una celda, y quien llame acumula los conteos de todas las ventanas.
+    """
+    if agg not in ("mean", "max"):
+        raise ValueError(f"agregacion no soportada: {agg}")
+
+    values = np.full((grid.n_rows, grid.n_cols), np.nan, dtype=np.float64)
+    counts = np.zeros((grid.n_rows, grid.n_cols), dtype=np.int64)
+    data = np.asarray(array, dtype="float64")
+    if nodata is not None:
+        data = np.where(data == float(nodata), np.nan, data)
+    if transform.b != 0 or transform.d != 0:
+        raise ValueError("se espera un raster norte-arriba (sin rotacion)")
+
+    height, width = data.shape
+    pixel_y = float(-transform.e)
+    for row in range(grid.n_rows):
+        lat_high = grid.bbox[3] - row * grid.resolution
+        lat_low = lat_high - grid.resolution
+        row_0 = int(math.floor(round((transform.f - lat_high) / pixel_y, 6)))
+        row_1 = int(math.ceil(round((transform.f - lat_low) / pixel_y, 6)))
+        row_1 = max(row_1, row_0 + 1)
+        row_0 = max(row_0, 0)
+        row_1 = min(row_1, height)
+        if row_0 >= row_1:
+            continue
+        for col in range(grid.n_cols):
+            lon_low = grid.bbox[0] + col * grid.resolution
+            lon_high = lon_low + grid.resolution
+            col_0 = int(math.floor(round((lon_low - transform.c) / transform.a, 6)))
+            col_1 = int(math.ceil(round((lon_high - transform.c) / transform.a, 6)))
+            col_1 = max(col_1, col_0 + 1)
+            col_0 = max(col_0, 0)
+            col_1 = min(col_1, width)
+            if col_0 >= col_1:
+                continue
+            block = data[row_0:row_1, col_0:col_1]
+            if block.size == 0:
+                continue
+            valid = int(np.count_nonzero(~np.isnan(block)))
+            if valid == 0:
+                continue
+            counts[row, col] = valid
+            values[row, col] = np.nanmean(block) if agg == "mean" else np.nanmax(block)
+    return values, counts
+
+
 def raster_to_grid(
     path: Path | str,
     grid: Grid,
@@ -978,13 +1059,15 @@ def write_manifest_entry(
     files: Sequence[Path | str] | None = None,
     path: Path | str | None = None,
     region: Region | None = None,
+    extra: dict[str, Any] | None = None,
 ) -> Path:
     """Anade (o reemplaza) la entrada de un dataset en data/raw/manifest.json.
 
     ``sha256`` y ``bytes`` son los del fichero principal (el primero de
     ``files``) y cada fichero lleva ademas su propia ficha. Con ``region`` se
     registra de que region del catalogo viene el area (id, version del
-    catalogo y geometria).
+    catalogo y geometria). ``extra`` añade campos propios del modo de lectura
+    (por ejemplo ``hrefs``, ``window``, ``array_bytes`` y ``cache_hit``).
     """
     target = Path(path) if path is not None else manifest_path()
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -994,7 +1077,7 @@ def write_manifest_entry(
         manifest = json.loads(target.read_text(encoding="utf-8"))
 
     records = [file_record(item) for item in (files or [])]
-    manifest[dataset] = {
+    entry: dict[str, Any] = {
         "source_url": source_url,
         "retrieved_at": retrieved_at or utc_now(),
         "sha256": sha256 if sha256 is not None else (records[0]["sha256"] if records else None),
@@ -1008,6 +1091,9 @@ def write_manifest_entry(
         "geometry": region.geometry if region is not None else None,
         "files": records,
     }
+    if extra:
+        entry.update(extra)
+    manifest[dataset] = entry
     target.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return target
 

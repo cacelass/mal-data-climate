@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Sequence
 
 import numpy as np
 
@@ -26,9 +26,14 @@ from mal_data_climate.data.download.base import (
     sign_all,
     stac_items,
     utc_now,
+    window_to_grid,
     write_manifest_entry,
     write_mosaic,
 )
+from mal_data_climate.data.regions import AOI, get_region
+
+if TYPE_CHECKING:
+    from mal_data_climate.data.window import Window
 
 GSW_COLLECTION = "jrc-gsw"
 GSW_SOURCE = "https://planetarycomputer.microsoft.com/api/stac/v1/collections/jrc-gsw"
@@ -102,3 +107,60 @@ def download_jrc_gsw(
 def gsw_to_grid(path: Path | str, grid: Grid = GRID_CHIRPS) -> np.ndarray:
     """Ocurrencia maxima por celda de la rejilla (% de tiempo con agua)."""
     return raster_to_grid(path, grid, agg="max", nodata=float(GSW_NODATA))
+
+
+def _aoi_grid(aoi: AOI) -> Grid:
+    """La rejilla de trabajo del AOI (la resolucion de su region del catalogo)."""
+    try:
+        resolution = get_region(aoi.slug).grid_resolution
+    except KeyError:
+        resolution = GRID_CHIRPS.resolution
+    return Grid(resolution=resolution, bbox=aoi.bbox)
+
+
+def load_gsw_window(aoi: AOI, product: str = "occurrence", cache_dir: Path | str | None = None) -> list[Window]:
+    """Ventana del GSW a resolucion nativa (30 m), un ``Window`` por tile.
+
+    Las URLs de Planetary Computer requieren firma SAS; se firma en serie y
+    solo lo que no esta en la cache. Los tiles del GSW son de 10 grados: un
+    AOI grande puede caer en varios, y el mosaico nativo no se monta en RAM.
+    """
+    from mal_data_climate.data.window import read_stac_windows
+
+    items = stac_items(GSW_COLLECTION, aoi.bbox, asset=product)
+    if not items:
+        raise RuntimeError(f"El STAC no devuelve tiles de {GSW_COLLECTION} para el bbox {aoi.bbox}")
+    return read_stac_windows(items, aoi.bbox, product="gsw", crs=aoi.crs, cache_dir=cache_dir)
+
+
+def load_gsw_grid(
+    aoi: AOI,
+    product: str = "occurrence",
+    cache_dir: Path | str | None = None,
+    *,
+    provenance: dict[str, Any] | None = None,
+) -> np.ndarray:
+    """Ocurrencia maxima por celda de la rejilla, leyendo los COG por ventana.
+
+    Agrega por tile e incrementalmente, sin materializar el mosaico nativo. El
+    resultado coincide con `gsw_to_grid` sobre el mosaico local. ``provenance``
+    (si se pasa) se rellena con los ``hrefs``, ventanas, bytes y cache.
+    """
+    grid = _aoi_grid(aoi)
+    items = stac_items(GSW_COLLECTION, aoi.bbox, asset=product)
+    if not items:
+        raise RuntimeError(f"El STAC no devuelve tiles de {GSW_COLLECTION} para el bbox {aoi.bbox}")
+
+    result = np.full((grid.n_rows, grid.n_cols), np.nan, dtype=np.float64)
+    from mal_data_climate.data.window import read_stac_windows, record_provenance
+
+    if provenance is not None:
+        provenance.update({"hrefs": [], "window": [], "array_bytes": 0, "cache_hit": True})
+
+    for window in read_stac_windows(items, aoi.bbox, product="gsw", crs=aoi.crs, cache_dir=cache_dir):
+        values, count = window_to_grid(window.array, window.transform, grid, agg="max", nodata=float(GSW_NODATA))
+        valid = count > 0
+        result[valid] = np.fmax(result[valid], values[valid])
+        if provenance is not None:
+            record_provenance(provenance, window)
+    return result

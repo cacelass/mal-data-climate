@@ -86,3 +86,20 @@ Entorno: pytest 188 passed, 6 deselected, 13 warnings in 112.71s | init.sh: ENTO
 ```
 
 </details>
+
+## GLOBAL-002 — Lectura por ventana sobre COG remoto, sin materializar
+
+- **Cerrada:** 2026-10-23
+- **Verificación:** ./init.sh en verde · 194 passed, 1 skipped, 6 deselected, 13 warnings in 115.00s (0:01:54)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/window.py;mal_data_climate/data/download/base.py;mal_data_climate/data/download/chirps.py;mal_data_climate/data/download/dem.py;mal_data_climate/data/download/jrc_gsw.py;mal_data_climate/data/download/cli.py;tests/test_window.py
+- **Decisiones:** window.py es el dueno unico de la lectura por ventana y de la cache; la clave de cache usa la URL SIN query porque las URLs del DEM/GSW llevan SAS que cambia en cada firma (si no, la cache no seria idempotente);cache_dir solo admite rutas fuera del repo (ValueError si cae dentro);DEM y GSW se agregan por tesela de forma incremental en float64 para no montar el mosaico nativo de 1,8 GB en RAM;CHIRPS declara -9999 como nodata explicito porque el COG no trae tag;--no-materialize es opt-in y el comportamiento por defecto queda intacto hasta GLOBAL-008;Window.array_bytes mide el array leido, no los bytes HTTP (esos los mide el test con un servidor que cuenta respuestas Range);sin dependencias nuevas y sin reproyeccion (todos los productos son EPSG:4326)
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+init.sh: ENTORNO LISTO, pytest 194 passed, 1 skipped, 6 deselected in 110.86s | Revisor: APROBADO mu.cert 0.90, R-1..R-7 OK | Red real: MCLIMATE_NETWORK=1 -> 7 passed, 0 skipped, CHIRPS ventana remota vs .nc local maxabsdiff=0.0 | Bytes: ventana < 10% del fichero y < 5x array, 2a lectura 0 bytes (cache hit) | CLI --no-materialize: md5 del .nc sin cambios, .npz 44.831 B, manifest mode=window/hrefs/window/array_bytes/cache_hit
+```
+
+</details>

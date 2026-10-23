@@ -389,11 +389,12 @@
         "No se descarga el fichero completo: el test mide que los bytes transferidos son proporcionales a la ventana, no al dataset",
         "La cache de ventanas respeta cache_dir externo (fuera del repo) y es idempotente"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "closed": "2026-10-23"
     },
     {
       "id": "GLOBAL-003",

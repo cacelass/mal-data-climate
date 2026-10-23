@@ -16,9 +16,9 @@ import json
 import os
 import warnings
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
+from typing import TYPE_CHECKING, Callable, Iterable, Sequence
 
 import numpy as np
 import pandas as pd
@@ -35,7 +35,11 @@ from mal_data_climate.data.download.base import (
     utc_now,
     write_manifest_entry,
 )
+from mal_data_climate.data.regions import AOI
 from mal_data_climate.utils import paths
+
+if TYPE_CHECKING:
+    from mal_data_climate.data.window import Window
 
 CHIRPS_SOURCE = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/"
 CHIRPS_VERSION = "CHIRPS v2.0"
@@ -100,6 +104,111 @@ def _read_chirps_window(url: str, bbox: BBox) -> np.ndarray:
     values = np.asarray(data, dtype="float32")
     values[values == CHIRPS_NODATA] = np.nan
     return values
+
+
+def _read_cog_with_retry(url: str, bbox: BBox, *, cache_dir: Path | str | None, product: str) -> Window:
+    """Lee una ventana de CHIRPS con los reintentos de siempre (red del CHC)."""
+    from mal_data_climate.data.window import read_cog_window
+
+    return retry_call(
+        lambda: read_cog_window(url, bbox, cache_dir=cache_dir, product=product),
+        attempts=CHIRPS_READ_ATTEMPTS,
+        base_delay=CHIRPS_READ_DELAY,
+        exceptions=(RasterioIOError, requests.RequestException),
+    )
+
+
+def _window_coords(window: Window) -> tuple[np.ndarray, np.ndarray]:
+    """Centros de celda (lat descendente, lon ascendente) de una ventana leida."""
+    transform = window.transform
+    n_rows, n_cols = window.array.shape
+    lon = transform.c + (np.arange(n_cols) + 0.5) * transform.a
+    lat = transform.f + (np.arange(n_rows) + 0.5) * transform.e
+    return lat.astype("float64"), lon.astype("float64")
+
+
+def _chirps_dataset(
+    windows: Sequence[Window],
+    periods: Sequence[tuple[int, ...]],
+    *,
+    units: str,
+    bbox: BBox,
+) -> xr.Dataset:
+    """Apila las ventanas de CHIRPS en un Dataset (time, lat, lon) con NaN."""
+    arrays: list[np.ndarray] = []
+    for window in windows:
+        values = np.asarray(window.array, dtype="float32")
+        values[values == CHIRPS_NODATA] = np.nan
+        arrays.append(values)
+    stacked = np.stack(arrays, axis=0)
+    lat, lon = _window_coords(windows[0])
+    times = np.array(
+        [np.datetime64(f"{period[0]:04d}-{period[1]:02d}-01" if len(period) == 2 else f"{period[0]:04d}-{period[1]:02d}-{period[2]:02d}") for period in periods]
+    )
+    dataset = xr.Dataset(
+        {"precip": (("time", "lat", "lon"), stacked)},
+        coords={"time": times, "lat": lat, "lon": lon},
+        attrs={
+            "source": CHIRPS_SOURCE,
+            "version": CHIRPS_VERSION,
+            "license": CHIRPS_LICENSE,
+            "units": units,
+            "bbox": [float(value) for value in bbox],
+            "hrefs": [window.href.partition("?")[0] for window in windows],
+            "window": [[float(window.window.col_off), float(window.window.row_off), float(window.window.width), float(window.window.height)] for window in windows],
+            "array_bytes": int(sum(window.array_bytes or 0 for window in windows)),
+            "cache_hit": all(window.cache_hit for window in windows),
+        },
+    )
+    dataset["precip"].attrs["units"] = units
+    return dataset
+
+
+def load_chirps_monthly_window(
+    aoi: AOI,
+    years: Sequence[int],
+    months: Sequence[int] | None = None,
+    cache_dir: Path | str | None = None,
+) -> xr.Dataset:
+    """Precipitacion mensual de CHIRPS leida por ventana, un COG por mes.
+
+    Devuelve un Dataset (time, lat, lon) con la ventana del AOI a 0.05 grados.
+    El COG mensual no trae tag de nodata: el valor ausente es -9999 y aqui se
+    declara explicitamente (sale NaN).
+    """
+    selected_months = tuple(range(1, 13)) if months is None else tuple(int(month) for month in months)
+    periods = [(int(year), int(month)) for year in years for month in selected_months]
+    if not periods:
+        raise ValueError("no hay meses que leer")
+    windows = [_read_cog_with_retry(chirps_monthly_url(year, month), aoi.bbox, cache_dir=cache_dir, product="chirps_monthly") for year, month in periods]
+    return _chirps_dataset(windows, periods, units=CHIRPS_MONTHLY_UNITS, bbox=aoi.bbox)
+
+
+def _as_date(value: date | str | Sequence[int]) -> tuple[int, int, int]:
+    """Normaliza una fecha a (ano, mes, dia)."""
+    if isinstance(value, date):
+        return (value.year, value.month, value.day)
+    if isinstance(value, str):
+        year, month, day = value.split("-")
+        return (int(year), int(month), int(day))
+    return (int(value[0]), int(value[1]), int(value[2]))
+
+
+def load_chirps_daily_window(
+    aoi: AOI,
+    dates: Sequence[date | str | Sequence[int]],
+    cache_dir: Path | str | None = None,
+) -> xr.Dataset:
+    """Precipitacion diaria de CHIRPS leida por ventana, un COG por dia.
+
+    Devuelve un Dataset (time, lat, lon) con la ventana del AOI a 0.05 grados.
+    El valor ausente (-9999) sale como NaN.
+    """
+    periods = [_as_date(value) for value in dates]
+    if not periods:
+        raise ValueError("no hay dias que leer")
+    windows = [_read_cog_with_retry(chirps_daily_url(year, month, day), aoi.bbox, cache_dir=cache_dir, product="chirps_daily") for year, month, day in periods]
+    return _chirps_dataset(windows, periods, units=CHIRPS_DAILY_UNITS, bbox=aoi.bbox)
 
 
 class MonthCache:

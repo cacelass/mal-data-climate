@@ -36,6 +36,8 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
+import numpy as np
+
 from mal_data_climate.data.download import chirps as chirps_module
 from mal_data_climate.data.download import dem as dem_module
 from mal_data_climate.data.download import enso as enso_module
@@ -46,8 +48,10 @@ from mal_data_climate.data.download.base import (
     annotate_manifest_region,
     clip_dataset_to_aoi,
     clip_netcdf_to_aoi,
+    write_manifest_entry,
 )
 from mal_data_climate.data.regions import (
+    AOI,
     BBox,
     Region,
     catalog_version,
@@ -72,6 +76,7 @@ DEFAULT_MONTHS = tuple(range(1, 13))
 DEFAULT_YEARS_SPAN = f"{DEFAULT_YEARS[0]}-{DEFAULT_YEARS[1]}"
 
 RAW = Path("data/raw")
+PROCESSED = Path("data/processed")
 
 
 def parse_years(text: str) -> list[int]:
@@ -136,6 +141,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="re-descargar aunque el fichero ya exista (invalida tambien el cache de CHIRPS)",
     )
+    parser.add_argument(
+        "--no-materialize",
+        action="store_true",
+        help="leer por ventana (COG) y escribir solo la rejilla derivada, sin mosaico ni NetCDF grande",
+    )
     parser.add_argument("--list", action="store_true", help="listar los datasets disponibles y salir")
     parser.add_argument("--list-regions", action="store_true", help="listar las regiones del catálogo y salir")
     return parser
@@ -181,6 +191,97 @@ def chirps_daily_output(region_id: str, years: Sequence[int], out: str | None) -
     return RAW / "chirps" / f"{region_id}_chirps_daily_{span}.nc"
 
 
+def _window_output(region_id: str, dataset: str, out: str | None) -> Path:
+    """Ruta del `.npz` con la rejilla derivada en modo ventana."""
+    return Path(out) if out else PROCESSED / f"{region_id}_{dataset}_window.npz"
+
+
+def _save_grid(path: Path, *, grid: np.ndarray, bbox: BBox, resolution: float) -> None:
+    """Guarda una rejilla 2D con su georreferencia (fichero pequeño)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, grid=grid, bbox=np.asarray(bbox, dtype="float64"), resolution=np.asarray(resolution, dtype="float64"))
+
+
+def _run_no_materialize(
+    args: argparse.Namespace,
+    region: Region,
+    bbox: BBox,
+    years: Sequence[int],
+    months: Sequence[int],
+) -> int:
+    """Lee los COG por ventana y escribe solo la rejilla derivada."""
+    aoi = region.aoi() if args.bbox is None else AOI(slug=region.id, bbox=bbox)
+    dataset = args.dataset
+    output = _window_output(region.id, dataset, args.out)
+    manifest_region = region if args.bbox is None else None
+
+    print(f"▶ Leyendo {dataset} por ventana · región {region.id} · bbox {bbox}")
+
+    if dataset == "dem":
+        provenance: dict[str, Any] = {}
+        grid = dem_module.load_dem_grid(aoi, provenance=provenance)
+        _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution)
+        write_manifest_entry(
+            "dem",
+            source_url=dem_module.DEM_SOURCE,
+            bbox=bbox,
+            crs="EPSG:4326",
+            license_=dem_module.DEM_LICENSE,
+            attribution=dem_module.DEM_ATTRIBUTION,
+            files=[output],
+            region=manifest_region,
+            extra={"mode": "window", **provenance},
+        )
+    elif dataset == "gsw":
+        provenance = {}
+        product = "occurrence"
+        grid = gsw_module.load_gsw_grid(aoi, product, provenance=provenance)
+        _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution)
+        write_manifest_entry(
+            f"jrc_gsw_{product}",
+            source_url=gsw_module.GSW_SOURCE,
+            bbox=bbox,
+            crs="EPSG:4326",
+            license_=gsw_module.GSW_LICENSE,
+            attribution=gsw_module.GSW_ATTRIBUTION,
+            files=[output],
+            region=manifest_region,
+            extra={"mode": "window", **provenance},
+        )
+    else:  # chirps
+        values = chirps_module.load_chirps_monthly_window(aoi, years, months)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            output,
+            precip=values["precip"].values,
+            time=values["time"].values,
+            lat=values["lat"].values,
+            lon=values["lon"].values,
+            bbox=np.asarray(bbox, dtype="float64"),
+        )
+        write_manifest_entry(
+            "chirps",
+            source_url=chirps_module.CHIRPS_SOURCE,
+            bbox=bbox,
+            crs="EPSG:4326",
+            license_=chirps_module.CHIRPS_LICENSE,
+            attribution=chirps_module.CHIRPS_ATTRIBUTION,
+            files=[output],
+            region=manifest_region,
+            extra={
+                "mode": "window",
+                "hrefs": values.attrs["hrefs"],
+                "window": values.attrs["window"],
+                "array_bytes": values.attrs["array_bytes"],
+                "cache_hit": values.attrs["cache_hit"],
+            },
+        )
+
+    print(f"  rejilla derivada: {output} ({output.stat().st_size / 1e6:.1f} MB)")
+    print(f"  {RAW / 'manifest.json'}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -210,6 +311,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     years = parse_years(args.years)
     daily_years = DEFAULT_DAILY_YEARS if args.years == DEFAULT_YEARS_SPAN else years
     months = parse_months(args.months)
+    if args.no_materialize:
+        if args.dataset not in ("dem", "gsw", "chirps"):
+            parser.error("--no-materialize requiere --dataset dem, gsw o chirps")
+        return _run_no_materialize(args, region, bbox, years, months)
     selected = DATASETS if args.dataset == "all" else (args.dataset,)
     shown_years = daily_years if selected == ("chirps_daily",) else years
 
