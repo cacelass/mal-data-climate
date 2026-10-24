@@ -103,3 +103,24 @@ init.sh: ENTORNO LISTO, pytest 194 passed, 1 skipped, 6 deselected in 110.86s | 
 ```
 
 </details>
+
+## GLOBAL-008 — Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits
+
+- **Cerrada:** 2026-10-24
+- **Verificación:** ./init.sh en verde · 205 passed, 1 skipped, 6 deselected, 13 warnings in 131.64s (0:02:11)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** Makefile;mal_data_climate/data/parquet.py;mal_data_climate/data/bits.py;mal_data_climate/data/window.py;mal_data_climate/data/download/cli.py;tests/test_parquet.py;tests/test_bits.py;tests/test_window.py;tests/test_eda_report_numbers.py;references/03-almacenamiento.md
+- **Decisiones:** CLI inversion: --no-materialize -> --materialize (cambia comportamiento actual); Parquet ZSTD-9 con to_long() para columnas anchas; Cache LRU por mtime en window.py; Bits 1bit/celda-dia con umbral 15mm; 3 estados optimos para matriz (no 10) documentado en references/03
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+mal_data_climate/visualization/__init__.py        0      0   100%
+mal_data_climate/visualization/visualize.py     137     10    93%   23, 34, 121-123, 134, 151-153, 155
+---------------------------------------------------------------------------
+TOTAL                                          2239    427    81%
+==== 205 passed, 1 skipped, 6 deselected, 13 warnings in 127.98s (0:02:07) =====
+```
+
+</details>

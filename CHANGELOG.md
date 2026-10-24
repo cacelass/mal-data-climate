@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- storage: Parquet+ZSTD, cache LRU, bits pack, no-materialize por defecto, --materialize explicito (GLOBAL-008)
+
+## [Unreleased] — 2026-10-24
+
+### Añadido
+
 - diseno hibrido ML + matriz 3x3: XGBoost, 4 biomas, 3 estados, validacion espacial, purga de datos temporales (CLIMATE-013)
 
 ## [Unreleased] — 2026-10-23
