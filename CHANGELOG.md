@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- producto forcing_interannual con dimension de miembro (GLOBAL-009)
+
+## [Unreleased] — 2026-10-25
+
+### Añadido
+
 - tope duro de 10 GB en toda descarga y data/ fuera de git (GLOBAL-013)
 
 ## [Unreleased] — 2026-10-25

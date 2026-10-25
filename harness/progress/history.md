@@ -160,3 +160,21 @@ TOTAL                                          2497    495    80%
 ```
 
 </details>
+
+## GLOBAL-009 — El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial
+
+- **Cerrada:** 2026-10-25
+- **Verificación:** ./init.sh en verde · 203 passed, 30 skipped, 6 deselected, 13 warnings in 91.11s (0:01:31)
+- **Revisión:** APROBADO · μ.cert 0.95 · R-1..R-6 cumplidos
+- **Cambios:** mal_data_climate/data/forcing.py;tests/test_forcing.py;docs/knowledge/02-forcing-interannual.md
+- **Decisiones:** Ninguna decision de criterio: producto forcing_interannual expone el ensemble ya construido como parametro (no construye analogos internamente), dejando select_analog_years y sample_analog_ensemble reutilizables por quien necesite construir el producto desde los crudos. El error de redaccion del implementer (afirmar que reusa funciones que en realidad recibe como input) se corrigio en la evidencia.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          2652    569    79%
+==== 203 passed, 30 skipped, 6 deselected, 13 warnings in 92.58s (0:01:32) =====
+```
+
+</details>

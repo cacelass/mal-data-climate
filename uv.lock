@@ -2840,7 +2840,7 @@ wheels = [
 
 [[package]]
 name = "mal-data-climate"
-version = "0.1.10"
+version = "0.1.11"
 source = { editable = "." }
 dependencies = [
     { name = "joblib" },

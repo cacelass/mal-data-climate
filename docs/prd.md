@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 8 done · 35 pending
+**Backlog:** 3 blocked · 9 done · 34 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -187,7 +187,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-006 | pending | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
 | GLOBAL-007 | pending | Estrategia de coste de la serie diaria (peticiones, no bytes) |
 | GLOBAL-008 | done | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
-| GLOBAL-009 | pending | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
+| GLOBAL-009 | done | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 | GLOBAL-010 | pending | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
 | GLOBAL-011 | pending | Descarga por frente epidemico: los nodos cerrados no se piden |
 | BM-001 | blocked | Frontera Python <-> C++ del simulador BM |
@@ -206,5 +206,5 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | pending | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, HAB-001, NB-001, CLIMATE-013
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, HAB-001, NB-001, CLIMATE-013
 
