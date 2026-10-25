@@ -124,3 +124,21 @@ TOTAL                                          2239    427    81%
 ```
 
 </details>
+
+## CLIMATE-001 — Coherencia espacial en el Monte Carlo (años-analog)
+
+- **Cerrada:** 2026-10-25
+- **Verificación:** ./init.sh en verde · 211 passed, 1 skipped, 6 deselected, 13 warnings in 137.06s (0:02:17)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/analog.py;tests/test_analog.py;docs/knowledge/01-coherencia-espacial.md
+- **Decisiones:** Se muestrean anos completos (campos 140x100) en vez de celdas independientes: la varianza agregada no se cancela (274 mm/ano vs 3,7 mm/ano, 74x); seleccion de analogos por fase ONI anual y desviacion respecto a la media; compute_quantiles por celda y regional_quantiles sobre mascara; cli.py reclamado pero no modificado
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          2352    449    81%
+==== 211 passed, 1 skipped, 6 deselected, 13 warnings in 270.50s (0:04:30) =====
+```
+
+</details>

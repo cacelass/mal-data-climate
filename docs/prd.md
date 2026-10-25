@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-24
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-25
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 6 done · 37 pending
+**Backlog:** 3 blocked · 7 done · 36 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -167,7 +167,7 @@ sub-píxel, resolución sub-5 km.
 | MODEL-001 | pending | Baseline entrenado y evaluado |
 | QA-001 | pending | Batería de calidad en verde |
 | KNOW-001 | pending | Corpus de conocimiento al día |
-| CLIMATE-001 | pending | Coherencia espacial en el Monte Carlo (años-analog) |
+| CLIMATE-001 | done | Coherencia espacial en el Monte Carlo (años-analog) |
 | CLIMATE-002 | blocked | Pooling jerárquico de matrices de transición por bioma |
 | CLIMATE-003 | pending | Estudio de techo de predecibilidad (1-2 días) |
 | CLIMATE-004 | pending | HMM con estados latentes (monzón activo/break) |
@@ -206,5 +206,5 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | pending | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-001, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, GLOBAL-013, HAB-001, NB-001, CLIMATE-013
+**Pendiente de cerrar:** DATA-001, FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-003, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-003, GLOBAL-004, GLOBAL-005, GLOBAL-006, GLOBAL-007, GLOBAL-009, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, GLOBAL-013, HAB-001, NB-001, CLIMATE-013
 

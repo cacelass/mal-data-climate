@@ -143,14 +143,18 @@
       "group": "A",
       "priority": "high",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
       "acceptance_criteria": [
         "El muestreo MC usa años-analog completos (campos espacialmente enteros), no celda individual",
         "Las trayectorias MC preservan la correlación espacial de ENSO",
         "El P10-P90 agregado regional es >= al P10-P90 individual (no subestimado)",
         "Documentación en docs/knowledge/ explica la decisión de arquitectura"
-      ]
+      ],
+      "started": "2026-10-24",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-10-25"
     },
     {
       "id": "CLIMATE-002",

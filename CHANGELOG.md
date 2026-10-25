@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-10-25
+
+### Añadido
+
+- Monte Carlo con anos-analog completos: la varianza regional deja de cancelarse (CLIMATE-001)
+
 ## [Unreleased] — 2026-10-24
 
 ### Añadido
