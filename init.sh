@@ -360,6 +360,29 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+#  4c. Presupuesto de datos — 10 GB por defecto
+#
+#  data/ y la cache de ventanas no pueden pasarse del tope. El mensaje de
+#  fallo lleva el tamano real para que se vea qué ocupa y qué hay que purgar.
+# ─────────────────────────────────────────────────────────────────────────────
+if [ -n "$PY" ]; then
+  BUDGET_OUT="$($RUNNER python -m mal_data_climate.data.budget 2>&1)"
+  BUDGET_RC=$?
+  if [ "$JSON" -eq 0 ]; then
+    printf '%s\n' "$BUDGET_OUT" | sed 's/^/      /'
+  fi
+  if [ "$BUDGET_RC" -eq 0 ]; then
+    ok "presupuesto datos" "$(printf '%s\n' "$BUDGET_OUT" | tail -n 1)"
+  else
+    BUDGET_DETAIL="$(printf '%s\n' "$BUDGET_OUT" | grep 'SUPERADO' | tail -n 1)"
+    [ -n "$BUDGET_DETAIL" ] || BUDGET_DETAIL="$(printf '%s\n' "$BUDGET_OUT" | tail -n 1)"
+    fail "presupuesto datos" "${BUDGET_DETAIL:-no se pudo comprobar}"
+  fi
+else
+  warn "presupuesto datos" "no verificable sin Python"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 #  5. Suite de tests — la prueba de que el proyecto no está roto
 # ─────────────────────────────────────────────────────────────────────────────
 section "Verificación"

@@ -76,6 +76,7 @@ def download_dem(
         nodata=DEM_NODATA,
         workers=workers,
         progress=progress,
+        force=force,
     )
     write_manifest_entry(
         "dem",

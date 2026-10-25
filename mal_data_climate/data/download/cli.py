@@ -43,6 +43,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
+from mal_data_climate.data.budget import BudgetExceededError, replace_file, require_capacity
 from mal_data_climate.data.download import chirps as chirps_module
 from mal_data_climate.data.download import dem as dem_module
 from mal_data_climate.data.download import enso as enso_module
@@ -208,10 +209,27 @@ def _window_output(region_id: str, dataset: str, out: str | None) -> Path:
     return Path(out) if out else PROCESSED / f"{region_id}_{dataset}_window.npz"
 
 
-def _save_grid(path: Path, *, grid: np.ndarray, bbox: BBox, resolution: float) -> None:
-    """Guarda una rejilla 2D con su georreferencia (fichero pequeño)."""
+def _save_npz(path: Path, *, force: bool, **arrays: Any) -> None:
+    """Escribe un ``.npz`` atomico, solo si cabe en el presupuesto de datos."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, grid=grid, bbox=np.asarray(bbox, dtype="float64"), resolution=np.asarray(resolution, dtype="float64"))
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        np.savez_compressed(temporary, **arrays)
+        replace_file(temporary, path, paths=[RAW.parent], force=force)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def _save_grid(path: Path, *, grid: np.ndarray, bbox: BBox, resolution: float, force: bool) -> None:
+    """Guarda una rejilla 2D con su georreferencia (fichero pequeño)."""
+    _save_npz(
+        path,
+        force=force,
+        grid=grid,
+        bbox=np.asarray(bbox, dtype="float64"),
+        resolution=np.asarray(resolution, dtype="float64"),
+    )
 
 
 def _aoi_paths(region: Region, dataset: str, years: Sequence[int], *, product: str | None = None) -> list[Path]:
@@ -256,7 +274,7 @@ def _run_no_materialize(
     if dataset == "dem":
         provenance: dict[str, Any] = {}
         grid = dem_module.load_dem_grid(aoi, provenance=provenance)
-        _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution)
+        _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution, force=args.force)
         metrics = _storage_metrics(output, _aoi_paths(region, "dem", years))
         write_manifest_entry(
             "dem",
@@ -273,7 +291,7 @@ def _run_no_materialize(
         provenance = {}
         product = "occurrence"
         grid = gsw_module.load_gsw_grid(aoi, product, provenance=provenance)
-        _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution)
+        _save_grid(output, grid=grid, bbox=bbox, resolution=region.grid_resolution, force=args.force)
         metrics = _storage_metrics(output, _aoi_paths(region, "gsw", years, product=product))
         write_manifest_entry(
             f"jrc_gsw_{product}",
@@ -288,9 +306,9 @@ def _run_no_materialize(
         )
     else:  # chirps
         values = chirps_module.load_chirps_monthly_window(aoi, years, months)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
+        _save_npz(
             output,
+            force=args.force,
             precip=values["precip"].values,
             time=values["time"].values,
             lat=values["lat"].values,
@@ -368,6 +386,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     selected = DATASETS if args.dataset == "all" else (args.dataset,)
     shown_years = daily_years if selected == ("chirps_daily",) else years
 
+    try:
+        require_capacity(0, [RAW.parent], force=args.force)
+    except BudgetExceededError as error:
+        print(f"✘ {error}", file=sys.stderr)
+        return 1
+
     print(f"▶ Descargando {', '.join(selected)} · {min(shown_years)}-{max(shown_years)} · región {region.id} · bbox {bbox} · {args.workers} workers")
     produced: list[Path] = []
     manifest_datasets: list[str] = []
@@ -383,7 +407,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             force=args.force,
         )
         if geometry is not None:
-            path = clip_netcdf_to_aoi(path, region.aoi())
+            path = clip_netcdf_to_aoi(path, region.aoi(), force=args.force)
         produced.append(path)
         manifest_datasets.append("chirps")
 
@@ -398,7 +422,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             force=args.force,
         )
         if geometry is not None:
-            path = clip_netcdf_to_aoi(path, region.aoi())
+            path = clip_netcdf_to_aoi(path, region.aoi(), force=args.force)
         produced.append(path)
         manifest_datasets.append("chirps_daily")
 

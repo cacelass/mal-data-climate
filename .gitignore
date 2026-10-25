@@ -49,29 +49,12 @@ coverage.xml
 nosetests.xml
 .pytest_cache/
 
-# --- Datos - ignorar archivos, conservar estructura de carpetas ---
-data/**/*.csv
-data/**/*.tsv
-data/**/*.json
-data/**/*.jsonl
-data/**/*.parquet
-data/**/*.feather
-data/**/*.pkl
-data/**/*.pickle
-data/**/*.h5
-data/**/*.hdf5
-data/**/*.nc
-data/**/*.tif
-data/**/*.tiff
-data/**/*.data
-data/**/*.xlsx
-data/**/*.xls
-data/**/*.zip
-data/**/*.tar.gz
-data/**/*.gz
-data/**/*.db
-data/**/*.sqlite
-data/**/*.sqlite3
+# --- Datos: todo data/ fuera de git, salvo los .gitkeep de estructura ---
+# Una sola regla para el contenido (`data/**`); los directorios se re-incluyen
+# para poder descender y mantener los .gitkeep. Los datos se regeneran con
+# `make data-download` y `make data-purge` conserva data/raw/manifest.json.
+data/**
+!data/**/
 !data/**/.gitkeep
 
 # --- Reportes / figuras generadas ---

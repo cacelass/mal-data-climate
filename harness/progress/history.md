@@ -142,3 +142,21 @@ TOTAL                                          2352    449    81%
 ```
 
 </details>
+
+## GLOBAL-013 — Tope duro de 10 GB y data/ fuera de git
+
+- **Cerrada:** 2026-10-25
+- **Verificación:** ./init.sh en verde · 199 passed, 30 skipped, 6 deselected, 13 warnings in 102.04s (0:01:42)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** .gitignore;init.sh;Makefile;mal_data_climate/data/budget.py;tests/test_budget.py;mal_data_climate/data/window.py;mal_data_climate/data/download/cli.py;mal_data_climate/data/download/chirps.py;mal_data_climate/data/download/base.py;mal_data_climate/data/download/dem.py;mal_data_climate/data/download/jrc_gsw.py;mal_data_climate/data/download/enso.py
+- **Decisiones:** Presupuesto duro de 10 GB por defecto (DATA_BUDGET_GB) con guard en los cuatro caminos de escritura: materializacion CHIRPS, clip NetCDF, descarga HTTP y mosaico DEM/GSW; --force lo salta y no se reintenta un fallo de presupuesto; data/ ignorado con regla unica y git ls-files data/ vacio; make data-purge preserva manifest.json y el catalogo, y purga crudos, interim, processed y cache; init.sh falla con el tamano real; la purga de evidencia dejo data/ en 4 KB, por lo que 30 tests condicionados a datos reales quedan skipped (se re-habilitan con make data-download) — documentado, no es regresion
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          2497    495    80%
+==== 199 passed, 30 skipped, 6 deselected, 13 warnings in 95.28s (0:01:35) =====
+```
+
+</details>

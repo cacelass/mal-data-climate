@@ -13,7 +13,6 @@ pasar a mm/dia hay que dividir por los dias de cada mes (28/29/30/31): helper
 from __future__ import annotations
 
 import json
-import os
 import warnings
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
@@ -27,6 +26,7 @@ import requests
 import xarray as xr
 from rasterio.errors import RasterioIOError
 
+from mal_data_climate.data.budget import replace_file
 from mal_data_climate.data.download.base import (
     BBox,
     DEFAULT_WORKERS,
@@ -222,10 +222,11 @@ class MonthCache:
     meses de otro AOI no valen).
     """
 
-    def __init__(self, directory: Path | str, bbox: BBox, *, read_enabled: bool = True) -> None:
+    def __init__(self, directory: Path | str, bbox: BBox, *, read_enabled: bool = True, force: bool = False) -> None:
         self.directory = Path(directory)
         self.bbox = tuple(float(value) for value in bbox)
         self.read_enabled = read_enabled
+        self.force = force
         self._stored: list[float] | None = None
 
     def path(self, year: int, month: int) -> Path:
@@ -262,7 +263,7 @@ class MonthCache:
         partial = path.with_name(path.name + ".part")
         with open(partial, "wb") as handle:
             np.save(handle, np.asarray(values, dtype="float32"))
-        os.replace(partial, path)
+        replace_file(partial, path, force=self.force)
 
     def _meta_path(self) -> Path:
         return self.directory / "bbox.json"
@@ -308,7 +309,8 @@ def download_chirps_monthly(
     proceso se corta a mitad, al reejecutarlo continua donde lo dejo sin
     volver a pedir al servidor los meses ya bajados. Con `force` (o
     `use_cache=False`) el cache no se lee: se re-descarga todo (y el cache se
-    queda al dia).
+    queda al dia). El NetCDF solo se materializa si cabe en el presupuesto de
+    datos (10 GB por defecto; `force` lo salta).
     """
     destination = Path(out_path)
     if destination.exists() and destination.stat().st_size > 0 and not force:
@@ -324,6 +326,7 @@ def download_chirps_monthly(
         cache_dir if cache_dir is not None else default_cache_dir(),
         bbox,
         read_enabled=use_cache and not force,
+        force=force,
     )
     cache.prepare()
 
@@ -386,7 +389,7 @@ def download_chirps_monthly(
     temporary = destination.with_name(destination.name + ".tmp")
     dataset.to_netcdf(temporary, format="NETCDF4", engine="netcdf4", encoding={"precip": {"_FillValue": np.float32(np.nan)}})
     dataset.close()
-    os.replace(temporary, destination)
+    replace_file(temporary, destination, force=force)
 
     write_manifest_entry(
         "chirps",
@@ -418,7 +421,9 @@ def download_chirps_daily(
 
     El NetCDF queda registrado en data/raw/manifest.json (sha256, licencia,
     atribucion y fecha) tanto si se descarga ahora como si ya estaba en disco:
-    el manifiesto tiene que poder regenerarse sin volver a bajar 41 MB.
+    el manifiesto tiene que poder regenerarse sin volver a bajar 41 MB. Solo
+    se materializa si cabe en el presupuesto de datos (10 GB por defecto;
+    `force` lo salta).
     """
     destination = Path(out_path)
     if destination.exists() and destination.stat().st_size > 0 and not force:
@@ -476,7 +481,7 @@ def download_chirps_daily(
     temporary = destination.with_name(destination.name + ".tmp")
     dataset.to_netcdf(temporary, format="NETCDF4", engine="netcdf4", encoding={"precip": {"_FillValue": np.float32(np.nan)}})
     dataset.close()
-    os.replace(temporary, destination)
+    replace_file(temporary, destination, force=force)
     write_daily_manifest(destination, bbox)
     return destination
 

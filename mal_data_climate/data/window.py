@@ -31,6 +31,7 @@ from rasterio import Affine
 from rasterio.windows import Window as RasterioWindow
 
 # El import fija GDAL_ENV antes de abrir cualquier COG (ver base.py).
+from mal_data_climate.data.budget import DATA_BUDGET_GB
 from mal_data_climate.data.download import base as _base  # noqa: F401
 from mal_data_climate.data.download.base import BBox, StacItem, bbox_window, intersect_bbox, item_bbox, sign_all
 from mal_data_climate.utils import paths
@@ -42,7 +43,7 @@ CACHE_ENV = "MCLIMATE_CACHE"
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "mal-data-climate"
 
 #: Tope por defecto de la cache en GB (``MCLIMATE_CACHE_MAX_GB`` lo cambia).
-DEFAULT_MAX_CACHE_GB = 10.0
+DEFAULT_MAX_CACHE_GB = DATA_BUDGET_GB
 CACHE_MAX_ENV = "MCLIMATE_CACHE_MAX_GB"
 
 #: Tipo de dato con el que se lee cada producto (entra en la clave de cache).

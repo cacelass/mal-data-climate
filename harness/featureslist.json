@@ -722,11 +722,14 @@
         "make data-purge deja ambas en cero sin tocar los derivados versionados (catalogo, manifest, estadisticos)",
         "Un test demuestra que una descarga que excede el tope se rechaza sin escribir nada"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-008"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-10-25",
+      "review_rounds": 0,
+      "closed": "2026-10-25"
     },
     {
       "id": "HAB-001",

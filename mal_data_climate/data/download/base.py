@@ -43,6 +43,7 @@ from rasterio.windows import Window
 # AOI, BBox y Grid se re-exportan desde aqui (el resto del proyecto los
 # importa desde base). El `as` repetido es la forma de re-exportar en
 # mypy --strict: sin el, `from ...base import AOI` deja de valido.
+from mal_data_climate.data.budget import BudgetExceededError, replace_file
 from mal_data_climate.data.regions import AOI as AOI, BBox as BBox, Grid as Grid
 from mal_data_climate.data.regions import Region, get_region
 from mal_data_climate.utils import paths
@@ -201,6 +202,9 @@ def download_file(
     terminado bien: un fichero a medias nunca se confunde con uno bueno.
     Si `dest` ya existe y no esta vacio, no se vuelve a descargar ( salvo
     `force`): las descargas son caras y el leader las relanza a menudo.
+    El renombrado pasa por `replace_file`: si el temporal no cabe en el
+    presupuesto de datos, se borra y el destino no llega a existir. Ese
+    fallo no se reintenta (no es un error de red).
     """
     destination = Path(dest)
     if destination.exists() and destination.stat().st_size > 0 and not force:
@@ -218,8 +222,10 @@ def download_file(
                     for chunk in response.iter_content(chunk_size=chunk_size):
                         if chunk:
                             handle.write(chunk)
-            os.replace(partial, destination)
+            replace_file(partial, destination, force=force)
             return destination
+        except BudgetExceededError:
+            raise
         except Exception as error:  # noqa: BLE001 — se reintenta y se reporta
             last_error = error
             partial.unlink(missing_ok=True)
@@ -529,13 +535,15 @@ def write_mosaic(
     workers: int = DEFAULT_WORKERS,
     chunk_px: int = 2048,
     progress: Callable[[str], None] | None = None,
+    force: bool = False,
 ) -> Path:
     """Mosaicoa tiles remotos (URLs firmadas) en un GeoTIFF local.
 
     Los tiles no se solapan (son los de 1 grados del DEM y los de 10 grados
     del GSW), asi que cada pixel de salida lo escribe un unico tile. Se lee
     por trozos de `chunk_px` y en paralelo: cargar un tile entero de 30 m
-    serian cientos de MB en RAM.
+    serian cientos de MB en RAM. El mosaico solo se materializa si cabe en
+    el presupuesto de datos (`force` lo salta).
     """
     if not tiles:
         raise ValueError("no hay tiles que mosaicar")
@@ -674,7 +682,7 @@ def write_mosaic(
         for dataset in datasets:
             if dataset is not None:
                 dataset.close()
-    os.replace(temporary, destination)
+    replace_file(temporary, destination, force=force)
     return destination
 
 
@@ -970,11 +978,19 @@ def clip_dataset_to_aoi(
     return destination
 
 
-def clip_netcdf_to_aoi(path: Path | str, aoi: AOI, out_path: Path | str | None = None) -> Path:
+def clip_netcdf_to_aoi(
+    path: Path | str,
+    aoi: AOI,
+    out_path: Path | str | None = None,
+    *,
+    force: bool = False,
+) -> Path:
     """Aplica la geometria del AOI a un NetCDF (time, lat, lon).
 
     Las celdas fuera del poligono quedan a NaN: ahi no hay dato. Sin geometria
-    el fichero no se toca (el bbox ya define el area).
+    el fichero no se toca (el bbox ya define el area). El recorte solo se
+    materializa si cabe en el presupuesto de datos (10 GB por defecto;
+    `force` lo salta).
     """
     source_path = Path(path)
     destination = Path(out_path) if out_path is not None else source_path
@@ -994,7 +1010,7 @@ def clip_netcdf_to_aoi(path: Path | str, aoi: AOI, out_path: Path | str | None =
     temporary = destination.with_name(destination.name + ".tmp")
     data.to_netcdf(temporary, format="NETCDF4", engine="netcdf4", encoding=encoding)
     data.close()
-    os.replace(temporary, destination)
+    replace_file(temporary, destination, force=force)
     return destination
 
 

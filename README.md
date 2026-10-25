@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python&logoColor=white)
 ![ML Type](https://img.shields.io/badge/ML-Hybrid-orange)
-![Version](https://img.shields.io/badge/Version-0.1.10-green)
+![Version](https://img.shields.io/badge/Version-0.1.11-green)
 ![Author](https://img.shields.io/badge/Author-Alejandro%20Cancelas%20Chapela-blueviolet)
 ![Template](https://img.shields.io/badge/Generado%20con-dskit-58a6ff?logo=github)
 
@@ -12,7 +12,7 @@
 
 **Tipo de ML:** `hibrido`
 **Autor:** Alejandro Cancelas Chapela
-**Versión:** 0.1.10 · XGBoost ✓ · LightGBM ✓
+**Versión:** 0.1.11 · XGBoost ✓ · LightGBM ✓
 
 ---
 
@@ -195,6 +195,19 @@ atribución y fecha), calculados sobre el fichero local.
 Las descargas son **idempotentes**: si el fichero ya existe no se vuelve a
 bajar (usa `--force` para rehacerlo). CHIRPS se lee por ventana (GDAL) en vez
 de bajarse entero, así que un mes del AOI son ~6 s.
+
+**Tope de 10 GB y datos fuera de git.** `data/` y la caché de ventanas tienen
+un presupuesto de 10 GB por defecto; una escritura que lo supere se rechaza
+con el tamaño actual, el entrante y el límite, y solo se permite con `--force`.
+`./init.sh` comprueba el presupuesto y falla si `data/` o la caché lo pasan.
+`make data-purge` vacía `data/raw`, `data/interim`, `data/processed` y la caché,
+pero conserva `data/raw/manifest.json` y el catálogo de regiones; todo `data/`
+está ignorado por git (solo se versionan los `.gitkeep`).
+
+```bash
+uv run python -m mal_data_climate.data.budget   # tamaño actual y tope
+make data-purge                                  # libera espacio sin perder el manifest
+```
 
 **Caché reanudable de CHIRPS.** Cada mes recortado se guarda en
 `data/raw/chirps/.cache/chirps_monthly_<año>_<mes>.npy` (float32, 140×100 →

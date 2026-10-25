@@ -89,6 +89,7 @@ def download_jrc_gsw(
             nodata=GSW_NODATA,
             workers=workers,
             progress=progress,
+            force=force,
         )
         write_manifest_entry(
             f"jrc_gsw_{product}",

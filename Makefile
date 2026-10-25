@@ -44,7 +44,7 @@ help:
 	@echo "  Pipeline de datos y modelos"
 	@echo "    make data-download  descarga los datos crudos (CHIRPS, ENSO, DEM, GSW)"
 	@echo "    make data           descarga/preprocesa datos crudos"
-	@echo "    make data-purge     vacia la cache de ventanas (no toca data/processed)"
+	@echo "    make data-purge     vacia datos crudos/intermedios/procesados y cache (conserva manifest y catalogo)"
 	@echo "    make features       construye features desde datos procesados"
 	@echo "    make train          entrena el modelo"
 	@echo "    make predict        genera predicciones con el modelo entrenado"
@@ -167,8 +167,9 @@ data-download:
 	uv run $(PYTHON) -m $(MODULE).data.download $(DOWNLOAD_ARGS)
 
 data-purge:
-	@echo "▶  Vaciando la cache de ventanas (los derivados no viven ahi)"
-	@uv run $(PYTHON) -c "from mal_data_climate.data.window import cache_bytes, purge_cache; before = cache_bytes(); report = purge_cache(); print('  cache: ' + f'{before:,}' + ' B -> ' + f'{cache_bytes():,}' + ' B (' + str(report['files']) + ' ficheros borrados)')"
+	@echo "▶  Purgando datos crudos, intermedios, procesados y cache"
+	@echo "   (se conservan data/raw/manifest.json y mal_data_climate/data/catalog/)"
+	@uv run $(PYTHON) -m $(MODULE).data.budget --purge
 
 data:
 	@echo "▶  Procesando datos crudos → data/processed/"
