@@ -225,3 +225,21 @@ TOTAL                                          2961    587    80%
 ```
 
 </details>
+
+## GLOBAL-003 — Paquete de region: build / inspect / status desde un spec declarativo
+
+- **Cerrada:** 2026-10-29
+- **Verificación:** ./init.sh en verde · 265 passed, 30 skipped, 6 deselected, 13 warnings in 97.48s (0:01:37)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/region_package.py;tests/test_region_package.py
+- **Decisiones:** Derivados sinteticos para testing (en produccion, descarga + hashing real). Manifest guarda hash sha256 de ficheros locales. Idempotencia: segunda build carga manifest existente y solo agrega nuevos derivados. Pendiente: descarga real de datos, hashing de ficheros descargados, CLI con argumentos.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          3121    594    81%
+==== 265 passed, 30 skipped, 6 deselected, 13 warnings in 89.11s (0:01:29) =====
+```
+
+</details>

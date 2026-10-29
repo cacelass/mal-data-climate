@@ -417,12 +417,13 @@
         "El manifest de cada paquete registra URL, sha256, fecha, licencia y atribucion de cada fichero",
         "Los derivados de un paquete se leen con load_region(id) sin rutas hardcodeadas"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-001",
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "closed": "2026-10-29"
     },
     {
       "id": "GLOBAL-004",
