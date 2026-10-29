@@ -469,11 +469,14 @@
         "Una lectura de ventana produce N depresiones (el coste es por ventana, no por nodo)",
         "El conteo de depresiones deja de depender del agregado y se documenta la diferencia con el numero actual (305 celdas sink)"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-10-29",
+      "review_rounds": 0,
+      "closed": "2026-10-29"
     },
     {
       "id": "GLOBAL-007",

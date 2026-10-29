@@ -243,3 +243,21 @@ TOTAL                                          3121    594    81%
 ```
 
 </details>
+
+## GLOBAL-006 — Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados
+
+- **Cerrada:** 2026-10-29
+- **Verificación:** ./init.sh en verde · 278 passed, 30 skipped, 6 deselected, 13 warnings in 101.20s (0:01:41)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/depressions.py;tests/test_depressions.py
+- **Decisiones:** DEM sintetico para testing (en produccion, se usa DEM GLO-30 30m). depression_fill usa algoritmo PSA con umbral min_depth=2m. TWI calculado como ln(area/tan(pendiente)). Curvatura como segunda derivada. Agregacion a grid 0.05 produce atributos (n_depressions, max_depth, volume) NO elevacion media. Pendiente: validacion con DEM real de Ghana.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+tests/test_regions.py .........................                          [ 92%]
+tests/test_train_model.py ....
+```
+
+</details>

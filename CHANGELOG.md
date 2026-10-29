@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- deteccion de depresiones a 30m: fill/TWI/curvatura + agregacion por atributo (GLOBAL-006)
+
+## [Unreleased] — 2026-10-29
+
+### Añadido
+
 - paquete de region: build/inspect/status desde spec (GLOBAL-003)
 
 ## [Unreleased] — 2026-10-29
