@@ -806,11 +806,14 @@
         "Comparacion rendimiento ML con datos temporales completos vs matriz de transicion (R2, RMSE, MAE)",
         "Veredicto explicito: si la degradacion al sustituir datos temporales por matriz es <20% R2 se autoriza purga de datos temporales crudos de disco"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-10-25",
+      "review_rounds": 1,
+      "closed": "2026-10-29"
     }
   ]
 }

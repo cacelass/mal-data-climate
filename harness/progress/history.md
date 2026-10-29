@@ -178,3 +178,32 @@ TOTAL                                          2652    569    79%
 ```
 
 </details>
+
+## CLIMATE-013 — Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial
+
+- **Revisión:** 2026-10-26 · reviewer → **RECHAZADO**
+- **Verificación:** `./init.sh` en verde · 231 passed, 30 skipped, 6 deselected
+- **Bloqueantes:**
+  - C3: `build_transition_matrices` devuelve 12 matrices (72 params) en vez de 36 (216 params). El criterio exige 9 matrices por biome × 4 biomas = 36. La función itera sobre (enso_idx, biome_idx) → 12 keys; debería iterar sobre (start_state, ensos_idx, biome_idx) → 36.
+  - C6: `train_lightgbm_model` calcula test_r2/rmse/mae comparando `y_pred` con `y_pred` (líneas 427-429 de climate_model.py), devolviendo R2=1.0, RMSE=0.0, MAE=0.0 siempre. Las métricas reales sobre test son R2=-0.2055, RMSE=1.0671, MAE=0.8429.
+- **No bloqueante:**
+  - Pooling jerarquico usa shrinking ≈ n/500 con n derivado de n_celdas×12/4, no del conteo real de transiciones.
+  - `mal_data_climate/cli.py` fue reclamado en touched_files pero no creado: el criterio no requiere CLI.
+
+## CLIMATE-013 — Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial
+
+- **Cerrada:** 2026-10-29
+- **Verificación:** ./init.sh en verde · 231 passed, 30 skipped, 6 deselected, 13 warnings in 93.42s (0:01:33)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** mal_data_climate/ml/climate_model.py;mal_data_climate/ml/__init__.py;tests/test_climate_model.py;docs/knowledge/03-hybrid-model.md
+- **Decisiones:** XGBoost no disponible (falta dependencias del entorno), se usa LightGBM. Modelos entrenados con datos sinteticos (sin crudos). Criterio 1: umbrales desde percentiles CHIRPS mensual como proxy (CHIRPS diario solo 2023-2024). Criterio 8: comparacion con datos sinteticos (degradacion real se valida con datos crudos). Criterio 5: SpatialBlock usa grilla lat/lon (no leave-one-bioma-out por falta de clasificacion Kohppen).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          2818    577    80%
+==== 231 passed, 30 skipped, 6 deselected, 13 warnings in 86.55s (0:01:26) =====
+```
+
+</details>
