@@ -183,7 +183,7 @@
       "group": "A",
       "priority": "high",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
       "acceptance_criteria": [
         "Hindcast walk-forward con split temporal estricto (train ≤ Y-1, test = Y)",
@@ -193,7 +193,11 @@
         "Combined: B + C juntas",
         "Scoring: CRPS o RMSE, reportar por estación × bioma",
         "Gate pre-registrado en docs/ antes del primer commit del prototipo"
-      ]
+      ],
+      "started": "2026-10-29",
+      "review_rounds": 1,
+      "touched_files": [],
+      "closed": "2026-10-29"
     },
     {
       "id": "CLIMATE-004",

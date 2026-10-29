@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- techo de predecibilidad: hindcast walk-forward con 4 baselines (CLIMATE-003)
+
+## [Unreleased] — 2026-10-29
+
+### Añadido
+
 - modelo hibrido: matriz transicion + LightGBM + CV espacial (CLIMATE-013)
 
 ## [Unreleased] — 2026-10-25

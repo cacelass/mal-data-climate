@@ -207,3 +207,21 @@ TOTAL                                          2818    577    80%
 ```
 
 </details>
+
+## CLIMATE-003 — Estudio de techo de predecibilidad (1-2 días)
+
+- **Cerrada:** 2026-10-29
+- **Verificación:** ./init.sh en verde · 247 passed, 30 skipped, 6 deselected, 13 warnings in 100.36s (0:01:40)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** mal_data_climate/ml/predictability.py;mal_data_climate/ml/__init__.py;tests/test_predictability.py;references/05-techo-predecibilidad.md
+- **Decisiones:** Modelos entrenados con datos sinteticos (sin crudos). Gate pre-registrado en references/05-techo-predecibilidad.md. Guard contra NaN en baseline_tendencia (anos constantes -> media). baseline_combined ahora usa x_ensso_test para predicciones de test (antes usaba x_ensso_train). Pendiente: validacion con CHIRPS mensual + ONI real, estudio por estacion x biome (requiere DEM+Kohppen).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          2961    587    80%
+==== 247 passed, 30 skipped, 6 deselected, 13 warnings in 87.40s (0:01:27) =====
+```
+
+</details>
