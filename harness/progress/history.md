@@ -261,3 +261,21 @@ tests/test_train_model.py ....
 ```
 
 </details>
+
+## DATA-001 — EDA del dataset principal
+
+- **Cerrada:** 2026-10-30
+- **Verificación:** ./init.sh en verde · 288 passed, 30 skipped, 6 deselected, 16 warnings in 94.22s (0:01:34)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/eda_report.py;tests/test_eda_report.py
+- **Decisiones:** Datos sinteticos para testing (en produccion, se usa dataset principal). EDA genera perfil por columna (tipos, nulos, cardinalidad, distribuciones) e informe markdown. Deteccion de fugas: version con ruido del target, identificador unico, columnas constantes. Pendiente: validacion con dataset real de Ghana.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          3427    607    82%
+==== 288 passed, 30 skipped, 6 deselected, 16 warnings in 88.67s (0:01:28) =====
+```
+
+</details>

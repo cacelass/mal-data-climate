@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-10-30
+
+### Añadido
+
+- EDA reproducible: perfilado, fugas, informes markdown (DATA-001)
+
 ## [Unreleased] — 2026-10-29
 
 ### Añadido

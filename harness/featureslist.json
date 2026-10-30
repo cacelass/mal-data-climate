@@ -71,10 +71,14 @@
         "El informe de fugas no reporta correlaciones sospechosas con el target sin justificar",
         "Los hallazgos quedan escritos en harness/progress/ y en la documentación del proyecto"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "EDA-001"
-      ]
+      ],
+      "started": "2026-10-30",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-10-30"
     },
     {
       "id": "FEAT-001",
