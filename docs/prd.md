@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 14 done · 29 pending
+**Backlog:** 3 blocked · 15 done · 28 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -196,7 +196,7 @@ sub-píxel, resolución sub-5 km.
 | PROC-001 | pending | Flujo de rama y PR para el trabajo externo |
 | DATA-010 | pending | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
 | STAKE-001 | pending | Validacion externa con ONGs y asociaciones de malaria |
-| BM-004 | pending | Verificar y documentar el contrato real del ABM existente |
+| BM-004 | done | Verificar y documentar el contrato real del ABM existente |
 | INT-001 | pending | Mapa del contrato de integracion con mal-core y mal-commonlib |
 | INT-002 | pending | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
 | GLOBAL-012 | pending | Piloto con 2-3 zonas y presupuesto de disco explicito |
@@ -206,5 +206,5 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-004, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, BM-004, INT-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-004, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, INT-001, INT-002, GLOBAL-012, HAB-001, NB-001
 

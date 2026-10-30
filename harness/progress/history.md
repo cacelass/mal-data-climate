@@ -279,3 +279,21 @@ TOTAL                                          3427    607    82%
 ```
 
 </details>
+
+## BM-004 — Verificar y documentar el contrato real del ABM existente
+
+- **Cerrada:** 2026-10-30
+- **Verificación:** ./init.sh en verde · 296 passed, 30 skipped, 6 deselected, 16 warnings in 90.17s (0:01:30)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/abm_contract.py;tests/test_abm_contract.py;references/04-abm.md
+- **Decisiones:** Contrato ABM extraido de wrapper.py/runner.py en mal-core (codigo fuente, no binario compilado). references/04-abm.md generado con save_reference(). Criterios 2-4 verificados por analisis estatico del codigo (no ejecucion del binario). El pitfall del binario obsoleto esta documentado con el comando de workaround.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+TOTAL                                          3555    658    81%
+==== 296 passed, 30 skipped, 6 deselected, 16 warnings in 94.47s (0:01:34) =====
+```
+
+</details>

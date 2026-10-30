@@ -670,9 +670,12 @@
         "El version/hash del binario usado queda registrado en el manifest de la corrida",
         "El pitfall del binario obsoleto esta documentado con el comando que lo evita"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-10-30",
+      "review_rounds": 1,
+      "closed": "2026-10-30"
     },
     {
       "id": "INT-001",

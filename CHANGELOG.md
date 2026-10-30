@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- contrato ABM: flags, manifest, salida COG+sidecar, pitfall binario obsoleto (BM-004)
+
+## [Unreleased] — 2026-10-30
+
+### Añadido
+
 - EDA reproducible: perfilado, fugas, informes markdown (DATA-001)
 
 ## [Unreleased] — 2026-10-29
