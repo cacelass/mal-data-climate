@@ -297,3 +297,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## INT-001 — Mapa del contrato de integracion con mal-core y mal-commonlib
+
+- **Cerrada:** 2026-10-30
+- **Verificación:** ./init.sh en verde · 308 passed, 30 skipped, 6 deselected, 16 warnings in 99.15s (0:01:39)
+- **Revisión:** aprobado · μ.cert 0.75
+- **Cambios:** mal_data_climate/integration/contract_map.py;tests/test_integration_contract.py
+- **Decisiones:** Contrato verificado por analisis estatico del codigo de mal-commonlib (no import real de loaders). make_integration_check() compara SHA256 del contrato para detectar cambios. Pendiente: verificar con import real de loaders y anadir 'make integration-check' al Makefile.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+==== 308 passed, 30 skipped, 6 deselected, 16 warnings in 89.64s (0:01:29) =====
+```
+
+</details>

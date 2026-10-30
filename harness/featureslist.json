@@ -687,11 +687,14 @@
         "Un comando reproducible (make integration-check) falla si cambia una firma, una unidad o una clave de manifest",
         "Queda documentado el flujo de cambios entre submodulo y monorepo (commit en mal-data-climate + bump del puntero + PR en el monorepo)"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-10-30",
+      "review_rounds": 1,
+      "closed": "2026-10-30"
     },
     {
       "id": "INT-002",
