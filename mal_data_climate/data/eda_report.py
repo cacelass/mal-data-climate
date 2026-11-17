@@ -139,12 +139,14 @@ class LeakageReport:
         correlation: float,
         severity: str = "high",
     ) -> "LeakageReport":
-        self.leaks.append({
-            "column": column,
-            "reason": reason,
-            "correlation": correlation,
-            "severity": severity,
-        })
+        self.leaks.append(
+            {
+                "column": column,
+                "reason": reason,
+                "correlation": correlation,
+                "severity": severity,
+            }
+        )
         self.n_leaks += 1
         return self
 
@@ -198,7 +200,7 @@ def detect_leakage(
                 if len(diff) > 0 and diff.mean() < diff.std() * 0.1:
                     report.add_leak(
                         column=col,
-                        reason=f"version con ruido de {target_col} (diff mean/std={diff.mean()/diff.std():.3f})",
+                        reason=f"version con ruido de {target_col} (diff mean/std={diff.mean() / diff.std():.3f})",
                         correlation=1.0,
                         severity="high",
                     )
@@ -293,18 +295,18 @@ def _format_report(report: dict[str, Any]) -> str:
         "## Fugas de informacion",
     ]
 
-    if report['leakage'].n_leaks > 0:
+    if report["leakage"].n_leaks > 0:
         lines.append(f"**{report['leakage'].n_leaks} fugas detectadas:**")
         lines.append("")
-        for leak in report['leakage'].leaks:
+        for leak in report["leakage"].leaks:
             lines.append(f"- `{leak['column']}`: {leak['reason']} (corr={leak['correlation']:.3f})")
     else:
         lines.append("No se detectaron fugas de informacion.")
 
     lines.append("")
     lines.append("## Advertencias")
-    if report['leakage'].warnings:
-        for w in report['leakage'].warnings:
+    if report["leakage"].warnings:
+        for w in report["leakage"].warnings:
             lines.append(f"- {w}")
     else:
         lines.append("Sin advertencias.")
@@ -314,19 +316,16 @@ def _format_report(report: dict[str, Any]) -> str:
     lines.append("| Columna | Tipo | Nulos | Unicos | Media | Std | Min | Max | Skew |")
     lines.append("|---------|------|-------|--------|-------|-----|-----|-----|------|")
 
-    for col in report['columns']:
-        n_null = col.get('n_null', 0)
-        n_unique = col.get('n_unique', 0)
-        mean = f"{col.get('mean', ''):.3f}" if col.get('mean') is not None else ""
-        std = f"{col.get('std', ''):.3f}" if col.get('std') is not None else ""
-        min_val = f"{col.get('min', ''):.3f}" if col.get('min') is not None else ""
-        max_val = f"{col.get('max', ''):.3f}" if col.get('max') is not None else ""
-        skew = f"{col.get('skewness', ''):.3f}" if col.get('skewness') is not None else ""
+    for col in report["columns"]:
+        n_null = col.get("n_null", 0)
+        n_unique = col.get("n_unique", 0)
+        mean = f"{col.get('mean', ''):.3f}" if col.get("mean") is not None else ""
+        std = f"{col.get('std', ''):.3f}" if col.get("std") is not None else ""
+        min_val = f"{col.get('min', ''):.3f}" if col.get("min") is not None else ""
+        max_val = f"{col.get('max', ''):.3f}" if col.get("max") is not None else ""
+        skew = f"{col.get('skewness', ''):.3f}" if col.get("skewness") is not None else ""
 
-        lines.append(
-            f"| {col['name']} | {col['dtype']} | {n_null} | {n_unique} | "
-            f"{mean} | {std} | {min_val} | {max_val} | {skew} |"
-        )
+        lines.append(f"| {col['name']} | {col['dtype']} | {n_null} | {n_unique} | {mean} | {std} | {min_val} | {max_val} | {skew} |")
 
     return "\n".join(lines)
 
@@ -365,19 +364,15 @@ def create_synth_eda_dataset(
         data[f"feature_{i}"] = rng.randn(n_rows)
 
     # Target: combinacion lineal de algunas features + ruido
-    data[target_col] = (
-        2 * data["feature_0"]
-        + 0.5 * data["feature_1"]
-        + rng.randn(n_rows) * 0.5
-    )
+    data[target_col] = 2 * data["feature_0"] + 0.5 * data["feature_1"] + rng.randn(n_rows) * 0.5
 
     # Fuga 1: version con ruido del target
     data["leaky_feature_1"] = data[target_col] + rng.randn(n_rows) * 0.1
 
     # Fuga 2: identificador unico
-    data["id_col"] = rng.permutation(n_rows)
+    data["id_col"] = rng.permutation(n_rows)  # type: ignore[assignment]
 
     # Columna constante
-    data["constant_col"] = 42.0
+    data["constant_col"] = 42.0  # type: ignore[assignment]
 
     return pd.DataFrame(data)

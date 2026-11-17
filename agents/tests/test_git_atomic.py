@@ -17,6 +17,7 @@ from agents.tools.git_tool import GitTool
 
 # -- planificación (GitTool.plan_atomic) --------------------------------------
 
+
 def test_plan_atomic_agrupa_por_area_y_ordena(tmp_path):
     plan = GitTool.plan_atomic(
         ["mi_paquete/nuevo.py", "tests/test_nuevo.py", "docs/nota.md", "uv.lock"],
@@ -63,6 +64,7 @@ def test_plan_atomic_no_detecta_ciclo_cuando_test_depende_de_codigo(tmp_path):
 
 # -- agente --------------------------------------------------------------------
 
+
 def test_commit_atomic_dry_run_propone_sin_escribir(context):
     (context.root / "mi_paquete" / "nuevo.py").write_text("x = 1\n")
     (context.root / "tests" / "test_nuevo.py").write_text("def test_x():\n    assert 1\n")
@@ -84,9 +86,7 @@ def test_commit_atomic_ejecuta_grupos_en_orden(context):
     (context.root / "docs" / "nota.md").write_text("# Nota\n")
     subprocess.run(["git", "add", "."], cwd=context.root, check=True)
 
-    result = GitAgent(context=context).commit_atomic(
-        subjects="feat: añade nuevo.py; test: cubre nuevo.py; docs: documenta nuevo.py"
-    )
+    result = GitAgent(context=context).commit_atomic(subjects="feat: añade nuevo.py; test: cubre nuevo.py; docs: documenta nuevo.py")
     assert result.success
     assert len(result.data["created"]) == 3
 

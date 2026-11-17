@@ -1,10 +1,9 @@
-
-
 from collections.abc import Iterable
 from typing import Any
 
 import numpy as np
 import joblib
+from typing import Any
 
 from sklearn.pipeline import Pipeline
 from sklearn.decomposition import PCA
@@ -18,16 +17,10 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 
 
-
-
 from xgboost import XGBClassifier
 
 
-
-
 from lightgbm import LGBMClassifier
-
-
 
 
 from mal_data_climate.utils.paths import MODELS_DIR
@@ -37,7 +30,8 @@ from mal_data_climate.utils.paths import MODELS_DIR
 # Configuración de modelos
 # ---------------------------------------------------------------------------
 
-def _build_models(strategy: str) -> dict:
+
+def _build_models(strategy: str) -> dict[str, Any]:
     """
     Modelos adaptados a la estrategia híbrida elegida.
 
@@ -60,7 +54,6 @@ def _build_models(strategy: str) -> dict:
         random_state=42,
     )
 
-
     base["RandomForest"] = RandomForestClassifier(
         n_estimators=200,
         max_depth=10,
@@ -72,20 +65,25 @@ def _build_models(strategy: str) -> dict:
     )
     base["KNN"] = KNeighborsClassifier(n_neighbors=7, weights="distance")
 
-
     if strategy in ("pca_clf", "umap_clf"):
-
-        base["SVM_RBF"] = Pipeline([
-            ("scaler", StandardScaler()),
-            ("clf", SVC(
-                kernel="rbf", C=1.0, gamma="scale",
-                class_weight="balanced", probability=True, random_state=42,
-            )),
-        ])
-
+        base["SVM_RBF"] = Pipeline(
+            [
+                ("scaler", StandardScaler()),
+                (
+                    "clf",
+                    SVC(
+                        kernel="rbf",
+                        C=1.0,
+                        gamma="scale",
+                        class_weight="balanced",
+                        probability=True,
+                        random_state=42,
+                    ),
+                ),
+            ]
+        )
 
     if strategy in ("kmeans_features", "iso_feature"):
-
         base["GradientBoosting"] = GradientBoostingClassifier(
             n_estimators=200,
             max_depth=4,
@@ -93,8 +91,6 @@ def _build_models(strategy: str) -> dict:
             subsample=0.8,
             random_state=42,
         )
-
-
 
     # XGBoost: robusto ante outliers, regularización nativa, muy competitivo
     # en espacios reducidos (pca/umap) y con features de distancia (kmeans).
@@ -111,9 +107,6 @@ def _build_models(strategy: str) -> dict:
         random_state=42,
         n_jobs=-1,
     )
-
-
-
 
     # LightGBM: leaf-wise, más rápido que XGBoost con datasets grandes.
     # Especialmente bueno cuando hay features categóricas o alta cardinalidad.
@@ -133,15 +126,10 @@ def _build_models(strategy: str) -> dict:
         verbose=-1,
     )
 
-
-
-
-
     return base
 
 
-
-def _find_best_k(X_train, y_train, k_range=range(1, 21)) -> int:
+def _find_best_k(X_train: Any, y_train: Any, k_range: Any = range(1, 21)) -> int:
     """
     Busca el mejor k para KNN por validación cruzada (5-fold).
     Devuelve el k con mayor métrica media, priorizando k más alto en empates.
@@ -149,8 +137,7 @@ def _find_best_k(X_train, y_train, k_range=range(1, 21)) -> int:
     print("    Buscando mejor k para KNN...")
     best_k, best_score = 1, -float("inf")
     for k in k_range:
-
-        knn   = KNeighborsClassifier(n_neighbors=k, weights="distance")
+        knn = KNeighborsClassifier(n_neighbors=k, weights="distance")
         score = cross_val_score(knn, X_train, y_train, cv=5, scoring="f1_weighted").mean()
 
         if score >= best_score:
@@ -161,14 +148,13 @@ def _find_best_k(X_train, y_train, k_range=range(1, 21)) -> int:
     return best_k
 
 
-
 def train_models(
-    X_train,
-    y_train,
+    X_train: Any,
+    y_train: Any,
     strategy: str = "pca_clf",
     tune_knn: bool = True,
     cv_evaluate: bool = True,
-) -> dict:
+) -> dict[str, Any]:
     """
     Entrena modelos clasificacion sobre el espacio transformado por la estrategia híbrida.
 
@@ -189,13 +175,10 @@ def train_models(
     print(f"--> Entrenando modelos híbridos (estrategia='{strategy}')...")
     models = _build_models(strategy)
 
-
     if tune_knn and "KNN" in models:
         best_k = _find_best_k(X_train, y_train)
 
         models["KNN"] = KNeighborsClassifier(n_neighbors=best_k, weights="distance")
-
-
 
     trained = {}
     for name, model in models.items():
@@ -203,12 +186,8 @@ def train_models(
         model.fit(X_train, y_train)
 
         if cv_evaluate:
-
-            cv_score = cross_val_score(
-                model, X_train, y_train, cv=5, scoring="f1_weighted"
-            ).mean()
+            cv_score = cross_val_score(model, X_train, y_train, cv=5, scoring="f1_weighted").mean()
             print(f"      F1_weighted 5-fold CV: {cv_score:.3f}")
-
 
         joblib.dump(model, MODELS_DIR / f"{name}.joblib")
         print(f"      Guardado → {name}.joblib")
@@ -216,7 +195,6 @@ def train_models(
 
     print(f"--> {len(trained)} modelos guardados en {MODELS_DIR}")
     return trained
-
 
 
 def load_models(model_names: list[str] | None = None) -> dict[str, Any]:
@@ -232,5 +210,3 @@ def load_models(model_names: list[str] | None = None) -> dict[str, Any]:
         else:
             print(f"    ⚠ No encontrado: {path}")
     return models
-
-

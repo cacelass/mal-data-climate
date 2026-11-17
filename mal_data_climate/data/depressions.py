@@ -135,12 +135,9 @@ def depression_fill(dem: np.ndarray, min_depth: float = 2.0) -> tuple[np.ndarray
 
     # Iniciar desde el borde con la elevacion minima
     while np.any(to_process):
-        border_pixels = np.where(to_process & (
-            np.roll(to_process, 1, axis=0) |
-            np.roll(to_process, -1, axis=0) |
-            np.roll(to_process, 1, axis=1) |
-            np.roll(to_process, -1, axis=1)
-        ))
+        border_pixels = np.where(
+            to_process & (np.roll(to_process, 1, axis=0) | np.roll(to_process, -1, axis=0) | np.roll(to_process, 1, axis=1) | np.roll(to_process, -1, axis=1))
+        )
 
         if len(border_pixels[0]) == 0:
             break
@@ -213,7 +210,7 @@ def compute_twi(
     # En produccion, usariamos el algoritmo D8 o D-infinity
     # Aqui usamos una aproximacion: area = numero de pixels arriba
     # (en produccion, se usaria flow accumulation)
-    a = np.ones_like(dem, dtype=float) * (spacing ** 2)
+    a = np.ones_like(dem, dtype=float) * (spacing**2)
 
     # Paso 3: calcular TWI
     # ln(a / tan(beta))
@@ -224,7 +221,7 @@ def compute_twi(
     if depressions_mask is not None and depressions_mask.any():
         twi[depressions_mask] = twi[depressions_mask].max() * 1.5
 
-    return twi
+    return twi  # type: ignore[no-any-return]
 
 
 # ---------------------------------------------------------------------------
@@ -252,7 +249,7 @@ def compute_curvature(dem: np.ndarray, spacing: float = 30.0) -> np.ndarray:
 
     # Curvatura total
     curvature = dxx + dyy
-    return curvature
+    return curvature  # type: ignore[no-any-return]
 
 
 # ---------------------------------------------------------------------------
@@ -316,7 +313,7 @@ def detect_depressions(
 
         # Volumen (diferencia entre DEM original y rellenado, en metros cubicos)
         depth_diff = dem[mask] - dem_filled[mask]
-        volume_m3 = float(np.sum(depth_diff) * spacing ** 2)
+        volume_m3 = float(np.sum(depth_diff) * spacing**2)
 
         # Profundidad maxima
         max_depth_m = float(depth_diff.max()) if depth_diff.size > 0 else 0.0
@@ -386,10 +383,7 @@ def aggregate_depressions_to_grid(
     grid_lat = np.arange(lat.min(), lat.max() + grid_res, grid_res)
     grid_lon = np.arange(lon.min(), lon.max() + grid_res, grid_res)
 
-    # Mapear lat/lon a indices del grid
-    lat_indices = np.digitize(lat_grid, grid_lat) - 1
-    lon_indices = np.digitize(lon_grid, grid_lon) - 1
-
+    # (Los indices del grid se calculan bajo demanda mas abajo.)
     # Inicializar arrays de atributos
     n_lat = len(grid_lat)
     n_lon = len(grid_lon)

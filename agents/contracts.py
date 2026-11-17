@@ -95,12 +95,12 @@ from dataclasses import dataclass, field
 class Contract:
     """Contrato de rol de un agente. Solo documentación estructurada + validable."""
 
-    role: str                                  # una línea: su misión
-    can: tuple[str, ...] = ()                  # qué hace (resumen honesto, no marketing)
-    cannot: tuple[str, ...] = ()               # qué NO hace y a quién derivar ("X → agente y")
-    needs: tuple[str, ...] = ()                # información que debe recibir (si falta: preguntar)
-    owns: tuple[str, ...] = ()                 # recursos que SOLO este agente puede modificar
-    collaborates: tuple[str, ...] = ()         # agentes a los que delega o que le delegan
+    role: str  # una línea: su misión
+    can: tuple[str, ...] = ()  # qué hace (resumen honesto, no marketing)
+    cannot: tuple[str, ...] = ()  # qué NO hace y a quién derivar ("X → agente y")
+    needs: tuple[str, ...] = ()  # información que debe recibir (si falta: preguntar)
+    owns: tuple[str, ...] = ()  # recursos que SOLO este agente puede modificar
+    collaborates: tuple[str, ...] = ()  # agentes a los que delega o que le delegan
     # Acciones que no se deshacen (escriben en el historial git, modifican el
     # código fuente, instalan cosas). No son documentación: `BaseAgent.run()`
     # se niega a ejecutarlas sin autorización explícita — ver
@@ -128,9 +128,11 @@ class Contract:
 CONTRACTS: dict[str, Contract] = {
     # ── Coordinación ─────────────────────────────────────────────────────
     "plan": Contract(
-        role=("Jefe de proyecto: convierte un encargo humano en una orden de trabajo, pregunta "
-              "lo que falte y delega. También dirige la entrevista de arranque (`plan scope`) "
-              "que construye el spec y siembra el backlog."),
+        role=(
+            "Jefe de proyecto: convierte un encargo humano en una orden de trabajo, pregunta "
+            "lo que falte y delega. También dirige la entrevista de arranque (`plan scope`) "
+            "que construye el spec y siembra el backlog."
+        ),
         can=(
             "descomponer un encargo en pasos y asignar cada paso al agente responsable",
             "detectar qué información falta y devolver las preguntas ANTES de ejecutar nada",
@@ -164,7 +166,6 @@ CONTRACTS: dict[str, Contract] = {
         owns=(),
         collaborates=(),
     ),
-
     "supervisor": Contract(
         role="Coordina workers en paralelo: los pone a COMPETIR y arbitra, o los abre en abanico y SINTETIZA.",
         can=(
@@ -180,7 +181,6 @@ CONTRACTS: dict[str, Contract] = {
         needs=("la tarea a poner en competición y el criterio de evaluación",),
         collaborates=("research",),
     ),
-
     # ── Conocimiento e investigación ─────────────────────────────────────
     "knowledge": Contract(
         role="Dueño del grafo de conocimiento y la bóveda Obsidian: los construye y mantiene al día.",
@@ -201,8 +201,8 @@ CONTRACTS: dict[str, Contract] = {
     ),
     "rag": Contract(
         role="RAG local: indexa código, prompts, docs/ (incl. vault y corpus), el corpus de "
-             "conocimiento (docs/knowledge/) y la memoria del arnés; busca en lenguaje natural "
-             "fundiendo similitud vectorial (ChromaDB) con BM25 léxico. Mantiene el corpus al día.",
+        "conocimiento (docs/knowledge/) y la memoria del arnés; busca en lenguaje natural "
+        "fundiendo similitud vectorial (ChromaDB) con BM25 léxico. Mantiene el corpus al día.",
         can=(
             "indexar el proyecto (código de todos los módulos, prompts, docs, "
             "docs/vault, docs/knowledge/, README, CHANGELOG, harness/progress/ y "
@@ -211,10 +211,8 @@ CONTRACTS: dict[str, Contract] = {
             "indexar URLs externas (documentación de librerías, tutoriales)",
             "buscar en el índice con consultas en lenguaje natural, incluido el corpus (--file_type knowledge)",
             "devolver fragmentos relevantes con puntuación de similitud",
-            "mantener el corpus: verificar cada fuente de docs/knowledge/sources.json contra arXiv "
-            "y detectar papers nuevos (refrescar)",
-            "descargar papers nuevos a docs/knowledge/papers/ y actualizar "
-            "docs/knowledge/sources.json al refrescar sin --dry-run",
+            "mantener el corpus: verificar cada fuente de docs/knowledge/sources.json contra arXiv y detectar papers nuevos (refrescar)",
+            "descargar papers nuevos a docs/knowledge/papers/ y actualizar docs/knowledge/sources.json al refrescar sin --dry-run",
         ),
         cannot=(
             "construir o modificar el grafo graphify → knowledge",
@@ -226,9 +224,7 @@ CONTRACTS: dict[str, Contract] = {
             "que exista un índice (ejecutar 'rag index' primero)",
             "red para refresh; sin ella el mantenimiento falla de forma controlada",
         ),
-        owns=(".rag-index/ (índice vectorial ChromaDB, gitignored); docs/knowledge/papers/ y "
-              "docs/knowledge/sources.json (registro de fuentes del corpus)",
-              ),
+        owns=(".rag-index/ (índice vectorial ChromaDB, gitignored); docs/knowledge/papers/ y docs/knowledge/sources.json (registro de fuentes del corpus)",),
         collaborates=("knowledge", "doc", "plan"),
     ),
     "research": Contract(
@@ -240,13 +236,10 @@ CONTRACTS: dict[str, Contract] = {
         ),
         collaborates=("knowledge", "supervisor"),
     ),
-
     # ── Código y calidad ─────────────────────────────────────────────────
     "review": Contract(
         role="Revisor de código: encuentra problemas y los reporta. Solo lee, nunca modifica.",
-        can=(
-            "detectar funciones largas, exceso de argumentos, except desnudos, duplicación, TODO/FIXME",
-        ),
+        can=("detectar funciones largas, exceso de argumentos, except desnudos, duplicación, TODO/FIXME",),
         cannot=(
             "modificar código → refactor",
             "ejecutar tests → test",
@@ -256,9 +249,7 @@ CONTRACTS: dict[str, Contract] = {
     ),
     "refactor": Contract(
         role="Único agente autorizado a modificar código fuente del paquete, siempre con dry_run primero.",
-        can=(
-            "corregir mutables por defecto, except: desnudos, añadir -> None, señalar weights_only=False",
-        ),
+        can=("corregir mutables por defecto, except: desnudos, añadir -> None, señalar weights_only=False",),
         cannot=(
             "refactorizar sin revisión previa: dry_run=True es el modo por defecto, el humano aprueba",
             "tocar notebooks → notebook",
@@ -270,7 +261,10 @@ CONTRACTS: dict[str, Contract] = {
         # `dry_run` es False por defecto en el código, así que la frase de
         # `cannot` no se cumplía sola: quien aplica la regla es la puerta.
         destructive=(
-            "fix_mutable_defaults", "fix_bare_excepts", "add_type_hints", "fix_weights_only",
+            "fix_mutable_defaults",
+            "fix_bare_excepts",
+            "add_type_hints",
+            "fix_weights_only",
         ),
     ),
     "test": Contract(
@@ -302,10 +296,8 @@ CONTRACTS: dict[str, Contract] = {
     "integration": Contract(
         role="Ejecuta tests de integración contra servicios reales (Docker), sin mocks.",
         can=(
-            "levantar los servicios declarados en tests/compose.integration.yml "
-            "(p. ej. Postgres) con docker compose y esperar a que estén sanos",
-            "correr pytest tests/integration/ contra esos servicios reales y resumir "
-            "pass/fail/errors desde el reporte JUnit",
+            "levantar los servicios declarados en tests/compose.integration.yml (p. ej. Postgres) con docker compose y esperar a que estén sanos",
+            "correr pytest tests/integration/ contra esos servicios reales y resumir pass/fail/errors desde el reporte JUnit",
             "bajar los servicios siempre al terminar, aunque los tests fallen (finally)",
             "informar del estado de los servicios de integración (docker compose ps)",
         ),
@@ -322,7 +314,6 @@ CONTRACTS: dict[str, Contract] = {
         ),
         collaborates=("test", "docker"),
     ),
-
     # ── Datos y ML ───────────────────────────────────────────────────────
     "data": Contract(
         role="Analista de datos: EDA y calidad de datasets. Lee data/, escribe solo en su workspace.",
@@ -378,7 +369,6 @@ CONTRACTS: dict[str, Contract] = {
         owns=("notebooks/",),
         collaborates=(),
     ),
-
     # ── Entrega y entorno ────────────────────────────────────────────────
     "git": Contract(
         role="Único agente que escribe en el historial git: commits, tags, releases.",
@@ -399,8 +389,12 @@ CONTRACTS: dict[str, Contract] = {
         owns=("historial git (commits, tags, ramas)",),
         collaborates=("documentation", "cicd"),
         destructive=(
-            "commit_with_changelog", "commit_atomic", "commit_feature", "tag_release",
-            "create_branch", "merge_branch",
+            "commit_with_changelog",
+            "commit_atomic",
+            "commit_feature",
+            "tag_release",
+            "create_branch",
+            "merge_branch",
         ),
         critical=("tag_release", "merge_branch"),
     ),
@@ -409,8 +403,7 @@ CONTRACTS: dict[str, Contract] = {
         can=(
             "actualizar CHANGELOG.md (también entradas por-feature), detectar README ↔ Makefile desincronizados",
             "bump_version en pyproject.toml + README, generar docs Sphinx",
-            "regenerar docs/prd.md (PRD vivo) desde references/00-objetivo.md, "
-            "harness/featureslist.json y features/*.feature",
+            "regenerar docs/prd.md (PRD vivo) desde references/00-objetivo.md, harness/featureslist.json y features/*.feature",
         ),
         cannot=(
             "hacer commit de lo que escribe → git",
@@ -458,9 +451,7 @@ CONTRACTS: dict[str, Contract] = {
     "dependency": Contract(
         role="Vigilante de dependencias: obsolescencia y vulnerabilidades contra PyPI/OSV. Solo lee.",
         can=("detectar paquetes desactualizados y vulnerabilidades conocidas (necesita internet)",),
-        cannot=(
-            "actualizar o instalar nada → env (dueño de uv.lock)",
-        ),
+        cannot=("actualizar o instalar nada → env (dueño de uv.lock)",),
         collaborates=("env",),
     ),
     "docker": Contract(
@@ -484,9 +475,7 @@ CONTRACTS: dict[str, Contract] = {
     "secrets": Contract(
         role="Escáner de secretos hardcodeados. Solo lee y reporta.",
         can=("escanear el proyecto con detect-secrets o un heurístico propio (más limitado, avisado)",),
-        cannot=(
-            "borrar o rotar secretos encontrados — decisión del humano",
-        ),
+        cannot=("borrar o rotar secretos encontrados — decisión del humano",),
         collaborates=(),
     ),
     "installer": Contract(
@@ -505,9 +494,7 @@ CONTRACTS: dict[str, Contract] = {
     "doctor": Contract(
         role="Diagnóstico integral del proyecto: agrega las verificaciones de los demás.",
         can=("checkup completo (python, git, estructura, tests, datos, dependencias, disco)",),
-        cannot=(
-            "arreglar lo que encuentra por su cuenta → cada dueño (pipeline fix lo orquesta)",
-        ),
+        cannot=("arreglar lo que encuentra por su cuenta → cada dueño (pipeline fix lo orquesta)",),
         collaborates=("env", "test", "data", "dependency", "git"),
     ),
     "memory": Contract(
@@ -536,8 +523,7 @@ CONTRACTS: dict[str, Contract] = {
             "consultar el grafo estructural de graphify",
             "buscar en el vault Obsidian por texto",
             "informar de qué fuentes están disponibles y cuáles no",
-            "navegar el grafo: vecinos de un nodo y listado de referencias "
-            "(absorbido de `docsearch`, cuya búsqueda repetía la de aquí)",
+            "navegar el grafo: vecinos de un nodo y listado de referencias (absorbido de `docsearch`, cuya búsqueda repetía la de aquí)",
         ),
         cannot=(
             "escribir documentación → eso es de 'documentation' (README, CHANGELOG) o 'knowledge' (vault)",
@@ -554,20 +540,15 @@ CONTRACTS: dict[str, Contract] = {
             "escribir harness/progress/current.md y añadir entradas a harness/progress/history.md",
             "guardar los informes de los subagentes en harness/progress/<agente>-<FEATURE-ID>.md",
             "ejecutar ./init.sh y devolver el veredicto estructurado",
-            "aplicar la rúbrica de la puerta al cerrar (agents/rubric.py, GATE-1..4): "
-            "gate, evidencia, veredicto del reviewer y certeza (μ.cert)",
-            "rechazar el cierre de una feature si la puerta no pasa, si no hay evidencia "
-            "o si el reviewer la rechazó (GATE-3)",
+            "aplicar la rúbrica de la puerta al cerrar (agents/rubric.py, GATE-1..4): gate, evidencia, veredicto del reviewer y certeza (μ.cert)",
+            "rechazar el cierre de una feature si la puerta no pasa, si no hay evidencia o si el reviewer la rechazó (GATE-3)",
             "rechazar el cierre si la certeza (μ.cert) del reviewer quedó por debajo del umbral",
             "aceptar el packet §1 de un subagente (E/S/R/Δ/μ) como frontmatter del informe",
-            "reclamar y liberar los ficheros que una feature tocará (touched_files): "
-            "dos features no pueden reclamar el mismo fichero — un recurso, un dueño",
-            "ordenar las features elegibles por cuántas dependen de cada una "
-            "(prioridad de desbloqueo: más dependientes primero)",
+            "reclamar y liberar los ficheros que una feature tocará (touched_files): dos features no pueden reclamar el mismo fichero — un recurso, un dueño",
+            "ordenar las features elegibles por cuántas dependen de cada una (prioridad de desbloqueo: más dependientes primero)",
         ),
         cannot=(
-            "decidir QUÉ feature toca ni cómo implementarla → eso lo razonan los agentes "
-            "markdown del arnés (lider, explorer, implementer, reviewer)",
+            "decidir QUÉ feature toca ni cómo implementarla → eso lo razonan los agentes markdown del arnés (lider, explorer, implementer, reviewer)",
             "escribir código del producto → 'refactor' y el implementer",
             "ejecutar los tests por su cuenta → los ejecuta init.sh, o el agente 'test'",
             "cerrar una feature sin evidencia → devuelve needs, nunca la da por buena",
@@ -576,8 +557,7 @@ CONTRACTS: dict[str, Contract] = {
             "dejar que dos features reclamen el mismo fichero → claim devuelve needs",
         ),
         needs=("el id de la feature", "la evidencia real de verificación para cerrarla"),
-        owns=("harness/featureslist.json", "harness/progress/", "harness/memory.md",
-              "features/"),
+        owns=("harness/featureslist.json", "harness/progress/", "harness/memory.md", "features/"),
         collaborates=("plan", "test", "review", "memory"),
     ),
 }
@@ -605,8 +585,7 @@ def validate_contracts(registered_names: set[str] | None = None) -> list[str]:
         for resource in contract.owns:
             if resource in owners:
                 problems.append(
-                    f"Recurso '{resource}' tiene dos dueños: '{owners[resource]}' y '{name}'. "
-                    f"Un recurso, un dueño — decide cuál y actualiza el otro contrato."
+                    f"Recurso '{resource}' tiene dos dueños: '{owners[resource]}' y '{name}'. Un recurso, un dueño — decide cuál y actualiza el otro contrato."
                 )
             owners[resource] = name
 
@@ -614,8 +593,7 @@ def validate_contracts(registered_names: set[str] | None = None) -> list[str]:
         core_without_contract = registered_names - set(CONTRACTS)
         for name in sorted(core_without_contract):
             problems.append(
-                f"El agente '{name}' está registrado pero no tiene contrato en agents/contracts.py. "
-                f"Define su rol, límites y recursos antes de usarlo en equipo."
+                f"El agente '{name}' está registrado pero no tiene contrato en agents/contracts.py. Define su rol, límites y recursos antes de usarlo en equipo."
             )
 
         for name, contract in CONTRACTS.items():
@@ -623,8 +601,6 @@ def validate_contracts(registered_names: set[str] | None = None) -> list[str]:
                 if collaborator.startswith("todos"):
                     continue
                 if collaborator not in registered_names and collaborator not in CONTRACTS:
-                    problems.append(
-                        f"El contrato de '{name}' dice colaborar con '{collaborator}', que no existe."
-                    )
+                    problems.append(f"El contrato de '{name}' dice colaborar con '{collaborator}', que no existe.")
 
     return problems

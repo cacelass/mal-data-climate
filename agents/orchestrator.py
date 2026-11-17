@@ -60,7 +60,7 @@ class Orchestrator:
             scores.append((name, instance.can_handle(query)))
         scores.sort(key=lambda pair: -pair[1])
 
-        best_name, best_score = (scores[0] if scores else (None, 0.0))
+        best_name, best_score = scores[0] if scores else (None, 0.0)
         if best_score < MIN_CONFIDENCE:
             best_name = None
         return RoutingDecision(query=query, agent_name=best_name, confidence=best_score, candidates=scores)
@@ -87,7 +87,9 @@ class Orchestrator:
         chosen_action = action or agent.best_action(query)
         if chosen_action is None or chosen_action not in agent.actions():
             return AgentResult(
-                True, "orchestrator", "dispatch",
+                True,
+                "orchestrator",
+                "dispatch",
                 f"Agente seleccionado: '{decision.agent_name}' (confianza {decision.confidence:.2f}), "
                 f"pero no pude adivinar qué acción concreta usar. Especifica una acción con action=... "
                 f"— acciones disponibles: {sorted(agent.actions())}",
@@ -97,12 +99,14 @@ class Orchestrator:
         if action is None and not kwargs and not agent.can_auto_run(chosen_action):
             signature = inspect.signature(agent.actions()[chosen_action])
             required = [
-                name for name, param in signature.parameters.items()
-                if param.default is inspect.Parameter.empty
-                and param.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+                name
+                for name, param in signature.parameters.items()
+                if param.default is inspect.Parameter.empty and param.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
             ]
             return AgentResult(
-                True, "orchestrator", "dispatch",
+                True,
+                "orchestrator",
+                "dispatch",
                 f"Agente y acción más probables: '{decision.agent_name}.{chosen_action}', pero necesita "
                 f"argumento(s) que no puedo adivinar de una frase en lenguaje natural: {required}. "
                 f"Llama a run('{decision.agent_name}', '{chosen_action}', {', '.join(f'{r}=...' for r in required)}).",
@@ -133,13 +137,9 @@ class Orchestrator:
         nada, se cae al mensaje de siempre.
         """
         cierre = (
-            f"Candidatos evaluados: {decision.candidates}. Prueba a invocar el agente "
-            f"directamente si sabes cuál necesitas: agents.run(nombre, accion, **kwargs)."
+            f"Candidatos evaluados: {decision.candidates}. Prueba a invocar el agente directamente si sabes cuál necesitas: agents.run(nombre, accion, **kwargs)."
         )
-        cabecera = (
-            f"Ningún agente registrado alcanza la confianza mínima ({MIN_CONFIDENCE}) "
-            f"para: '{query}'."
-        )
+        cabecera = f"Ningún agente registrado alcanza la confianza mínima ({MIN_CONFIDENCE}) para: '{query}'."
         try:
             from agents.tools.rag_tool import RagTool
         except ImportError:
@@ -157,9 +157,10 @@ class Orchestrator:
 
         pistas = "\n".join(f"  - {h['source']}:{h['line']} — {h['text'][:120]}" for h in hits)
         return AgentResult(
-            False, "orchestrator", "dispatch",
-            f"{cabecera} No es una acción, pero el índice apunta a dónde está escrito:\n"
-            f"{pistas}\n(búsqueda completa: run rag search --query \"{query}\")\n{cierre}",
+            False,
+            "orchestrator",
+            "dispatch",
+            f'{cabecera} No es una acción, pero el índice apunta a dónde está escrito:\n{pistas}\n(búsqueda completa: run rag search --query "{query}")\n{cierre}',
             data={"rag_hints": hits, "candidates": decision.candidates},
         )
 

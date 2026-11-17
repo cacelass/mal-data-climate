@@ -20,6 +20,7 @@ from agents.tools.site_extractors import (
 
 # -- detección ----------------------------------------------------------------
 
+
 def test_site_kind_detecta_github():
     assert site_kind("https://github.com/owner/repo/blob/main/README.md") == "github"
 
@@ -38,16 +39,13 @@ def test_site_kind_devuelve_none_para_otras_urls():
 
 # -- GitHub -------------------------------------------------------------------
 
+
 def test_github_raw_url_readme_por_defecto():
-    assert github_raw_url("https://github.com/cacelass/dskit") == (
-        "https://raw.githubusercontent.com/cacelass/dskit/HEAD/README.md"
-    )
+    assert github_raw_url("https://github.com/cacelass/dskit") == ("https://raw.githubusercontent.com/cacelass/dskit/HEAD/README.md")
 
 
 def test_github_raw_url_resuelve_blob():
-    assert github_raw_url("https://github.com/o/r/blob/main/src/foo.py") == (
-        "https://raw.githubusercontent.com/o/r/HEAD/src/foo.py"
-    )
+    assert github_raw_url("https://github.com/o/r/blob/main/src/foo.py") == ("https://raw.githubusercontent.com/o/r/HEAD/src/foo.py")
 
 
 def test_github_no_match_devuelve_none():
@@ -59,9 +57,7 @@ def test_github_extrae_readme(monkeypatch):
         status = 200
         text = "# Mi repo\n\nCodigo: `x = 1`\n"
 
-    monkeypatch.setattr(
-        "agents.tools.site_extractors.RestTool.get", lambda *a, **kw: _Resp()
-    )
+    monkeypatch.setattr("agents.tools.site_extractors.RestTool.get", lambda *a, **kw: _Resp())
     md = extract("https://github.com/o/r", "<html/>")
     assert md is not None
     assert md.startswith("# o/r — README.md")
@@ -74,9 +70,7 @@ def test_github_raw_no_200_devuelve_none(monkeypatch):
         status = 404
         text = "Not found"
 
-    monkeypatch.setattr(
-        "agents.tools.site_extractors.RestTool.get", lambda *a, **kw: _Resp()
-    )
+    monkeypatch.setattr("agents.tools.site_extractors.RestTool.get", lambda *a, **kw: _Resp())
     assert extract("https://github.com/o/r", "<html/>") is None
 
 
@@ -110,6 +104,7 @@ def test_stackoverflow_html_roto_no_revienta():
 
 # -- arXiv --------------------------------------------------------------------
 
+
 def test_arxiv_reutiliza_knowledge_tool(monkeypatch):
     monkeypatch.setattr(
         "agents.tools.site_extractors.KnowledgeTool",
@@ -124,6 +119,7 @@ def test_arxiv_sin_id_devuelve_none():
 
 
 # -- fallback: el resto sigue por el convertidor genérico -----------------------
+
 
 def test_extract_no_siteaware_devuelve_none():
     assert extract("https://docs.pola.rs/api/", "<html>doc</html>") is None

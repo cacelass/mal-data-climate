@@ -67,7 +67,10 @@ def test_contiene_secreto_solo_avisa_cuando_toca():
 # -- integración con AgentResult -------------------------------------------------
 def test_redacta_message_warnings_y_needs():
     resultado = AgentResult(
-        True, "env", "info", "cargado API_KEY=supersecreto123 del entorno",
+        True,
+        "env",
+        "info",
+        "cargado API_KEY=supersecreto123 del entorno",
         warnings=["ojo: AKIAIOSFODNN7EXAMPLE en el .env"],
         needs=["¿confirmas con token=ghp_" + "b" * 36 + "?"],
     )
@@ -95,10 +98,16 @@ def test_run_redacta_de_punta_a_punta(context, monkeypatch):
 
     agente = EnvAgent(context=context)
     monkeypatch.setattr(
-        agente, "actions",
-        lambda: {"info": lambda: AgentResult(
-            True, "env", "info", "GITHUB_TOKEN=ghp_" + "c" * 36,
-        )},
+        agente,
+        "actions",
+        lambda: {
+            "info": lambda: AgentResult(
+                True,
+                "env",
+                "info",
+                "GITHUB_TOKEN=ghp_" + "c" * 36,
+            )
+        },
     )
     resultado = agente.run("info")
     assert "c" * 36 not in resultado.message
@@ -110,7 +119,8 @@ def test_el_log_de_auditoria_no_guarda_secretos(context, monkeypatch):
 
     agente = EnvAgent(context=context)
     monkeypatch.setattr(
-        agente, "actions",
+        agente,
+        "actions",
         lambda: {"info": lambda: AgentResult(True, "env", "info", "AKIAIOSFODNN7EXAMPLE")},
     )
     agente.run("info")

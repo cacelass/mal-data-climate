@@ -90,7 +90,9 @@ def _evaluar_caso(root: Path, caso: dict, top_k: int, hybrid: bool) -> dict[str,
     resultados = RagTool.search(root, caso["query"], top_k=top_k, hybrid=hybrid)
     if resultados and "error" in resultados[0]:
         return {
-            "query": caso["query"], "success": False, "error": resultados[0]["error"],
+            "query": caso["query"],
+            "success": False,
+            "error": resultados[0]["error"],
             "message": resultados[0]["error"],
         }
 
@@ -112,9 +114,7 @@ def _evaluar_caso(root: Path, caso: dict, top_k: int, hybrid: bool) -> dict[str,
         "lexical_hits": lexicos,
         "returned": len(resultados),
         "message": (
-            f"top-{top_k}: {'ok' if acierto else 'FALLA'}"
-            + (f" (pos {posicion})" if posicion else "")
-            + f" — esperado {esperadas}, devuelto {fuentes[:3]}"
+            f"top-{top_k}: {'ok' if acierto else 'FALLA'}" + (f" (pos {posicion})" if posicion else "") + f" — esperado {esperadas}, devuelto {fuentes[:3]}"
         ),
     }
 
@@ -129,15 +129,12 @@ def _agregar(casos: list[dict], top_k: int) -> dict[str, Any]:
         "hit_rate": round(sum(1 for c in casos if c.get("success")) / total, 3),
         "recall_at_k": round(sum(c.get("recall", 0.0) for c in casos) / total, 3),
         "mrr": round(sum(c.get("reciprocal_rank", 0.0) for c in casos) / total, 3),
-        "lexical_share": round(
-            sum(c.get("lexical_hits", 0) for c in casos) / devueltos, 3
-        ) if devueltos else 0.0,
+        "lexical_share": round(sum(c.get("lexical_hits", 0) for c in casos) / devueltos, 3) if devueltos else 0.0,
         "top_k": top_k,
     }
 
 
-def evaluate(root: Path, *, top_k: int = TOP_K,
-             golden: list[dict] | None = None) -> dict[str, Any]:
+def evaluate(root: Path, *, top_k: int = TOP_K, golden: list[dict] | None = None) -> dict[str, Any]:
     """
     Ejecuta el juego de pruebas contra el índice real del proyecto.
 
@@ -188,34 +185,40 @@ def suite(root: Path, *, top_k: int = TOP_K) -> dict[str, Any]:
     informe = evaluate(root, top_k=top_k)
     if not informe.get("available"):
         return {
-            "suite": "rag", "total": 1, "passed": 1, "failed": 0, "avg_duration_ms": 0,
-            "results": [{"agent": "rag", "success": True,
-                         "message": f"no evaluado — {informe.get('reason')}"}],
+            "suite": "rag",
+            "total": 1,
+            "passed": 1,
+            "failed": 0,
+            "avg_duration_ms": 0,
+            "results": [{"agent": "rag", "success": True, "message": f"no evaluado — {informe.get('reason')}"}],
         }
 
-    filas = [
-        {"agent": f"rag:{c['query'][:40]}", "success": c["success"], "message": c["message"]}
-        for c in informe["cases"]
-    ]
+    filas = [{"agent": f"rag:{c['query'][:40]}", "success": c["success"], "message": c["message"]} for c in informe["cases"]]
     h, v = informe["hybrid"], informe["vector_only"]
     umbrales = cargar_umbrales()
     cumple = h["hit_rate"] >= umbrales["min_hit_rate"] and h["mrr"] >= umbrales["min_mrr"]
 
-    filas.append({
-        "agent": "rag:resumen", "success": cumple,
-        "message": (
-            f"híbrido hit={h['hit_rate']} recall={h['recall_at_k']} mrr={h['mrr']} "
-            f"| solo-vector hit={v['hit_rate']} recall={v['recall_at_k']} mrr={v['mrr']} "
-            f"| aporte léxico {h['lexical_share']} "
-            f"| umbral hit>={umbrales['min_hit_rate']} mrr>={umbrales['min_mrr']}: "
-            f"{'OK' if cumple else 'POR DEBAJO'}"
-        ),
-    })
+    filas.append(
+        {
+            "agent": "rag:resumen",
+            "success": cumple,
+            "message": (
+                f"híbrido hit={h['hit_rate']} recall={h['recall_at_k']} mrr={h['mrr']} "
+                f"| solo-vector hit={v['hit_rate']} recall={v['recall_at_k']} mrr={v['mrr']} "
+                f"| aporte léxico {h['lexical_share']} "
+                f"| umbral hit>={umbrales['min_hit_rate']} mrr>={umbrales['min_mrr']}: "
+                f"{'OK' if cumple else 'POR DEBAJO'}"
+            ),
+        }
+    )
     if not informe.get("index_up_to_date", True):
-        filas.append({
-            "agent": "rag:frescura", "success": True,
-            "message": "el índice está desfasado: las métricas miden contenido viejo",
-        })
+        filas.append(
+            {
+                "agent": "rag:frescura",
+                "success": True,
+                "message": "el índice está desfasado: las métricas miden contenido viejo",
+            }
+        )
 
     aciertos = sum(1 for c in informe["cases"] if c["success"])
     return {

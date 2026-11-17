@@ -21,9 +21,9 @@ from agents.tools.code_analysis_tool import CodeAnalysisTool
 #: Severidad por tipo de hallazgo (P0 bloquea, P1 hay que arreglar, P2 a
 #: mejorar, P3 cosmético). P0 y P1 son deterministas; el resto heurístico.
 _SEVERITY: dict[str, str] = {
-    "weights_only_false": "P0",   # pickle arbitrario = riesgo de ejecución de código
-    "mutable_default": "P1",      # bug real en casi todos los casos
-    "bare_except": "P1",          # captura KeyboardInterrupt/SystemExit
+    "weights_only_false": "P0",  # pickle arbitrario = riesgo de ejecución de código
+    "mutable_default": "P1",  # bug real en casi todos los casos
+    "bare_except": "P1",  # captura KeyboardInterrupt/SystemExit
     "long_function": "P2",
     "too_many_args": "P2",
     "high_complexity": "P2",
@@ -53,12 +53,17 @@ _SEVERITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 class ReviewAgent(BaseAgent):
     name = "review"
     description = (
-        "Revisa código Python: funciones largas, demasiados argumentos, except "
-        "desnudos, duplicación, TODO/FIXME, mutables por defecto, type hints faltantes."
+        "Revisa código Python: funciones largas, demasiados argumentos, except desnudos, duplicación, TODO/FIXME, mutables por defecto, type hints faltantes."
     )
     capabilities = [
-        "revisar", "review", "code smell", "duplicacion",
-        "calidad de codigo", "bug", "todo", "fixme",
+        "revisar",
+        "review",
+        "code smell",
+        "duplicacion",
+        "calidad de codigo",
+        "bug",
+        "todo",
+        "fixme",
     ]
 
     def actions(self) -> dict:
@@ -94,10 +99,14 @@ class ReviewAgent(BaseAgent):
             if stripped.startswith("#"):
                 for tag in ("TODO", "FIXME", "HACK", "XXX", "BUG"):
                     if tag in stripped.upper():
-                        findings.append({
-                            "file": rel, "line": i, "kind": "todo_comment",
-                            "message": f"'{tag}' encontrado: {stripped.strip('# ')[:80]}",
-                        })
+                        findings.append(
+                            {
+                                "file": rel,
+                                "line": i,
+                                "kind": "todo_comment",
+                                "message": f"'{tag}' encontrado: {stripped.strip('# ')[:80]}",
+                            }
+                        )
                         break
 
         # Mutables como argumento por defecto
@@ -108,29 +117,41 @@ class ReviewAgent(BaseAgent):
                     if isinstance(default, (ast.List, ast.Dict, ast.Set)):
                         arg_idx = offset + i
                         arg_name = node.args.args[arg_idx].arg if 0 <= arg_idx < len(node.args.args) else "?"
-                        findings.append({
-                            "file": rel, "line": default.lineno, "kind": "mutable_default",
-                            "message": f"'{node.name}': argumento '{arg_name}' usa {type(default).__name__} como default",
-                        })
+                        findings.append(
+                            {
+                                "file": rel,
+                                "line": default.lineno,
+                                "kind": "mutable_default",
+                                "message": f"'{node.name}': argumento '{arg_name}' usa {type(default).__name__} como default",
+                            }
+                        )
 
             # Type hints faltantes en funciones públicas
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if node.name.startswith("_") and not node.name.startswith("__"):
                     continue  # solo funciones públicas (no privadas ni dunder)
                 if node.returns is None:
-                    findings.append({
-                        "file": rel, "line": node.lineno, "kind": "missing_return_type",
-                        "message": f"'{node.name}' no tiene tipo de retorno",
-                    })
+                    findings.append(
+                        {
+                            "file": rel,
+                            "line": node.lineno,
+                            "kind": "missing_return_type",
+                            "message": f"'{node.name}' no tiene tipo de retorno",
+                        }
+                    )
 
             # Complexidad: if/for/while anidados
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 branches = sum(1 for n in ast.walk(node) if isinstance(n, (ast.If, ast.For, ast.While, ast.AsyncFor, ast.Try)))
                 if branches > 10:
-                    findings.append({
-                        "file": rel, "line": node.lineno, "kind": "high_complexity",
-                        "message": f"'{node.name}' tiene {branches} ramas (if/for/while/try) — considera simplificar",
-                    })
+                    findings.append(
+                        {
+                            "file": rel,
+                            "line": node.lineno,
+                            "kind": "high_complexity",
+                            "message": f"'{node.name}' tiene {branches} ramas (if/for/while/try) — considera simplificar",
+                        }
+                    )
 
             # weights_only=False
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
@@ -152,10 +173,14 @@ class ReviewAgent(BaseAgent):
                 if func_name == "torch.load":
                     for kw in node.keywords:
                         if kw.arg == "weights_only" and isinstance(kw.value, ast.Constant) and kw.value.value is False:
-                            findings.append({
-                                "file": rel, "line": node.lineno, "kind": "weights_only_false",
-                                "message": "torch.load(weights_only=False): riesgo de pickle arbitrario. Usa True con fallback.",
-                            })
+                            findings.append(
+                                {
+                                    "file": rel,
+                                    "line": node.lineno,
+                                    "kind": "weights_only_false",
+                                    "message": "torch.load(weights_only=False): riesgo de pickle arbitrario. Usa True con fallback.",
+                                }
+                            )
 
         return findings
 
@@ -165,11 +190,13 @@ class ReviewAgent(BaseAgent):
         annotated = []
         for finding in raw:
             kind = finding.get("kind", "")
-            annotated.append({
-                **finding,
-                "severity": _SEVERITY.get(kind, "P3"),
-                "confidence": _CONFIDENCE.get(kind, "medium"),
-            })
+            annotated.append(
+                {
+                    **finding,
+                    "severity": _SEVERITY.get(kind, "P3"),
+                    "confidence": _CONFIDENCE.get(kind, "medium"),
+                }
+            )
         annotated.sort(key=lambda f: _SEVERITY_ORDER.get(f.get("severity", "P3"), 4))
         return annotated
 
@@ -192,7 +219,9 @@ class ReviewAgent(BaseAgent):
         deep = self._deep_scan_file(path)
         findings = self._annotate_findings([s.__dict__ for s in smells] + deep)
         return AgentResult(
-            True, self.name, "review_file",
+            True,
+            self.name,
+            "review_file",
             f"{len(findings)} hallazgo(s) en '{relative_path}' — veredicto: {self._verdict(findings)}.",
             data={"findings": findings, "verdict": self._verdict(findings), "n_findings": len(findings)},
         )
@@ -205,7 +234,9 @@ class ReviewAgent(BaseAgent):
         target = within or self.ctx.config.project_slug
         if not target:
             return AgentResult(
-                False, self.name, "review_package",
+                False,
+                self.name,
+                "review_package",
                 "No se pudo determinar qué carpeta revisar: project_slug está vacío "
                 "y no se pasó 'within' explícitamente. Pasa within='mi_paquete' o "
                 "revisa .copier-answers.yml.",
@@ -214,10 +245,7 @@ class ReviewAgent(BaseAgent):
         if not base.exists():
             return AgentResult(False, self.name, "review_package", f"La carpeta '{base}' no existe.")
 
-        py_files = [
-            p for p in base.rglob("*.py")
-            if "__pycache__" not in p.parts
-        ]
+        py_files = [p for p in base.rglob("*.py") if "__pycache__" not in p.parts]
         if not py_files:
             return AgentResult(True, self.name, "review_package", f"No hay archivos .py en '{base}'.", data=[])
 
@@ -241,10 +269,7 @@ class ReviewAgent(BaseAgent):
             "smells": [s.__dict__ for s in all_smells],
             "deep_scan": all_deep,
             "deep_summary": {k: len(v) for k, v in deep_by_kind.items()},
-            "duplicate_function_groups": [
-                [{"file": f.file, "name": f.name, "line": f.line} for f in group]
-                for group in duplicate_groups
-            ],
+            "duplicate_function_groups": [[{"file": f.file, "name": f.name, "line": f.line} for f in group] for group in duplicate_groups],
         }
         warnings = []
         if duplicate_groups:
@@ -257,21 +282,26 @@ class ReviewAgent(BaseAgent):
 
         raw: list[dict] = [s.__dict__ for s in all_smells] + all_deep
         for group in duplicate_groups:
-            raw.append({
-                "file": group[0].file, "line": group[0].line,
-                "kind": "duplicated_code",
-                "message": f"{len(group)} función(es) con estructura AST idéntica: "
-                           + ", ".join(f"{f.name} ({f.file}:{f.line})" for f in group[:3]),
-            })
+            raw.append(
+                {
+                    "file": group[0].file,
+                    "line": group[0].line,
+                    "kind": "duplicated_code",
+                    "message": f"{len(group)} función(es) con estructura AST idéntica: " + ", ".join(f"{f.name} ({f.file}:{f.line})" for f in group[:3]),
+                }
+            )
         findings = self._annotate_findings(raw)
         verdict = self._verdict(findings)
         report["findings"] = findings
         report["verdict"] = verdict
         total = len(findings)
         return AgentResult(
-            True, self.name, "review_package",
+            True,
+            self.name,
+            "review_package",
             f"{len(py_files)} archivo(s) analizados, {total} hallazgo(s) "
             f"({len(all_smells)} estructurales + {len(all_deep)} de escaneo profundo), "
             f"{len(duplicate_groups)} grupo(s) de posible duplicación — veredicto: {verdict}.",
-            data=report, warnings=warnings,
+            data=report,
+            warnings=warnings,
         )

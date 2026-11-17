@@ -62,21 +62,20 @@ class DocumentationAgent(BaseAgent):
         makefile_text = makefile_path.read_text(encoding="utf-8")
         readme_text = readme_path.read_text(encoding="utf-8")
 
-        targets = {
-            t for t in _MAKE_TARGET_RE.findall(makefile_text)
-            if t not in _INTERNAL_TARGETS and not t.startswith(".")
-        }
+        targets = {t for t in _MAKE_TARGET_RE.findall(makefile_text) if t not in _INTERNAL_TARGETS and not t.startswith(".")}
         undocumented = sorted(t for t in targets if f"make {t}" not in readme_text)
 
         warnings = [f"'make {t}' no aparece mencionado en README.md" for t in undocumented]
         return AgentResult(
-            True, self.name, "check_readme_makefile_sync",
+            True,
+            self.name,
+            "check_readme_makefile_sync",
             f"{len(targets)} targets en Makefile, {len(undocumented)} sin mencionar en README.md.",
-            data={"all_targets": sorted(targets), "undocumented": undocumented}, warnings=warnings,
+            data={"all_targets": sorted(targets), "undocumented": undocumented},
+            warnings=warnings,
         )
 
-    def update_changelog(self, *, since_tag: str | None = None, dry_run: bool = True,
-                         feature_id: str = "", feature_title: str = "") -> AgentResult:
+    def update_changelog(self, *, since_tag: str | None = None, dry_run: bool = True, feature_id: str = "", feature_title: str = "") -> AgentResult:
         """
         Genera una entrada de changelog (vía GitAgent) e, si `dry_run=False`,
         la inserta en `CHANGELOG.md` justo después de la cabecera del
@@ -89,14 +88,12 @@ class DocumentationAgent(BaseAgent):
         duplicaría entradas de un cierre al siguiente.
         """
         if feature_id and feature_title:
-            entry = (
-                f"## [Unreleased] — {date.today().isoformat()}\n\n"
-                f"### Añadido\n\n"
-                f"- {feature_title} ({feature_id})\n"
-            )
+            entry = f"## [Unreleased] — {date.today().isoformat()}\n\n### Añadido\n\n- {feature_title} ({feature_id})\n"
             if dry_run:
                 return AgentResult(
-                    True, self.name, "update_changelog",
+                    True,
+                    self.name,
+                    "update_changelog",
                     "Entrada de feature generada en modo dry_run (no se escribió en disco).",
                     data=entry,
                 )
@@ -106,16 +103,19 @@ class DocumentationAgent(BaseAgent):
         changelog_result = git_agent.run("generate_changelog", since_tag=since_tag)
         if not changelog_result.success or not changelog_result.data:
             return AgentResult(
-                changelog_result.success, self.name, "update_changelog",
+                changelog_result.success,
+                self.name,
+                "update_changelog",
                 changelog_result.message or "No hay cambios nuevos que añadir al changelog.",
             )
 
         entry = changelog_result.data
         if dry_run:
             return AgentResult(
-                True, self.name, "update_changelog",
-                "Entrada generada en modo dry_run (no se escribió en disco). "
-                "Vuelve a llamar con dry_run=False para aplicarla.",
+                True,
+                self.name,
+                "update_changelog",
+                "Entrada generada en modo dry_run (no se escribió en disco). Vuelve a llamar con dry_run=False para aplicarla.",
                 data=entry,
             )
 
@@ -138,7 +138,11 @@ class DocumentationAgent(BaseAgent):
 
         self.ctx.changelog_file.write_text(new_content, encoding="utf-8")
         return AgentResult(
-            True, self.name, "update_changelog", "CHANGELOG.md actualizado.", data=entry,
+            True,
+            self.name,
+            "update_changelog",
+            "CHANGELOG.md actualizado.",
+            data=entry,
         )
 
     # -- PRD vivo -------------------------------------------------------------
@@ -176,18 +180,24 @@ class DocumentationAgent(BaseAgent):
 
         if dry_run:
             return AgentResult(
-                True, self.name, "update_prd",
+                True,
+                self.name,
+                "update_prd",
                 "PRD generado en modo dry_run (no se escribió en disco).",
-                data={"markdown": prd, "path": "docs/prd.md"}, warnings=warnings,
+                data={"markdown": prd, "path": "docs/prd.md"},
+                warnings=warnings,
             )
 
         target = self.ctx.docs_dir / "prd.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(prd, encoding="utf-8")
         return AgentResult(
-            True, self.name, "update_prd",
+            True,
+            self.name,
+            "update_prd",
             "docs/prd.md regenerado desde el estado actual del proyecto.",
-            data={"path": str(target.relative_to(self.ctx.root))}, warnings=warnings,
+            data={"path": str(target.relative_to(self.ctx.root))},
+            warnings=warnings,
         )
 
     def _objetivo_section(self) -> dict:
@@ -245,9 +255,7 @@ class DocumentationAgent(BaseAgent):
         # El PRD también es un roadmap: las features con depends_on ordenan el trabajo.
         por_hacer = [f for f in features if f.get("status") not in ("done", "blocked")]
         if por_hacer:
-            lines.append("**Pendiente de cerrar:** " + ", ".join(
-                f.get("id", "?") for f in por_hacer
-            ))
+            lines.append("**Pendiente de cerrar:** " + ", ".join(f.get("id", "?") for f in por_hacer))
             lines.append("")
 
         return {"markdown": "\n".join(lines), "warnings": []}
@@ -317,13 +325,16 @@ class DocumentationAgent(BaseAgent):
         module = self.ctx.config.project_slug
         if not module:
             return AgentResult(
-                False, self.name, "build_docs",
+                False,
+                self.name,
+                "build_docs",
                 "project_slug está vacío — revisa .copier-answers.yml antes de generar documentación.",
             )
         try:
             apidoc = run_command(
                 ["uv", "run", "sphinx-apidoc", "-o", "docs/source/", module],
-                cwd=self.ctx.root, timeout=120,
+                cwd=self.ctx.root,
+                timeout=120,
             )
         except MissingDependencyError as exc:
             return AgentResult(False, self.name, "build_docs", str(exc))
@@ -360,9 +371,7 @@ class DocumentationAgent(BaseAgent):
         pyproject_path = self.ctx.pyproject_file
         if pyproject_path.exists():
             text = pyproject_path.read_text(encoding="utf-8")
-            new_text, n = re.subn(
-                r'^version = "[^"]*"', f'version = "{new_version}"', text, count=1, flags=re.MULTILINE
-            )
+            new_text, n = re.subn(r'^version = "[^"]*"', f'version = "{new_version}"', text, count=1, flags=re.MULTILINE)
             if n:
                 pyproject_path.write_text(new_text, encoding="utf-8")
                 changed_files.append(str(pyproject_path.relative_to(self.ctx.root)))
@@ -389,7 +398,10 @@ class DocumentationAgent(BaseAgent):
             return AgentResult(False, self.name, "bump_version", "No se actualizó ningún archivo.", warnings=warnings)
 
         return AgentResult(
-            True, self.name, "bump_version",
+            True,
+            self.name,
+            "bump_version",
             f"Versión actualizada a '{new_version}' en: {', '.join(changed_files)}.",
-            data={"new_version": new_version, "changed_files": changed_files}, warnings=warnings,
+            data={"new_version": new_version, "changed_files": changed_files},
+            warnings=warnings,
         )

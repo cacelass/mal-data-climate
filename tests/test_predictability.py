@@ -149,7 +149,11 @@ class TestBaselineCombined:
         onis = rng.randn(10)
 
         pred = baseline_combined(
-            y, onis, years_train, np.array([1991]), onis * 0.8 + rng.randn(1),
+            y,
+            onis,
+            years_train,
+            np.array([1991]),
+            onis * 0.8 + rng.randn(1),
         )
         # La prediccion debe estar dentro del rango de train
         assert pred[0] > y.min() - 20 and pred[0] < y.max() + 20
@@ -263,12 +267,26 @@ class TestHindcastIntegracion:
         study = PredictabilityStudy(
             splits=WalkForwardCV.from_data(np.array([1981, 1982, 1983])),
         )
-        study.add_baseline("A", BaselineResult(
-            name="A", rmse=10.0, mae=8.0, crps=9.0, predicciones=np.array([5.0]),
-        ))
-        study.add_baseline("B", BaselineResult(
-            name="B", rmse=8.0, mae=6.0, crps=7.0, predicciones=np.array([5.0]),
-        ))
+        study.add_baseline(
+            "A",
+            BaselineResult(
+                name="A",
+                rmse=10.0,
+                mae=8.0,
+                crps=9.0,
+                predicciones=np.array([5.0]),
+            ),
+        )
+        study.add_baseline(
+            "B",
+            BaselineResult(
+                name="B",
+                rmse=8.0,
+                mae=6.0,
+                crps=7.0,
+                predicciones=np.array([5.0]),
+            ),
+        )
 
         result = study.evaluate()
         assert result["best_baseline"] == "B"

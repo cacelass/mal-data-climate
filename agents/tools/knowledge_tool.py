@@ -74,9 +74,7 @@ class KnowledgeTool:
     def save_sources(root: Path, data: dict[str, Any]) -> None:
         ruta = KnowledgeTool._sources_path(root)
         ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_text(
-            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        ruta.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # -- arXiv ---------------------------------------------------------------
 
@@ -93,31 +91,32 @@ class KnowledgeTool:
             m = _ABS_RE.search(url)
             if m is None:
                 continue
-            papers.append({
-                "arxiv_id": m.group("id"),
-                "version": int(m.group("v")) if m.group("v") else 1,
-                "title": (entry.findtext("a:title", default="", namespaces=_ATOM) or "").strip().replace("\n", " "),
-                "abstract": (entry.findtext("a:summary", default="", namespaces=_ATOM) or "").strip(),
-                "published": entry.findtext("a:published", default="", namespaces=_ATOM) or "",
-                "updated": entry.findtext("a:updated", default="", namespaces=_ATOM) or "",
-                "url": url,
-                "authors": [
-                    (a.findtext("a:name", default="", namespaces=_ATOM) or "").strip()
-                    for a in entry.findall("a:author", _ATOM)
-                ],
-            })
+            papers.append(
+                {
+                    "arxiv_id": m.group("id"),
+                    "version": int(m.group("v")) if m.group("v") else 1,
+                    "title": (entry.findtext("a:title", default="", namespaces=_ATOM) or "").strip().replace("\n", " "),
+                    "abstract": (entry.findtext("a:summary", default="", namespaces=_ATOM) or "").strip(),
+                    "published": entry.findtext("a:published", default="", namespaces=_ATOM) or "",
+                    "updated": entry.findtext("a:updated", default="", namespaces=_ATOM) or "",
+                    "url": url,
+                    "authors": [(a.findtext("a:name", default="", namespaces=_ATOM) or "").strip() for a in entry.findall("a:author", _ATOM)],
+                }
+            )
         return papers
 
     @staticmethod
     def arxiv_search(query: str, *, max_results: int = 5, timeout: int = 20) -> list[dict[str, Any]]:
         """Papers de arXiv para una query, por relevancia. Lanza si la red falla."""
-        params = urllib.parse.urlencode({
-            "search_query": f"all:{query}",
-            "start": 0,
-            "max_results": max_results,
-            "sortBy": "relevance",
-            "sortOrder": "descending",
-        })
+        params = urllib.parse.urlencode(
+            {
+                "search_query": f"all:{query}",
+                "start": 0,
+                "max_results": max_results,
+                "sortBy": "relevance",
+                "sortOrder": "descending",
+            }
+        )
         resp = RestTool.get(f"{ARXIV_API}?{params}", timeout=timeout)
         return KnowledgeTool._parse_atom(resp.text)
 
@@ -154,10 +153,7 @@ class KnowledgeTool:
         try:
             from markitdown import MarkItDown
         except ImportError as exc:
-            raise KnowledgeError(
-                "markitdown no está instalado y el paper no tiene HTML de arXiv. "
-                "Ejecuta: uv sync --extra rag"
-            ) from exc
+            raise KnowledgeError("markitdown no está instalado y el paper no tiene HTML de arXiv. Ejecuta: uv sync --extra rag") from exc
         with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
             tmp.write(pdf_bytes)
             tmp.flush()
@@ -252,10 +248,13 @@ class KnowledgeTool:
                     estado["version_actual"] = src.get("version")
                     estado["version_nueva"] = actual["version"]
                     estado["titulo"] = actual["title"]
-                    informe["updated_sources"].append({
-                        "arxiv_id": src["arxiv_id"],
-                        "desde": src.get("version"), "hasta": actual["version"],
-                    })
+                    informe["updated_sources"].append(
+                        {
+                            "arxiv_id": src["arxiv_id"],
+                            "desde": src.get("version"),
+                            "hasta": actual["version"],
+                        }
+                    )
                 else:
                     estado["status"] = "al_dia"
                 bloque["sources"].append(estado)
@@ -282,17 +281,13 @@ class KnowledgeTool:
                 break  # una query por topic basta para detectar novedad
 
             bloque["new_candidates"] = nuevas[:max_new]
-            informe["new_papers"].extend(
-                {"topic": tema.get("topic"), **p} for p in nuevas[:max_new]
-            )
+            informe["new_papers"].extend({"topic": tema.get("topic"), **p} for p in nuevas[:max_new])
             informe["topics"].append(bloque)
 
         if not dry_run:
             destino = root / "docs" / "knowledge" / "papers"
             for tema in informe["topics"]:
-                entradas = next(
-                    (t for t in data.get("topics", []) if t.get("topic") == tema["topic"]), None
-                )
+                entradas = next((t for t in data.get("topics", []) if t.get("topic") == tema["topic"]), None)
                 if entradas is None:
                     continue
                 for paper in tema["new_candidates"]:
@@ -304,18 +299,22 @@ class KnowledgeTool:
                     ruta = destino / tema["topic"] / KnowledgeTool._nombre_fichero(paper["arxiv_id"])
                     ruta.parent.mkdir(parents=True, exist_ok=True)
                     ruta.write_text(md, encoding="utf-8")
-                    informe["downloads"].append({
-                        "arxiv_id": paper["arxiv_id"],
-                        "titulo": paper["title"],
-                        "ruta": str(ruta.relative_to(root)),
-                    })
-                    entradas.setdefault("sources", []).append({
-                        "arxiv_id": paper["arxiv_id"],
-                        "title": paper["title"],
-                        "version": paper["version"],
-                        "status": "nueva",
-                        "last_checked": hoy.isoformat(),
-                    })
+                    informe["downloads"].append(
+                        {
+                            "arxiv_id": paper["arxiv_id"],
+                            "titulo": paper["title"],
+                            "ruta": str(ruta.relative_to(root)),
+                        }
+                    )
+                    entradas.setdefault("sources", []).append(
+                        {
+                            "arxiv_id": paper["arxiv_id"],
+                            "title": paper["title"],
+                            "version": paper["version"],
+                            "status": "nueva",
+                            "last_checked": hoy.isoformat(),
+                        }
+                    )
 
             # 3. marcar última verificación y persistir
             for tema in data.get("topics", []):

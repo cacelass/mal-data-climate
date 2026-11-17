@@ -1,46 +1,50 @@
 from invoke import task
 
 
-@task(help={
-    'ip': 'IP to listen on, defaults to *',
-    'port': 'Port to listen on, defaults to 8888',
-})
-def lab(ctx, ip='*', port=8888):
+@task(
+    help={
+        "ip": "IP to listen on, defaults to *",
+        "port": "Port to listen on, defaults to 8888",
+    }
+)
+def lab(ctx, ip="*", port=8888):
     """Launch Jupyter Lab"""
-    ctx.run(f'jupyter lab --ip={ip} --port={port}', warn=True)
+    ctx.run(f"jupyter lab --ip={ip} --port={port}", warn=True)
 
 
-@task(help={
-    'ip': 'IP to listen on, defaults to *',
-    'port': 'Port to listen on, defaults to 8888',
-})
-def notebook(ctx, ip='*', port=8888):
+@task(
+    help={
+        "ip": "IP to listen on, defaults to *",
+        "port": "Port to listen on, defaults to 8888",
+    }
+)
+def notebook(ctx, ip="*", port=8888):
     """Launch Jupyter Notebook"""
-    ctx.run(f'jupyter notebook --ip={ip} --port={port}', warn=True)
+    ctx.run(f"jupyter notebook --ip={ip} --port={port}", warn=True)
 
 
 @task
 def data(ctx):
     """Run data pipeline step"""
-    ctx.run('uv run python -m mal_data_climate.data.make_dataset')
+    ctx.run("uv run python -m mal_data_climate.data.make_dataset")
 
 
 @task
 def features(ctx):
     """Run features pipeline step"""
-    ctx.run('uv run python -m mal_data_climate.features.build_features')
+    ctx.run("uv run python -m mal_data_climate.features.build_features")
 
 
 @task
 def train(ctx):
     """Run training pipeline step"""
-    ctx.run('uv run python -m mal_data_climate.models.train_model')
+    ctx.run("uv run python -m mal_data_climate.models.train_model")
 
 
 @task
 def predict(ctx):
     """Run prediction pipeline step"""
-    ctx.run('uv run python -m mal_data_climate.models.predict_model')
+    ctx.run("uv run python -m mal_data_climate.models.predict_model")
 
 
 @task(pre=[data, features, train, predict])
@@ -52,16 +56,16 @@ def pipeline(ctx):
 @task
 def test(ctx):
     """Run tests"""
-    ctx.run('uv run pytest tests/ -v')
+    ctx.run("uv run pytest tests/ -v")
 
 
 @task
 def lint(ctx):
     """Lint with ruff"""
-    ctx.run('uv run ruff check mal_data_climate/ tests/')
+    ctx.run("uv run ruff check mal_data_climate/ tests/")
 
 
 @task
 def format(ctx):
     """Format with ruff"""
-    ctx.run('uv run ruff format mal_data_climate/ tests/')
+    ctx.run("uv run ruff format mal_data_climate/ tests/")

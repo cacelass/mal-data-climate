@@ -70,10 +70,7 @@ def load_data_duckdb(
     print(f"--> Cargando datos con DuckDB desde {file_path}...")
 
     if not file_path.exists():
-        raise FileNotFoundError(
-            f"\n  Archivo no encontrado: {file_path}\n"
-            f"  Coloca tu dataset en: data/raw/{filename}"
-        )
+        raise FileNotFoundError(f"\n  Archivo no encontrado: {file_path}\n  Coloca tu dataset en: data/raw/{filename}")
 
     suffix = file_path.suffix.lower()
     if suffix == ".csv":
@@ -122,7 +119,7 @@ def query_duckdb(sql: str, filename: str | None = None) -> pd.DataFrame:
     """
     if filename:
         file_path = RAW_DATA_DIR / filename
-        suffix    = file_path.suffix.lower()
+        suffix = file_path.suffix.lower()
         if suffix == ".csv":
             source = f"read_csv('{file_path}', auto_detect=true)"
         elif suffix in (".parquet", ".pq"):
@@ -134,9 +131,6 @@ def query_duckdb(sql: str, filename: str | None = None) -> pd.DataFrame:
         sql = sql.replace("datos", source)
 
     return _duckdb.query(sql).df()
-
-
-
 
 
 def download_data(url: str, filename: str, params: dict[str, Any] | None = None, api_key_env: str | None = None) -> pd.DataFrame:
@@ -167,10 +161,12 @@ def download_data(url: str, filename: str, params: dict[str, Any] | None = None,
         df = pd.DataFrame(resp.json())
     else:
         import io
+
         df = pd.read_csv(io.StringIO(resp.text))
     df.to_csv(file_path, index=False)
     print(f"    Guardado en {file_path} — Shape: {df.shape}")
     return df
+
 
 def load_data(filename: str = "<nombre>.csv") -> pd.DataFrame:
     """
@@ -188,9 +184,7 @@ def load_data(filename: str = "<nombre>.csv") -> pd.DataFrame:
     print(f"--> Cargando datos desde {file_path}...")
     if not file_path.exists():
         raise FileNotFoundError(
-            f"\n  Archivo no encontrado: {file_path}\n"
-            f"  Coloca tu dataset en: data/raw/{filename}\n"
-            f"  O cambia DATA_FILE en main.py con el nombre correcto."
+            f"\n  Archivo no encontrado: {file_path}\n  Coloca tu dataset en: data/raw/{filename}\n  O cambia DATA_FILE en main.py con el nombre correcto."
         )
     df = pd.read_csv(file_path)
     print(f"    Shape: {df.shape}")

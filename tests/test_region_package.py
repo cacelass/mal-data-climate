@@ -299,6 +299,7 @@ class TestHelpers:
         """sha256_bytes calcula correctamente."""
         h = sha256_bytes(b"hello")
         import hashlib
+
         expected = hashlib.sha256(b"hello").hexdigest()
         assert h == expected
 
@@ -308,6 +309,7 @@ class TestHelpers:
         f.write_text("hello world")
         h = sha256_file(f)
         import hashlib
+
         expected = hashlib.sha256(b"hello world").hexdigest()
         assert h == expected
 

@@ -26,7 +26,11 @@ def _sin_variables_de_entorno(monkeypatch):
 
 def _commits(root) -> list[str]:
     salida = subprocess.run(
-        ["git", "log", "--oneline"], cwd=root, capture_output=True, text=True, check=False,
+        ["git", "log", "--oneline"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
     return [linea for linea in salida.splitlines() if linea.strip()]
 
@@ -164,7 +168,8 @@ def test_lock_false_omite_el_bloqueo(context, monkeypatch):
 
     monkeypatch.setattr(GStack, "_try_lock", _no_bloquear)
     monkeypatch.setattr(
-        GStack, "_ejecutar",
+        GStack,
+        "_ejecutar",
         lambda self: StackResult(success=True, steps=self._steps, results=[]),
     )
     resultado = stack.run()

@@ -78,7 +78,12 @@ CRITERIOS_REVISION: tuple[tuple[str, str], ...] = (
     # informe. En EDA-001 el -29,9% se atribuyó a la estación húmeda cuando
     # era del mes más seco del año, y la viñeta siguiente del mismo apartado
     # decía lo contrario.
-    ("R-7", "¿Cada cifra del entregable sale de una salida ejecutada o de un comando, y las relaciones entre cifras —incluida su atribución a meses, estaciones o a la dirección del efecto— se sostienen?"),
+    (
+        "R-7",
+        "¿Cada cifra del entregable sale de una salida ejecutada o de un comando, "
+        "y las relaciones entre cifras —incluida su atribución a meses, estaciones "
+        "o a la dirección del efecto— se sostienen?",
+    ),
 )
 
 #: Categorías de decisión de criterio. No son irreversibles — configuran el

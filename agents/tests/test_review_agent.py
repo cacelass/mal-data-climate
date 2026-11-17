@@ -30,13 +30,10 @@ def test_review_file_short(review_context):
 
 # -- OMP-004: severidad + confianza + veredicto -------------------------------
 
+
 def test_review_file_anota_severidad_y_veredicto(review_context):
     f = review_context.root / "mi_paquete" / "buggy.py"
-    f.write_text(
-        "import torch\n"
-        "def cargar(ruta):\n"
-        "    return torch.load(ruta, weights_only=False)\n"
-    )
+    f.write_text("import torch\ndef cargar(ruta):\n    return torch.load(ruta, weights_only=False)\n")
     agent = ReviewAgent(context=review_context)
     result = agent.review_file(relative_path="mi_paquete/buggy.py")
     assert result.success
@@ -61,10 +58,7 @@ def test_review_verdict_review_con_hallazgo_p1(review_context):
 
 def test_review_verdict_correct_sin_p0_ni_p1(review_context):
     f = review_context.root / "mi_paquete" / "clean.py"
-    f.write_text(
-        "def suma(a: int, b: int) -> int:\n"
-        "    return a + b\n"
-    )
+    f.write_text("def suma(a: int, b: int) -> int:\n    return a + b\n")
     agent = ReviewAgent(context=review_context)
     result = agent.review_file(relative_path="mi_paquete/clean.py")
     assert result.success
@@ -73,14 +67,7 @@ def test_review_verdict_correct_sin_p0_ni_p1(review_context):
 
 def test_review_findings_ordenados_por_severidad(review_context):
     f = review_context.root / "mi_paquete" / "mix.py"
-    f.write_text(
-        "import torch\n"
-        "def ok():\n"
-        "    pass\n"
-        "# TODO: limpiar\n"
-        "def cargar():\n"
-        "    return torch.load('x', weights_only=False)\n"
-    )
+    f.write_text("import torch\ndef ok():\n    pass\n# TODO: limpiar\ndef cargar():\n    return torch.load('x', weights_only=False)\n")
     agent = ReviewAgent(context=review_context)
     result = agent.review_package()
     findings = result.data["findings"]

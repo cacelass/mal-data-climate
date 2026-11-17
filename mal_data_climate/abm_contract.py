@@ -57,21 +57,25 @@ class ABMContract:
     aoi_manifest_keys: list[str] = field(default_factory=lambda: ["env", "habitat", "hosts", "mobility"])
 
     # Salida
-    output_schema: dict[str, Any] = field(default_factory=lambda: {
-        "type": "COG + sidecar JSON",
-        "cog": {"format": "COG (Cloud Optimized GeoTIFF)", "extension": ".tif"},
-        "sidecar": {
-            "format": "JSON",
-            "extension": ".json",
-            "required_keys": ["contract_version", "generator_version", "abm_params_hash"],
-        },
-    })
+    output_schema: dict[str, Any] = field(
+        default_factory=lambda: {
+            "type": "COG + sidecar JSON",
+            "cog": {"format": "COG (Cloud Optimized GeoTIFF)", "extension": ".tif"},
+            "sidecar": {
+                "format": "JSON",
+                "extension": ".json",
+                "required_keys": ["contract_version", "generator_version", "abm_params_hash"],
+            },
+        }
+    )
 
     # Resolucion del binario
-    binary_resolution_order: list[str] = field(default_factory=lambda: [
-        "bin/mal_abm_fast_<platform>",
-        "build/src/mal_abm_fast",
-    ])
+    binary_resolution_order: list[str] = field(
+        default_factory=lambda: [
+            "bin/mal_abm_fast_<platform>",
+            "build/src/mal_abm_fast",
+        ]
+    )
 
     # Pitfall
     obsolete_binary_pitfall: str = (
@@ -94,11 +98,13 @@ class ABMContract:
             ftype = match.group(2) or "bool"
             desc = match.group(3).strip()
             tmap = {"int": int, "float": float, "str": str, "string": str, "bool": bool}
-            flags.append(ABMFlag(
-                name=name,
-                type=tmap.get(ftype, str).__name__,
-                help=desc,
-            ))
+            flags.append(
+                ABMFlag(
+                    name=name,
+                    type=tmap.get(ftype, str).__name__,
+                    help=desc,
+                )
+            )
         self.flags = flags
         self.help_output = help_output
         return flags
@@ -109,7 +115,7 @@ class ABMContract:
         Returns:
             Dict con el resultado de la verificacion.
         """
-        result = {
+        result: dict[str, Any] = {
             "valid": True,
             "warnings": [],
             "flags_count": len(self.flags),
@@ -162,41 +168,45 @@ class ABMContract:
             default = str(flag.default) if flag.default is not None else ""
             lines.append(f"| `{flag.name}` | {flag.type} | `{default}` | {flag.help} |")
 
-        lines.extend([
-            "",
-            "## Manifest de AOI",
-            "El manifest de AOI vive en `data/<aoi>/manifest.json` y referencia:",
-            "- `env`: variables de entorno",
-            "- `habitat`: configuracion de habitat",
-            "- `hosts`: lista de hosts (vector humano)",
-            "- `mobility`: configuracion de movilidad",
-            "",
-            "## Salida",
-            f"- **COG:** {self.output_schema['cog']['format']} (`.tif`)",
-            f"- **Sidecar:** {self.output_schema['sidecar']['format']}",
-            f"  - Claves requeridas: {', '.join(self.output_schema['sidecar']['required_keys'])}",
-            "",
-            "## Resolucion del binario",
-            "El wrapper busca el binario en este orden:",
-        ])
+        lines.extend(
+            [
+                "",
+                "## Manifest de AOI",
+                "El manifest de AOI vive en `data/<aoi>/manifest.json` y referencia:",
+                "- `env`: variables de entorno",
+                "- `habitat`: configuracion de habitat",
+                "- `hosts`: lista de hosts (vector humano)",
+                "- `mobility`: configuracion de movilidad",
+                "",
+                "## Salida",
+                f"- **COG:** {self.output_schema['cog']['format']} (`.tif`)",
+                f"- **Sidecar:** {self.output_schema['sidecar']['format']}",
+                f"  - Claves requeridas: {', '.join(self.output_schema['sidecar']['required_keys'])}",
+                "",
+                "## Resolucion del binario",
+                "El wrapper busca el binario en este orden:",
+            ]
+        )
 
         for i, resolution in enumerate(self.binary_resolution_order, 1):
             lines.append(f"{i}. `{resolution}`")
 
-        lines.extend([
-            "",
-            "## Pitfall: binario obsoleto",
-            f"> {self.obsolete_binary_pitfall}",
-            "",
-            "### Comando para evitar el pitfall",
-            "```bash",
-            "# Verificar que el binario en bin/ es el mas reciente",
-            "ls -la bin/mal_abm_fast_* build/src/mal_abm_fast",
-            "# Si build/ es mas reciente, copiar:",
-            "cp build/src/mal_abm_fast bin/mal_abm_fast_$(uname -s | tr '[:upper:]' '[:lower:]')",
-            "```",
-            "",
-        ])
+        lines.extend(
+            [
+                "",
+                "## Pitfall: binario obsoleto",
+                f"> {self.obsolete_binary_pitfall}",
+                "",
+                "### Comando para evitar el pitfall",
+                "```bash",
+                "# Verificar que el binario en bin/ es el mas reciente",
+                "ls -la bin/mal_abm_fast_* build/src/mal_abm_fast",
+                "# Si build/ es mas reciente, copiar:",
+                "cp build/src/mal_abm_fast bin/mal_abm_fast_$(uname -s | tr '[:upper:]' '[:lower:]')",
+                "```",
+                "",
+            ]
+        )
 
         path.write_text("\n".join(lines))
 
@@ -215,7 +225,7 @@ def verify_abm_binary(binary_path: Path | None = None) -> dict[str, Any]:
     Returns:
         Dict con el resultado de la verificacion.
     """
-    result = {
+    result: dict[str, Any] = {
         "exists": False,
         "help_available": False,
         "flags_count": 0,

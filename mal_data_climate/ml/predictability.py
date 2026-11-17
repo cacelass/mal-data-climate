@@ -150,11 +150,11 @@ def baseline_ensso(
         predicciones.
     """
     if len(y_train) < 3:
-        return np.mean(y_train) * np.ones(len(x_test))
+        return np.mean(y_train) * np.ones(len(x_test))  # type: ignore[no-any-return]
 
     # Regresion lineal simple
     slope, intercept, _, _, _ = stats.linregress(x_train, y_train)
-    return slope * x_test + intercept
+    return slope * x_test + intercept  # type: ignore[no-any-return]
 
 
 def baseline_tendencia(
@@ -174,10 +174,10 @@ def baseline_tendencia(
     """
     if len(y_train) < 3 or np.std(years_train) < 1e-10:
         # Anos constantes o pocos datos -> devuelve la media
-        return np.mean(y_train) * np.ones(len(years_test))
+        return np.mean(y_train) * np.ones(len(years_test))  # type: ignore[no-any-return]
 
     slope, intercept, _, _, _ = stats.linregress(years_train, y_train)
-    return slope * years_test + intercept
+    return slope * years_test + intercept  # type: ignore[no-any-return]
 
 
 def baseline_combined(
@@ -226,12 +226,7 @@ def crps_score(
         # CRPS aprox: |y_pred - y_true| - 1/(2*n) * sum(|y_i - y_j|)
         n = len(y_hist)
         term1 = np.mean(np.abs(y_pred - y_true))
-        term2 = np.mean(
-            [
-                np.mean([abs(yi - yj) for yj in y_hist])
-                for yi in y_hist
-            ]
-        ) / (2 * n)
+        term2 = np.mean([np.mean([abs(yi - yj) for yj in y_hist]) for yi in y_hist]) / (2 * n)
         return float(term1 - term2)
     else:
         # RMSE como aproximacion
@@ -374,9 +369,7 @@ def create_synth_walkforward(
         if i == 0:
             ensso_lags[i, 0] = rng.randn()  # lag SON Y-1
         else:
-            ensso_lags[i, 0] = (
-                0.6 * ensso_lags[i - 1, 0] + rng.randn() * 0.5
-            )
+            ensso_lags[i, 0] = 0.6 * ensso_lags[i - 1, 0] + rng.randn() * 0.5
         ensso_lags[i, 1] = ensso_lags[i, 0] * 0.8 + rng.randn() * 0.3  # lag MAM Y
         ensso_lags[i, 2] = ensso_lags[i, 0] * 0.5 + rng.randn() * 0.4  # ONI actual
 
@@ -418,49 +411,64 @@ def run_hindcast(
 
         # Baseline A: climatologia
         pred_a = baseline_climatologia(y_train, n_test=len(y_test))
-        results.setdefault("A_climatologia", BaselineResult(
-            name="A_climatologia",
-            rmse=rmse_score(y_test, pred_a),
-            mae=mae_score(y_test, pred_a),
-            crps=crps_score(y_test, pred_a, y_train),
-            predicciones=pred_a,
-        ))
+        results.setdefault(
+            "A_climatologia",
+            BaselineResult(
+                name="A_climatologia",
+                rmse=rmse_score(y_test, pred_a),
+                mae=mae_score(y_test, pred_a),
+                crps=crps_score(y_test, pred_a, y_train),
+                predicciones=pred_a,
+            ),
+        )
 
         # Baseline B: ENSO
         pred_b = baseline_ensso(y_train, ensso_train[:, 2], ensso_test[:, 2])
-        results.setdefault("B_ensso", BaselineResult(
-            name="B_ensso",
-            rmse=rmse_score(y_test, pred_b),
-            mae=mae_score(y_test, pred_b),
-            crps=crps_score(y_test, pred_b, y_train),
-            predicciones=pred_b,
-        ))
+        results.setdefault(
+            "B_ensso",
+            BaselineResult(
+                name="B_ensso",
+                rmse=rmse_score(y_test, pred_b),
+                mae=mae_score(y_test, pred_b),
+                crps=crps_score(y_test, pred_b, y_train),
+                predicciones=pred_b,
+            ),
+        )
 
         # Baseline C: tendencia
         pred_c = baseline_tendencia(y_train, years_train, years_test)
-        results.setdefault("C_tendencia", BaselineResult(
-            name="C_tendencia",
-            rmse=rmse_score(y_test, pred_c),
-            mae=mae_score(y_test, pred_c),
-            crps=crps_score(y_test, pred_c, y_train),
-            predicciones=pred_c,
-        ))
+        results.setdefault(
+            "C_tendencia",
+            BaselineResult(
+                name="C_tendencia",
+                rmse=rmse_score(y_test, pred_c),
+                mae=mae_score(y_test, pred_c),
+                crps=crps_score(y_test, pred_c, y_train),
+                predicciones=pred_c,
+            ),
+        )
 
         # Baseline D: combined
         pred_d = baseline_combined(
-            y_train, ensso_train[:, 2], years_train, years_test, ensso_test[:, 2],
+            y_train,
+            ensso_train[:, 2],
+            years_train,
+            years_test,
+            ensso_test[:, 2],
         )
-        results.setdefault("D_combined", BaselineResult(
-            name="D_combined",
-            rmse=rmse_score(y_test, pred_d),
-            mae=mae_score(y_test, pred_d),
-            crps=crps_score(y_test, pred_d, y_train),
-            predicciones=pred_d,
-        ))
+        results.setdefault(
+            "D_combined",
+            BaselineResult(
+                name="D_combined",
+                rmse=rmse_score(y_test, pred_d),
+                mae=mae_score(y_test, pred_d),
+                crps=crps_score(y_test, pred_d, y_train),
+                predicciones=pred_d,
+            ),
+        )
 
     # Promedia metrics por split
     for name in results:
-        r = results[name]
         # Para simplificar, usamos la ultima predicción como representative
         # En produccion, se promediaria sobre todos los splits
         pass

@@ -1,6 +1,7 @@
 """
 test_make_dataset.py — Tests para mal_data_climate/data/make_dataset.py
 """
+
 import pandas as pd
 import numpy as np
 import pytest
@@ -27,11 +28,9 @@ def test_load_data_reads_csv(patch_paths):
 def test_load_data_raises_on_missing_file(patch_paths):
     """load_data debe lanzar FileNotFoundError si el archivo no existe."""
     from mal_data_climate.data.make_dataset import load_data
+
     with pytest.raises(FileNotFoundError):
         load_data("no_existe.csv")
-
-
-
 
 
 # ---------------------------------------------------------------------------
@@ -113,4 +112,3 @@ def test_query_duckdb_sql_directo(patch_paths):
 
     df = query_duckdb("SELECT COUNT(*) AS total FROM datos", filename="duck_direct.csv")
     assert df["total"].iloc[0] == 5
-

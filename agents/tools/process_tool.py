@@ -34,10 +34,7 @@ class ProcessResult:
 def require_binary(binary: str) -> None:
     """Lanza MissingDependencyError con un mensaje útil si el binario no está en PATH."""
     if shutil.which(binary) is None:
-        raise MissingDependencyError(
-            f"'{binary}' no está instalado o no está en el PATH. "
-            f"Este agente necesita el binario '{binary}' disponible en el sistema."
-        )
+        raise MissingDependencyError(f"'{binary}' no está instalado o no está en el PATH. Este agente necesita el binario '{binary}' disponible en el sistema.")
 
 
 def run_command(

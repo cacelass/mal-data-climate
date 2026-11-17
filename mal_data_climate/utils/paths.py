@@ -12,7 +12,6 @@ REPORTS_DIR = PROJECT_DIR / "reports"
 FIGURES_DIR = REPORTS_DIR / "figures"
 
 
-
 _dirs_created = False
 
 
@@ -27,7 +26,6 @@ def ensure_dirs() -> None:
         MODELS_DIR,
         ARTIFACTS_DIR,
         FIGURES_DIR,
-
     ]:
         dir_path.mkdir(parents=True, exist_ok=True)
     _dirs_created = True

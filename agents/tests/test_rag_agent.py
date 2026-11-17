@@ -24,9 +24,7 @@ from agents.tools.rag_tool import (
     _tokenizar,
 )
 
-requiere_chroma = pytest.mark.skipif(
-    not RagTool.available(), reason="chromadb no instalado (uv sync --extra rag)"
-)
+requiere_chroma = pytest.mark.skipif(not RagTool.available(), reason="chromadb no instalado (uv sync --extra rag)")
 
 
 # -- chunking determinista (no requiere chromadb) -------------------------------
@@ -289,17 +287,13 @@ class TestEmbedder:
         assert _embedding_function(_embedder_id()) is None
 
     def test_desajuste_detectado(self, monkeypatch):
-        coleccion = type(
-            "Col", (), {"metadata": {"embedder": "multilingual"}, "count": lambda self: 10}
-        )()
+        coleccion = type("Col", (), {"metadata": {"embedder": "multilingual"}, "count": lambda self: 10})()
         monkeypatch.setenv("DSKIT_RAG_EMBEDDER", "onnx")
         aviso = RagTool._desajuste_embedder(coleccion)
         assert aviso and "rebuild" in aviso
 
     def test_indice_vacio_no_es_desajuste(self, monkeypatch):
-        coleccion = type(
-            "Col", (), {"metadata": {"embedder": "multilingual"}, "count": lambda self: 0}
-        )()
+        coleccion = type("Col", (), {"metadata": {"embedder": "multilingual"}, "count": lambda self: 0})()
         monkeypatch.setenv("DSKIT_RAG_EMBEDDER", "onnx")
         assert RagTool._desajuste_embedder(coleccion) is None
 
@@ -476,8 +470,7 @@ class TestHarnessMemoryIsIndexed:
     def test_index_recoge_progress_y_backlog(self, tmp_path):
         (tmp_path / "harness" / "progress").mkdir(parents=True)
         (tmp_path / "harness" / "progress" / "history.md").write_text(
-            "# Historial\n\n## DATA-001 — EDA\n\n"
-            "Elegimos K=4 porque el silhouette caía a partir de ahí. " * 5
+            "# Historial\n\n## DATA-001 — EDA\n\nElegimos K=4 porque el silhouette caía a partir de ahí. " * 5
         )
         (tmp_path / "harness" / "featureslist.json").write_text(
             '{"features": [{"id": "X-1", "title": "Una feature de prueba", '

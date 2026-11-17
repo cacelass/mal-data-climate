@@ -1,5 +1,3 @@
-
-
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -9,12 +7,13 @@ from sklearn.cluster import KMeans
 from sklearn.ensemble import IsolationForest
 from sklearn.semi_supervised import LabelSpreading
 import joblib
+from typing import Any
 from loguru import logger
 from mal_data_climate.utils.paths import PROCESSED_DATA_DIR, ARTIFACTS_DIR
 
 
-COLS_TO_DROP: list = []
-ORDINAL_MAPPINGS: dict = {}
+COLS_TO_DROP: list[str] = []
+ORDINAL_MAPPINGS: dict[str, Any] = {}
 LOGCOLS: list[str] = []
 
 
@@ -43,9 +42,7 @@ def _fit_log_offsets(df: pd.DataFrame, cols: list[str]) -> dict[str, float]:
     return offsets
 
 
-def _apply_log_offsets(
-    df: pd.DataFrame, cols: list[str], offsets: dict[str, float]
-) -> pd.DataFrame:
+def _apply_log_offsets(df: pd.DataFrame, cols: list[str], offsets: dict[str, float]) -> pd.DataFrame:
     """Aplica log1p con los offsets ajustados en train."""
     if not cols:
         return df
@@ -58,7 +55,7 @@ def _apply_log_offsets(
     return out
 
 
-def _encode_unseen(encoder, values) -> pd.Series:
+def _encode_unseen(encoder: Any, values: Any) -> pd.Series:
     """Transforma con un encoder ajustado en train, mapeando lo no visto a la
     primera clase conocida (en vez de lanzar)."""
     series = pd.Series(values)
@@ -73,10 +70,10 @@ def _transform_with_artifact(strategy: str, X_scaled: np.ndarray) -> np.ndarray:
     """Aplica a X_test la transformacion dimensional ajustada en train."""
     if strategy == "pca_clf":
         model = joblib.load(ARTIFACTS_DIR / "pca.joblib")
-        return model.transform(X_scaled)
+        return model.transform(X_scaled)  # type: ignore[no-any-return]
     if strategy == "umap_clf":
         model = joblib.load(ARTIFACTS_DIR / "umap.joblib")
-        return model.transform(X_scaled)
+        return model.transform(X_scaled)  # type: ignore[no-any-return]
     if strategy == "kmeans_features":
         model = joblib.load(ARTIFACTS_DIR / "kmeans_feature.joblib")
         return np.hstack([X_scaled, model.transform(X_scaled), model.predict(X_scaled).reshape(-1, 1).astype(float)])
@@ -95,7 +92,7 @@ def preprocess_data(
     n_clusters: int = 5,
     labeled_fraction: float = 0.3,
     pca_variance: float = 0.95,
-):
+) -> tuple[Any, Any, Any, Any]:
     """
     Pipeline híbrido: preprocesado base + transformación según estrategia.
 
@@ -124,7 +121,11 @@ def preprocess_data(
 
     stratify = y if (y.nunique() > 1 and y.value_counts().min() >= 2) else None
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state, stratify=stratify,
+        X,
+        y,
+        test_size=test_size,
+        random_state=random_state,
+        stratify=stratify,
     )
 
     num_cols = X_train.select_dtypes(include=[np.number]).columns
@@ -186,9 +187,9 @@ def preprocess_data(
         y_all = np.concatenate([np.asarray(y_train), np.asarray(y_test)])
         X_all_out, y_all_out = _strategy_semi_supervised(X_all_scaled, y_all, labeled_fraction, random_state)
         X_train_final = X_all_out[: len(X_train)]
-        X_test_final = X_all_out[len(X_train):]
+        X_test_final = X_all_out[len(X_train) :]
         y_train_final = y_all_out[: len(y_train)]
-        y_test_final = y_all_out[len(y_train):]
+        y_test_final = y_all_out[len(y_train) :]
     elif strategy == "pca_clf":
         X_train_final, y_train_final = _strategy_pca(X_train_scaled, np.asarray(y_train), pca_variance)
         X_test_final = _transform_with_artifact(strategy, X_test_scaled)
@@ -206,8 +207,7 @@ def preprocess_data(
         X_test_final = _transform_with_artifact(strategy, X_test_scaled)
         y_test_final = np.asarray(y_test)
     else:
-        raise ValueError(f"Estrategia desconocida: '{strategy}'. "
-                         f"Opciones: pca_clf | umap_clf | kmeans_features | iso_feature | semi_supervisado")
+        raise ValueError(f"Estrategia desconocida: '{strategy}'. Opciones: pca_clf | umap_clf | kmeans_features | iso_feature | semi_supervisado")
 
     print(f"    Train: {X_train_final.shape} | Test: {X_test_final.shape}")
     pd.DataFrame(X_train_final).to_csv(PROCESSED_DATA_DIR / "X_train.csv", index=False)
@@ -220,7 +220,8 @@ def preprocess_data(
 
 # ── Estrategias privadas ─────────────────────────────────────────────────────
 
-def _strategy_pca(X_scaled, y, pca_variance):
+
+def _strategy_pca(X_scaled: Any, y: Any, pca_variance: float) -> tuple[Any, Any]:
     """PCA → conserva `pca_variance` de la varianza total."""
     pca = PCA(n_components=pca_variance, random_state=42)
     X_pca = pca.fit_transform(X_scaled)
@@ -231,7 +232,7 @@ def _strategy_pca(X_scaled, y, pca_variance):
     return X_pca, y
 
 
-def _strategy_umap(X_scaled, y, n_components=2):
+def _strategy_umap(X_scaled: Any, y: Any, n_components: int = 2) -> tuple[Any, Any]:
     try:
         import umap
     except ImportError:
@@ -250,7 +251,7 @@ def _strategy_umap(X_scaled, y, n_components=2):
     return X_umap, y
 
 
-def _strategy_kmeans_features(X_scaled, y, n_clusters, random_state):
+def _strategy_kmeans_features(X_scaled: Any, y: Any, n_clusters: int, random_state: int) -> tuple[Any, Any]:
     km = KMeans(n_clusters=n_clusters, init="k-means++", n_init=10, random_state=random_state)
     km.fit(X_scaled)
     joblib.dump(km, ARTIFACTS_DIR / "kmeans_feature.joblib")
@@ -264,10 +265,8 @@ def _strategy_kmeans_features(X_scaled, y, n_clusters, random_state):
     return X_new, y
 
 
-def _strategy_iso_feature(X_scaled, y, contamination=0.05):
-    iso = IsolationForest(
-        contamination=contamination, n_estimators=200, random_state=42, n_jobs=-1
-    )
+def _strategy_iso_feature(X_scaled: Any, y: Any, contamination: float = 0.05) -> tuple[Any, Any]:
+    iso = IsolationForest(contamination=contamination, n_estimators=200, random_state=42, n_jobs=-1)
     iso.fit(X_scaled)
     joblib.dump(iso, ARTIFACTS_DIR / "isolation_forest.joblib")
 
@@ -275,12 +274,11 @@ def _strategy_iso_feature(X_scaled, y, contamination=0.05):
     X_new = np.hstack([X_scaled, scores])
 
     n_out = (iso.predict(X_scaled) == -1).sum()
-    print(f"    IsolationForest: {n_out} outliers ({n_out/len(X_scaled):.1%}) | "
-          f"score añadido como feature → {X_new.shape[1]} columnas")
+    print(f"    IsolationForest: {n_out} outliers ({n_out / len(X_scaled):.1%}) | score añadido como feature → {X_new.shape[1]} columnas")
     return X_new, y
 
 
-def _strategy_semi_supervised(X_scaled, y, labeled_fraction, random_state):
+def _strategy_semi_supervised(X_scaled: Any, y: Any, labeled_fraction: float, random_state: int) -> tuple[Any, Any]:
     rng = np.random.default_rng(random_state)
     y_semi = y.copy().astype(int)
 
@@ -307,10 +305,7 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
     enc_path = ARTIFACTS_DIR / "encoders.joblib"
 
     if not scaler_path.exists():
-        raise FileNotFoundError(
-            f"scaler.joblib no encontrado en {ARTIFACTS_DIR}. "
-            "Ejecuta make features primero."
-        )
+        raise FileNotFoundError(f"scaler.joblib no encontrado en {ARTIFACTS_DIR}. Ejecuta make features primero.")
 
     scaler = joblib.load(scaler_path)
     encoders = joblib.load(enc_path) if enc_path.exists() else {}
@@ -348,9 +343,7 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
             except ValueError:
                 unseen = set(df[col].astype(str)) - set(le.classes_)
                 print(f"  ⚠ Categorías no vistas en '{col}': {unseen}. Asignando '{le.classes_[0]}'.")
-                df[col] = df[col].astype(str).map(
-                    lambda x: x if x in le.classes_ else le.classes_[0]
-                )
+                df[col] = df[col].astype(str).map(lambda x: x if x in le.classes_ else le.classes_[0])
                 df[col] = le.transform(df[col].astype(str))
 
     X_scaled = scaler.transform(df).astype(np.float32)
@@ -358,18 +351,30 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
     for artifact, tfn in [
         ("pca.joblib", lambda m, X: m.transform(X)),
         ("umap.joblib", lambda m, X: m.transform(X)),
-        ("kmeans_feature.joblib", lambda m, X: np.hstack([
-            X, m.transform(X),
-            m.predict(X).reshape(-1, 1).astype(float),
-        ])),
-        ("isolation_forest.joblib", lambda m, X: np.hstack([
-            X, m.decision_function(X).reshape(-1, 1),
-        ])),
+        (
+            "kmeans_feature.joblib",
+            lambda m, X: np.hstack(
+                [
+                    X,
+                    m.transform(X),
+                    m.predict(X).reshape(-1, 1).astype(float),
+                ]
+            ),
+        ),
+        (
+            "isolation_forest.joblib",
+            lambda m, X: np.hstack(
+                [
+                    X,
+                    m.decision_function(X).reshape(-1, 1),
+                ]
+            ),
+        ),
     ]:
         path = ARTIFACTS_DIR / artifact
         if path.exists():
             art = joblib.load(path)
-            X_scaled = tfn(art, X_scaled)
+            X_scaled = tfn(art, X_scaled)  # type: ignore[no-untyped-call]
             logger.debug(f"process_input: {artifact} → shape {X_scaled.shape}")
             break
 

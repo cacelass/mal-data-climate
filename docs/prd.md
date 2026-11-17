@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 17 done · 26 pending
+**Backlog:** 5 blocked · 18 done · 23 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -165,7 +165,7 @@ sub-píxel, resolución sub-5 km.
 | DATA-001 | done | EDA del dataset principal |
 | FEAT-001 | done | Pipeline de features reproducible |
 | MODEL-001 | pending | Baseline entrenado y evaluado |
-| QA-001 | pending | Batería de calidad en verde |
+| QA-001 | done | Batería de calidad en verde |
 | KNOW-001 | pending | Corpus de conocimiento al día |
 | CLIMATE-001 | done | Coherencia espacial en el Monte Carlo (años-analog) |
 | CLIMATE-002 | blocked | Pooling jerárquico de matrices de transición por bioma |
@@ -173,7 +173,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-004 | pending | HMM con estados latentes (monzón activo/break) |
 | CLIMATE-005 | pending | Markov de orden 2 para captura de rachas |
 | CLIMATE-006 | pending | Incorporar modos de teleconexión (ATL3, IOD, AMO) |
-| CLIMATE-007 | pending | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
+| CLIMATE-007 | blocked | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
 | CLIMATE-008 | pending | Filtro de partículas: pronóstico auto-correctivo mensual |
 | CLIMATE-009 | pending | Degradación elegante por bioma con kill switch |
 | CLIMATE-010 | pending | Índice de prioridad de depresiones |
@@ -182,7 +182,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-001 | done | Región como entidad de primer clase: catálogo versionado + geometría |
 | GLOBAL-002 | done | Lectura por ventana sobre COG remoto, sin materializar |
 | GLOBAL-003 | done | Paquete de region: build / inspect / status desde un spec declarativo |
-| GLOBAL-004 | pending | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
+| GLOBAL-004 | blocked | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
 | GLOBAL-005 | pending | Pool incremental de la matriz de transicion por bioma |
 | GLOBAL-006 | done | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
 | GLOBAL-007 | pending | Estrategia de coste de la serie diaria (peticiones, no bytes) |
@@ -206,5 +206,9 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** MODEL-001, QA-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-004, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** MODEL-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+
+## Contratos de aceptación (Gherkin)
+
+- `QA-001.feature` — Batería de calidad en verde
 

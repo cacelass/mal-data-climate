@@ -143,9 +143,7 @@ def _embedding_function(embedder: str) -> Any:
     try:
         from chromadb.utils import embedding_functions
 
-        return embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name="paraphrase-multilingual-MiniLM-L12-v2"
-        )
+        return embedding_functions.SentenceTransformerEmbeddingFunction(model_name="paraphrase-multilingual-MiniLM-L12-v2")
     except Exception as exc:  # noqa: BLE001 — chroma lanza ValueError, no ImportError
         raise RagConfigError(
             "DSKIT_RAG_EMBEDDER=multilingual pero sentence-transformers no está "
@@ -217,9 +215,7 @@ class _Bm25:
 
 
 def _idf_desde_postings(postings: dict[str, list], n: int) -> dict[str, float]:
-    return {
-        t: math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5)) for t, p in postings.items()
-    }
+    return {t: math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5)) for t, p in postings.items()}
 
 
 class _SoloTexto(HTMLParser):
@@ -339,8 +335,7 @@ class RagTool:
         return hashlib.md5(crudo).hexdigest()[:16]
 
     @staticmethod
-    def _add_chunk(chunks: list, text: str, source: str, line: int,
-                   section_type: str = "fallback", file_hash: str = "") -> None:
+    def _add_chunk(chunks: list, text: str, source: str, line: int, section_type: str = "fallback", file_hash: str = "") -> None:
         """
         Apila el chunk, partiéndolo si no cabe en la ventana del embedder.
 
@@ -416,8 +411,7 @@ class RagTool:
         return [(p.strip(), off) for p, off in piezas if p.strip()]
 
     @staticmethod
-    def _ensure_not_empty(chunks: list, content: str, source: str,
-                          section_type: str = "fallback", file_hash: str = "") -> list:
+    def _ensure_not_empty(chunks: list, content: str, source: str, section_type: str = "fallback", file_hash: str = "") -> list:
         """
         Un documento nunca desaparece del índice por ser corto.
 
@@ -435,8 +429,7 @@ class RagTool:
         return [chunk] if chunk is not None else []
 
     @staticmethod
-    def _make_chunk(text: str, source: str, line: int, section_type: str = "fallback",
-                    file_hash: str = "") -> dict[str, Any] | None:
+    def _make_chunk(text: str, source: str, line: int, section_type: str = "fallback", file_hash: str = "") -> dict[str, Any] | None:
         """Construye el chunk. Sin política: solo rechaza el texto vacío."""
         text = text.strip()
         if not text:
@@ -484,7 +477,10 @@ class RagTool:
             RagTool._add_chunk(
                 chunks,
                 RagTool._con_contexto("\n".join(actual), source, clase_del_bloque),
-                source, inicio, tipo, file_hash,
+                source,
+                inicio,
+                tipo,
+                file_hash,
             )
 
         for i, line in enumerate(lines):
@@ -534,8 +530,12 @@ class RagTool:
             if migas:
                 texto = f"[{source} — {migas}]\n{texto}"
             RagTool._add_chunk(
-                chunks, texto, source, inicio,
-                "heading" if ruta else "paragraph", file_hash,
+                chunks,
+                texto,
+                source,
+                inicio,
+                "heading" if ruta else "paragraph",
+                file_hash,
             )
 
         for i, line in enumerate(lines):
@@ -554,9 +554,7 @@ class RagTool:
 
         if not chunks:
             chunks = RagTool._chunk_by_size(content, source, file_hash)
-        return RagTool._ensure_not_empty(
-            chunks, content, source, "heading" if ruta else "paragraph", file_hash
-        )
+        return RagTool._ensure_not_empty(chunks, content, source, "heading" if ruta else "paragraph", file_hash)
 
     @staticmethod
     def _chunk_by_size(content: str, source: str, file_hash: str = "") -> list[dict[str, Any]]:
@@ -578,9 +576,7 @@ class RagTool:
 
         def _volcar() -> None:
             if acumulado:
-                RagTool._add_chunk(
-                    chunks, " ".join(acumulado), source, linea_inicio, "fallback", file_hash
-                )
+                RagTool._add_chunk(chunks, " ".join(acumulado), source, linea_inicio, "fallback", file_hash)
 
         for frase in frases:
             if acumulado and largo + len(frase) > _MAX_CHUNK_CHARS:
@@ -675,10 +671,7 @@ class RagTool:
 
     @staticmethod
     def _trocear(origen: str, texto: str, tipo: str, huella: str) -> list[dict[str, Any]]:
-        return (
-            RagTool.chunk_py(texto, origen, huella) if tipo == "py"
-            else RagTool.chunk_md(texto, origen, huella)
-        )
+        return RagTool.chunk_py(texto, origen, huella) if tipo == "py" else RagTool.chunk_md(texto, origen, huella)
 
     @staticmethod
     def _recolectar(root: Path) -> list[dict[str, Any]]:
@@ -712,8 +705,12 @@ class RagTool:
             ficheros = ("\nFicheros que toca:\n" + "\n".join("- " + f for f in tocados)) if tocados else ""
             bloques.append(
                 "## {} — {} [{}]\n\n{}{}\n\nCriterios de aceptación:\n{}\n".format(
-                    feat.get("id"), feat.get("title"), feat.get("status"),
-                    feat.get("description", ""), ficheros, criterios,
+                    feat.get("id"),
+                    feat.get("title"),
+                    feat.get("status"),
+                    feat.get("description", ""),
+                    ficheros,
+                    criterios,
                 )
             )
         return "\n".join(bloques)
@@ -760,12 +757,7 @@ class RagTool:
             huella_por_origen[origen] = (meta or {}).get("file_hash", "")
 
         # 1. ficheros que ya no existen (las URLs no se tocan: no vienen de disco)
-        huerfanos = [
-            cid
-            for origen, cids in ids_por_origen.items()
-            if origen not in vivos and not origen.startswith("url:")
-            for cid in cids
-        ]
+        huerfanos = [cid for origen, cids in ids_por_origen.items() if origen not in vivos and not origen.startswith("url:") for cid in cids]
         if huerfanos:
             collection.delete(ids=huerfanos)
 
@@ -921,8 +913,7 @@ class RagTool:
         return (num / (na * nb)) if na and nb else 0.0
 
     @staticmethod
-    def _completar_similitudes(collection: Any, query: str, ids: list[str],
-                               similitudes: dict[str, float]) -> None:
+    def _completar_similitudes(collection: Any, query: str, ids: list[str], similitudes: dict[str, float]) -> None:
         """
         Calcula el coseno de los candidatos que entraron solo por BM25.
 
@@ -946,9 +937,7 @@ class RagTool:
             vector_consulta = list(funcion([query])[0])
             datos = collection.get(ids=faltan, include=["embeddings"])
             for cid, vector in zip(datos["ids"], datos["embeddings"] or [], strict=False):
-                similitudes[cid] = round(
-                    RagTool._coseno(vector_consulta, list(vector)), 4
-                )
+                similitudes[cid] = round(RagTool._coseno(vector_consulta, list(vector)), 4)
         except Exception:  # noqa: BLE001 — sin coseno se ordena igual por RRF
             return
 
@@ -972,9 +961,7 @@ class RagTool:
                 continue
             trozos = [
                 {"id": cid, "text": doc, "line": (meta or {}).get("line", 0)}
-                for cid, doc, meta in zip(
-                    datos["ids"], datos["documents"] or [], datos["metadatas"] or [], strict=False
-                )
+                for cid, doc, meta in zip(datos["ids"], datos["documents"] or [], datos["metadatas"] or [], strict=False)
             ]
             por_fuente[fuente] = sorted(trozos, key=lambda t: t["line"])
 
@@ -990,10 +977,18 @@ class RagTool:
             r["context_lines"] = [trozos[desde]["line"], trozos[hasta - 1]["line"]]
 
     @staticmethod
-    def search(root: Path, query: str, top_k: int = 10, hybrid: bool = True,
-               min_score: float = 0.0, *, file_type: str | None = None,
-               source: str | None = None, max_per_source: int = 0,
-               expand: int = 0) -> list[dict[str, Any]]:
+    def search(
+        root: Path,
+        query: str,
+        top_k: int = 10,
+        hybrid: bool = True,
+        min_score: float = 0.0,
+        *,
+        file_type: str | None = None,
+        source: str | None = None,
+        max_per_source: int = 0,
+        expand: int = 0,
+    ) -> list[dict[str, Any]]:
         """
         Búsqueda híbrida (vectorial + BM25 léxico fundidos con RRF).
 
@@ -1073,9 +1068,7 @@ class RagTool:
             desconocidos = [cid for cid in ids_lexicos if cid not in metadatos]
             if desconocidos:
                 datos = collection.get(ids=desconocidos, include=["documents", "metadatas"])
-                for cid, doc, meta in zip(
-                    datos["ids"], datos["documents"] or [], datos["metadatas"] or [], strict=False
-                ):
+                for cid, doc, meta in zip(datos["ids"], datos["documents"] or [], datos["metadatas"] or [], strict=False):
                     textos.setdefault(cid, doc)
                     metadatos.setdefault(cid, meta or {})
 
@@ -1099,25 +1092,24 @@ class RagTool:
             if max_per_source and por_fuente[fuente] >= max_per_source:
                 continue
             por_fuente[fuente] += 1
-            salida.append({
-                "id": cid,
-                "text": textos.get(cid, "")[:500],
-                "source": fuente,
-                "line": meta.get("line", 0),
-                "file_type": meta.get("file_type", "?"),
-                "section_type": meta.get("section_type", "?"),
-                "score": round(fusion[cid], 5) if fusion else (similitud or 0.0),
-                "similarity": similitud,
-                # `_confianza(fuente)` como respaldo: un índice construido
-                # antes de que existiera este campo no lo trae en sus
-                # metadatos, y ahí adivinarlo por el origen es exacto.
-                "trust": meta.get("trust") or _confianza(fuente),
-                "injection_flag": bool(meta.get("injection_flag", False)),
-                "match": (
-                    "ambos" if cid in en_vector and cid in en_lexico
-                    else "lexico" if cid in en_lexico else "vector"
-                ),
-            })
+            salida.append(
+                {
+                    "id": cid,
+                    "text": textos.get(cid, "")[:500],
+                    "source": fuente,
+                    "line": meta.get("line", 0),
+                    "file_type": meta.get("file_type", "?"),
+                    "section_type": meta.get("section_type", "?"),
+                    "score": round(fusion[cid], 5) if fusion else (similitud or 0.0),
+                    "similarity": similitud,
+                    # `_confianza(fuente)` como respaldo: un índice construido
+                    # antes de que existiera este campo no lo trae en sus
+                    # metadatos, y ahí adivinarlo por el origen es exacto.
+                    "trust": meta.get("trust") or _confianza(fuente),
+                    "injection_flag": bool(meta.get("injection_flag", False)),
+                    "match": ("ambos" if cid in en_vector and cid in en_lexico else "lexico" if cid in en_lexico else "vector"),
+                }
+            )
             if len(salida) >= top_k:
                 break
 
@@ -1148,14 +1140,10 @@ class RagTool:
                 huella_por_origen[origen] = (meta or {}).get("file_hash", "")
 
         vivos = {origen: RagTool._huella(texto) for origen, texto, _ in RagTool._documentos(root)}
-        desfasados = sorted(
-            o for o, h in vivos.items() if o in huella_por_origen and huella_por_origen[o] != h
-        )
+        desfasados = sorted(o for o, h in vivos.items() if o in huella_por_origen and huella_por_origen[o] != h)
         nuevos = sorted(o for o in vivos if o not in huella_por_origen)
         # Las URLs no vienen de disco: no estar en `vivos` es su estado normal.
-        borrados = sorted(
-            o for o in huella_por_origen if o not in vivos and not o.startswith("url:")
-        )
+        borrados = sorted(o for o in huella_por_origen if o not in vivos and not o.startswith("url:"))
 
         return {
             "available": True,

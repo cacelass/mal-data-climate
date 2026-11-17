@@ -2,6 +2,7 @@
 test_paths.py — Tests para mal_data_climate/utils/paths.py
 Común a todos los ml_type.
 """
+
 from pathlib import Path
 from mal_data_climate.utils import paths
 
@@ -21,12 +22,7 @@ def test_all_path_constants_are_path_objects():
     ]
     for name in expected:
         assert hasattr(paths, name), f"Falta la constante: {name}"
-        assert isinstance(getattr(paths, name), Path), (
-            f"{name} debe ser Path, no {type(getattr(paths, name))}"
-        )
-
-
-
+        assert isinstance(getattr(paths, name), Path), f"{name} debe ser Path, no {type(getattr(paths, name))}"
 
 
 def test_project_dir_contains_pyproject(tmp_path, monkeypatch):
@@ -39,22 +35,21 @@ def test_project_dir_contains_pyproject(tmp_path, monkeypatch):
 
     # Reemplazar PROJECT_DIR en el módulo para este test
     monkeypatch.setattr(paths, "PROJECT_DIR", fake_root)
-    new_data     = fake_root / "data"
-    new_raw      = new_data  / "raw"
-    new_interim  = new_data  / "interim"
-    new_proc     = new_data  / "processed"
-    new_models   = fake_root / "models"
+    new_data = fake_root / "data"
+    new_raw = new_data / "raw"
+    new_interim = new_data / "interim"
+    new_proc = new_data / "processed"
+    new_models = fake_root / "models"
     new_artifacts = new_models / "artifacts"
-    new_figures  = fake_root / "reports" / "figures"
+    new_figures = fake_root / "reports" / "figures"
 
-    monkeypatch.setattr(paths, "DATA_DIR",            new_data)
-    monkeypatch.setattr(paths, "RAW_DATA_DIR",        new_raw)
-    monkeypatch.setattr(paths, "INTERIM_DATA_DIR",    new_interim)
-    monkeypatch.setattr(paths, "PROCESSED_DATA_DIR",  new_proc)
-    monkeypatch.setattr(paths, "MODELS_DIR",          new_models)
-    monkeypatch.setattr(paths, "ARTIFACTS_DIR",       new_artifacts)
-    monkeypatch.setattr(paths, "FIGURES_DIR",         new_figures)
-
+    monkeypatch.setattr(paths, "DATA_DIR", new_data)
+    monkeypatch.setattr(paths, "RAW_DATA_DIR", new_raw)
+    monkeypatch.setattr(paths, "INTERIM_DATA_DIR", new_interim)
+    monkeypatch.setattr(paths, "PROCESSED_DATA_DIR", new_proc)
+    monkeypatch.setattr(paths, "MODELS_DIR", new_models)
+    monkeypatch.setattr(paths, "ARTIFACTS_DIR", new_artifacts)
+    monkeypatch.setattr(paths, "FIGURES_DIR", new_figures)
 
     # ensure_dirs() se autoejecuta al importar el módulo y se guarda contra
     # repeticiones; hay que rearmarlo para que actúe sobre las rutas falsas.

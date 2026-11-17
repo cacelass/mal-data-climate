@@ -193,6 +193,7 @@ def validate_gherkin(text: str) -> list[str]:
         problems.append("ningún escenario tiene pasos Given/When/Then")
     return problems
 
+
 CURRENT_TEMPLATE = """# Tarea actual
 
 **Feature:** {fid}
@@ -250,15 +251,23 @@ _(qué impide avanzar y qué se necesita para desbloquearlo — vacío si nada)_
 class HarnessAgent(BaseAgent):
     name = "harness"
     description = (
-        "Dueño del arnés: lee y actualiza harness/featureslist.json y harness/progress/, y "
-        "ejecuta la puerta init.sh. No cierra una feature si la puerta no pasa."
+        "Dueño del arnés: lee y actualiza harness/featureslist.json y harness/progress/, y ejecuta la puerta init.sh. No cierra una feature si la puerta no pasa."
     )
     # Ojo: "feature"/"features" NO van aquí — son del agente `data`
     # (feature engineering). Un keyword, un dueño.
     capabilities = [
-        "arnes", "arnés", "harness", "backlog",
-        "tarea pendiente", "siguiente tarea", "progreso", "progress",
-        "criterios de aceptacion", "criterios de aceptación", "puerta", "gate",
+        "arnes",
+        "arnés",
+        "harness",
+        "backlog",
+        "tarea pendiente",
+        "siguiente tarea",
+        "progreso",
+        "progress",
+        "criterios de aceptacion",
+        "criterios de aceptación",
+        "puerta",
+        "gate",
     ]
 
     def actions(self) -> dict:
@@ -323,9 +332,7 @@ class HarnessAgent(BaseAgent):
         return doc, ""
 
     def _save(self, doc: dict) -> None:
-        self._backlog_file.write_text(
-            json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        self._backlog_file.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     @staticmethod
     def _find(doc: dict, feature_id: str) -> dict | None:
@@ -376,12 +383,7 @@ class HarnessAgent(BaseAgent):
         mismo peso, manda el orden del backlog.
         """
         done = {f["id"] for f in doc["features"] if f.get("status") == "done"}
-        candidatos = [
-            f
-            for f in doc["features"]
-            if f.get("status") == "pending"
-            and all(dep in done for dep in f.get("depends_on", []))
-        ]
+        candidatos = [f for f in doc["features"] if f.get("status") == "pending" and all(dep in done for dep in f.get("depends_on", []))]
         peso = HarnessAgent._peso_dependientes(doc)
         return sorted(candidatos, key=lambda f: -peso.get(f.get("id", ""), 0))
 
@@ -403,10 +405,7 @@ class HarnessAgent(BaseAgent):
         running = [f["id"] for f in features if f.get("status") == "in_progress"]
         warnings = []
         if len(running) > 1:
-            warnings.append(
-                f"{len(running)} features in_progress a la vez ({', '.join(running)}). "
-                f"El arnés espera una: cierra o bloquea las demás."
-            )
+            warnings.append(f"{len(running)} features in_progress a la vez ({', '.join(running)}). El arnés espera una: cierra o bloquea las demás.")
 
         eligible = self._eligible(doc)
         return AgentResult(
@@ -414,19 +413,14 @@ class HarnessAgent(BaseAgent):
             agent=self.name,
             action="status",
             message=(
-                f"{len(features)} features · {counts['pending']} pending · "
-                f"{counts['in_progress']} in_progress · {counts['done']} done · "
-                f"{counts['blocked']} blocked"
+                f"{len(features)} features · {counts['pending']} pending · {counts['in_progress']} in_progress · {counts['done']} done · {counts['blocked']} blocked"
             ),
             data={
                 "counts": counts,
                 "in_progress": running,
                 "eligible": [f["id"] for f in eligible],
                 "prioridad": self._peso_dependientes(doc),
-                "features": [
-                    {"id": f.get("id"), "title": f.get("title"), "status": f.get("status")}
-                    for f in features
-                ],
+                "features": [{"id": f.get("id"), "title": f.get("title"), "status": f.get("status")} for f in features],
             },
             warnings=warnings,
         )
@@ -441,7 +435,9 @@ class HarnessAgent(BaseAgent):
         if running:
             feat = running[0]
             return AgentResult(
-                success=True, agent=self.name, action="next",
+                success=True,
+                agent=self.name,
+                action="next",
                 message=f"Retoma {feat['id']} — {feat['title']} (ya estaba in_progress).",
                 data=feat,
             )
@@ -454,12 +450,13 @@ class HarnessAgent(BaseAgent):
             if pending:
                 return self._fail(
                     "next",
-                    "Hay features pendientes pero ninguna tiene sus dependencias en done. "
-                    "Revisa depends_on o desbloquea lo que falte.",
+                    "Hay features pendientes pero ninguna tiene sus dependencias en done. Revisa depends_on o desbloquea lo que falte.",
                     data={"pending": pending, "blocked": blocked},
                 )
             return AgentResult(
-                success=True, agent=self.name, action="next",
+                success=True,
+                agent=self.name,
+                action="next",
                 message="Sin trabajo pendiente: el backlog está cerrado.",
                 data={"blocked": blocked},
             )
@@ -471,22 +468,24 @@ class HarnessAgent(BaseAgent):
         scope = next((f for f in eligible if f.get("id") == "SCOPE-001"), None)
         if scope is not None and not (self.ctx.root / "references" / "00-objetivo.md").exists():
             return AgentResult(
-                success=True, agent=self.name, action="next",
+                success=True,
+                agent=self.name,
+                action="next",
                 message=(
                     f"Siguiente: {scope['id']} — {scope['title']}. Este proyecto no tiene spec todavía: "
                     "ejecuta `run plan scope` para la entrevista de arranque que escribe "
                     "references/00-objetivo.md y siembra el backlog en orden lógico."
                 ),
-                data={**scope, "sugerencia": "plan scope",
-                      "motivo": "sin references/00-objetivo.md (proyecto recién generado)"},
+                data={**scope, "sugerencia": "plan scope", "motivo": "sin references/00-objetivo.md (proyecto recién generado)"},
             )
 
         feat = eligible[0]
         return AgentResult(
-            success=True, agent=self.name, action="next",
+            success=True,
+            agent=self.name,
+            action="next",
             message=f"Siguiente: {feat['id']} — {feat['title']}",
-            data={**feat, "antecedentes": self._antecedentes(feat),
-                  "prioridad": peso.get(feat.get("id", ""), 0)},
+            data={**feat, "antecedentes": self._antecedentes(feat), "prioridad": peso.get(feat.get("id", ""), 0)},
         )
 
     def _antecedentes(self, feat: dict) -> list[dict]:
@@ -510,9 +509,7 @@ class HarnessAgent(BaseAgent):
             consulta = f"{feat.get('title', '')} {feat.get('description', '')}".strip()
             if not consulta:
                 return []
-            hits = RagTool.search(
-                self.ctx.root, consulta, top_k=3, source="harness/progress/", max_per_source=1
-            )
+            hits = RagTool.search(self.ctx.root, consulta, top_k=3, source="harness/progress/", max_per_source=1)
         except Exception:  # noqa: BLE001 — una pista de más no puede tumbar `next`
             return []
 
@@ -571,8 +568,7 @@ class HarnessAgent(BaseAgent):
     def start(self, *, id: str = "", owner: str = "implementer") -> AgentResult:
         """Abre una feature: status in_progress y harness/progress/current.md rellenado."""
         if not id:
-            return self._fail("start", "Falta el id de la feature.",
-                              needs=["¿Qué feature abro? Usa el id de featureslist.json (ej. DATA-001)."])
+            return self._fail("start", "Falta el id de la feature.", needs=["¿Qué feature abro? Usa el id de featureslist.json (ej. DATA-001)."])
 
         doc, error = self._load()
         if doc is None:
@@ -626,7 +622,9 @@ class HarnessAgent(BaseAgent):
         )
 
         return AgentResult(
-            success=True, agent=self.name, action="start",
+            success=True,
+            agent=self.name,
+            action="start",
             message=f"{id} abierta (in_progress) y volcada en harness/progress/current.md.",
             data={"id": id, "criteria": feat.get("acceptance_criteria", [])},
         )
@@ -659,14 +657,12 @@ class HarnessAgent(BaseAgent):
         if feat.get("status") != "in_progress":
             return self._fail(
                 "claim",
-                f"'{id}' no está in_progress (está en '{feat.get('status')}'). "
-                f"Abre la feature con `harness start` (o `approve`) antes de reclamar ficheros.",
+                f"'{id}' no está in_progress (está en '{feat.get('status')}'). Abre la feature con `harness start` (o `approve`) antes de reclamar ficheros.",
             )
 
         reclamados = [f.strip() for f in files.split(";") if f.strip()]
         if not reclamados:
-            return self._fail("claim", "La lista de ficheros va vacía.",
-                              needs=["Pasa al menos un fichero en --files, separados por ';'."])
+            return self._fail("claim", "La lista de ficheros va vacía.", needs=["Pasa al menos un fichero en --files, separados por ';'."])
 
         conflictos = []
         for otra in doc["features"]:
@@ -683,10 +679,7 @@ class HarnessAgent(BaseAgent):
                 "claim",
                 f"No se reclama para '{id}': {', '.join(conflictos)}",
                 data={"conflictos": conflictos},
-                needs=[
-                    f"Elige otra feature o coordina: {', '.join(c.split(' → ')[0] for c in conflictos)} "
-                    f"ya toca esos ficheros."
-                ],
+                needs=[f"Elige otra feature o coordina: {', '.join(c.split(' → ')[0] for c in conflictos)} ya toca esos ficheros."],
             )
 
         reclamados_previos = feat.setdefault("touched_files", [])
@@ -696,7 +689,9 @@ class HarnessAgent(BaseAgent):
         self._save(doc)
 
         return AgentResult(
-            success=True, agent=self.name, action="claim",
+            success=True,
+            agent=self.name,
+            action="claim",
             message=f"{id} reclama {len(reclamados_previos)} fichero(s): {', '.join(reclamados_previos)}.",
             data={"id": id, "touched_files": reclamados_previos},
         )
@@ -704,8 +699,7 @@ class HarnessAgent(BaseAgent):
     def release(self, *, id: str = "") -> AgentResult:
         """Libera los ficheros reclamados por una feature (touched_files → [])."""
         if not id:
-            return self._fail("release", "Falta el id de la feature.",
-                              needs=["¿Qué feature libera sus ficheros? Usa su id de featureslist.json."])
+            return self._fail("release", "Falta el id de la feature.", needs=["¿Qué feature libera sus ficheros? Usa su id de featureslist.json."])
 
         doc, error = self._load()
         if doc is None:
@@ -718,7 +712,9 @@ class HarnessAgent(BaseAgent):
         previos = list(feat.get("touched_files", []))
         if not previos:
             return AgentResult(
-                success=True, agent=self.name, action="release",
+                success=True,
+                agent=self.name,
+                action="release",
                 message=f"{id} no tenía ficheros reclamados.",
                 data={"id": id, "touched_files": []},
             )
@@ -726,7 +722,9 @@ class HarnessAgent(BaseAgent):
         feat["touched_files"] = []
         self._save(doc)
         return AgentResult(
-            success=True, agent=self.name, action="release",
+            success=True,
+            agent=self.name,
+            action="release",
             message=f"{id} liberó {len(previos)} fichero(s): {', '.join(previos)}.",
             data={"id": id, "released": previos, "touched_files": []},
         )
@@ -743,8 +741,7 @@ class HarnessAgent(BaseAgent):
         JSON — igual que `harness/progress/` lo es del progreso.
         """
         if not id:
-            return self._fail("write_feature", "Falta el id de la feature.",
-                              needs=["¿Qué feature documento? Usa el id de featureslist.json."])
+            return self._fail("write_feature", "Falta el id de la feature.", needs=["¿Qué feature documento? Usa el id de featureslist.json."])
 
         doc, error = self._load()
         if doc is None:
@@ -768,16 +765,13 @@ class HarnessAgent(BaseAgent):
         self._save(doc)
 
         return AgentResult(
-            success=True, agent=self.name, action="write_feature",
-            message=f"Contrato Gherkin escrito en features/{id}.feature "
-                    f"({feat.get('status')} → spec_ready).",
-            data={"path": str(path.relative_to(self.ctx.root)),
-                  "scenarios": gherkin.count("Scenario:"),
-                  "draft": not bool(content.strip())},
+            success=True,
+            agent=self.name,
+            action="write_feature",
+            message=f"Contrato Gherkin escrito en features/{id}.feature ({feat.get('status')} → spec_ready).",
+            data={"path": str(path.relative_to(self.ctx.root)), "scenarios": gherkin.count("Scenario:"), "draft": not bool(content.strip())},
             warnings=(
-                ["Borrador generado desde acceptance_criteria: revisa que los "
-                 "escenarios capturen los casos límite antes de aprobar."]
-                if not content.strip() else []
+                ["Borrador generado desde acceptance_criteria: revisa que los escenarios capturen los casos límite antes de aprobar."] if not content.strip() else []
             ),
         )
 
@@ -801,8 +795,7 @@ class HarnessAgent(BaseAgent):
         esto es un paso explícito, no algo que el líder decide solo.
         """
         if not id:
-            return self._fail("approve", "Falta el id de la feature.",
-                              needs=["¿Qué feature apruebas? Usa el id de featureslist.json."])
+            return self._fail("approve", "Falta el id de la feature.", needs=["¿Qué feature apruebas? Usa el id de featureslist.json."])
 
         doc, error = self._load()
         if doc is None:
@@ -814,8 +807,7 @@ class HarnessAgent(BaseAgent):
         if feat.get("status") != "spec_ready":
             return self._fail(
                 "approve",
-                f"'{id}' no está en spec_ready (está en '{feat.get('status')}'). "
-                f"Escribe primero el contrato con `harness write_feature`.",
+                f"'{id}' no está en spec_ready (está en '{feat.get('status')}'). Escribe primero el contrato con `harness write_feature`.",
             )
 
         feature_file = self._features_dir / f"{id}.feature"
@@ -842,15 +834,16 @@ class HarnessAgent(BaseAgent):
                 owner=owner,
                 description=feat.get("description", ""),
                 criteria=criteria or "_(sin criterios definidos)_",
-                log="Spec aprobada por el humano; contrato en "
-                    f"features/{id}.feature.",
+                log=f"Spec aprobada por el humano; contrato en features/{id}.feature.",
                 blockers="_(ninguno)_",
             ),
             encoding="utf-8",
         )
 
         return AgentResult(
-            success=True, agent=self.name, action="approve",
+            success=True,
+            agent=self.name,
+            action="approve",
             message=f"Spec de {id} aprobada e in_progress. Implementa contra features/{id}.feature.",
             data={"id": id, "path": str(feature_file.relative_to(self.ctx.root))},
         )
@@ -880,17 +873,12 @@ class HarnessAgent(BaseAgent):
             success=bool(report.get("ready")),
             agent=self.name,
             action="gate",
-            message=(
-                "ENTORNO LISTO — se puede trabajar."
-                if report.get("ready")
-                else f"ENTORNO BLOQUEADO — {len(failed)} check(s) fallando."
-            ),
+            message=("ENTORNO LISTO — se puede trabajar." if report.get("ready") else f"ENTORNO BLOQUEADO — {len(failed)} check(s) fallando."),
             data=report,
             warnings=[f"{c['check']}: {c['detail']}" for c in failed],
         )
 
-    def finish(self, *, id: str = "", evidence: str = "", changes: str = "",
-               decisions: str = "", pending: str = "", certainty: float | None = None) -> AgentResult:
+    def finish(self, *, id: str = "", evidence: str = "", changes: str = "", decisions: str = "", pending: str = "", certainty: float | None = None) -> AgentResult:
         """
         Cierra una feature aplicando la rúbrica de la puerta (`agents/rubric.py`,
         GATE-1..4) en código. REHÚSA si init.sh no pasa en verde, si la evidencia
@@ -905,8 +893,7 @@ class HarnessAgent(BaseAgent):
         seguridad no se cierra por la vía fácil.
         """
         if not id:
-            return self._fail("finish", "Falta el id de la feature.",
-                              needs=["¿Qué feature cierro? Usa su id de featureslist.json."])
+            return self._fail("finish", "Falta el id de la feature.", needs=["¿Qué feature cierro? Usa su id de featureslist.json."])
 
         doc, error = self._load()
         if doc is None:
@@ -931,10 +918,7 @@ class HarnessAgent(BaseAgent):
             return self._fail(
                 "finish",
                 f"'{id}' no se cierra sin evidencia.",
-                needs=[
-                    "Pega la salida real del comando que demuestra cada criterio "
-                    "(pytest, make check, ./init.sh). Una afirmación no es evidencia."
-                ],
+                needs=["Pega la salida real del comando que demuestra cada criterio (pytest, make check, ./init.sh). Una afirmación no es evidencia."],
             )
 
         if not _evidencia_plausible(evidence):
@@ -956,8 +940,7 @@ class HarnessAgent(BaseAgent):
         if _es_rechazo(ultimo_veredicto or ""):
             return self._fail(
                 "finish",
-                f"'{id}' no se cierra: el último veredicto del reviewer es rechazo "
-                f"(rúbrica GATE-3).",
+                f"'{id}' no se cierra: el último veredicto del reviewer es rechazo (rúbrica GATE-3).",
                 needs=[
                     f"Reabre el bucle implementer ↔ reviewer: lee "
                     f"harness/progress/reviewer-{id}.md, arregla lo que bloquea y "
@@ -989,9 +972,7 @@ class HarnessAgent(BaseAgent):
         self._save(doc)
 
         gate_line = gate.data.get("checks", []) if isinstance(gate.data, dict) else []
-        pytest_line = next(
-            (c["detail"] for c in gate_line if c.get("check") == "pytest"), "init.sh en verde"
-        )
+        pytest_line = next((c["detail"] for c in gate_line if c.get("check") == "pytest"), "init.sh en verde")
 
         # Traza de la revisión en el histórico: veredicto + certeza usadas al
         # cerrar, para que un humano pueda auditar el cierre a posteriori sin
@@ -1021,11 +1002,11 @@ class HarnessAgent(BaseAgent):
         self._current_file.write_text(IDLE_CURRENT, encoding="utf-8")
 
         return AgentResult(
-            success=True, agent=self.name, action="finish",
+            success=True,
+            agent=self.name,
+            action="finish",
             message=f"{id} cerrada. Histórico actualizado y current.md en idle.",
-            data={"id": id, "closed": feat["closed"],
-                  "criterios_puerta": [cid for cid, _ in CRITERIOS_PUERTA],
-                  "revision": revision},
+            data={"id": id, "closed": feat["closed"], "criterios_puerta": [cid for cid, _ in CRITERIOS_PUERTA], "revision": revision},
         )
 
     def block(self, *, id: str = "", reason: str = "") -> AgentResult:
@@ -1053,14 +1034,14 @@ class HarnessAgent(BaseAgent):
         feat["touched_files"] = []
         self._save(doc)
         return AgentResult(
-            success=True, agent=self.name, action="block",
+            success=True,
+            agent=self.name,
+            action="block",
             message=f"{id} bloqueada: {reason}",
             data={"id": id, "reason": reason},
         )
 
-    def record(self, *, agent: str = "", id: str = "", content: str = "",
-               verdict: str = "ok", certainty: float | None = None,
-               packet: str = "") -> AgentResult:
+    def record(self, *, agent: str = "", id: str = "", content: str = "", verdict: str = "ok", certainty: float | None = None, packet: str = "") -> AgentResult:
         """Guarda el informe de un subagente en harness/progress/<agente>-<ID>.md."""
         if not agent or not id or not content:
             missing = []
@@ -1077,8 +1058,7 @@ class HarnessAgent(BaseAgent):
         if packet:
             packet_doc, error = _validar_packet(packet)
             if packet_doc is None:
-                return self._fail("record", f"packet inválido: {error}",
-                                  needs=["Envía el packet como JSON §1 (E/S/R/Δ/μ), o usa solo --content."])
+                return self._fail("record", f"packet inválido: {error}", needs=["Envía el packet como JSON §1 (E/S/R/Δ/μ), o usa solo --content."])
             if certainty is None and "cert" in packet_doc["μ"]:
                 certainty = float(packet_doc["μ"]["cert"])
         elif content.strip():
@@ -1088,11 +1068,7 @@ class HarnessAgent(BaseAgent):
 
         self._progress_dir.mkdir(parents=True, exist_ok=True)
         path = self._progress_dir / f"{agent}-{id}.md"
-        header = (
-            f"# {agent} · {id}\n\n"
-            f"- **Fecha:** {date.today().isoformat()}\n"
-            f"- **Veredicto:** {verdict}\n"
-        )
+        header = f"# {agent} · {id}\n\n- **Fecha:** {date.today().isoformat()}\n- **Veredicto:** {verdict}\n"
         if certainty is not None:
             header += f"- **Certeza:** {min(max(certainty, 0.0), 1.0):.2f}\n"
         header += "\n"
@@ -1117,17 +1093,14 @@ class HarnessAgent(BaseAgent):
                 feat["review_rounds"] = rounds
                 if rounds >= MAX_REVIEW_ROUNDS:
                     feat["status"] = "blocked"
-                    feat["blocked_reason"] = (
-                        f"El reviewer rechazó {rounds} veces seguidas: el bucle se agotó."
-                    )
+                    feat["blocked_reason"] = f"El reviewer rechazó {rounds} veces seguidas: el bucle se agotó."
                 self._save(doc)
 
                 if rounds >= MAX_REVIEW_ROUNDS:
                     return self._fail(
                         "record",
                         f"Informe guardado, pero '{id}' se bloquea: {rounds} rechazos seguidos.",
-                        data={"path": str(path.relative_to(self.ctx.root)),
-                              "verdict": verdict, "review_rounds": rounds},
+                        data={"path": str(path.relative_to(self.ctx.root)), "verdict": verdict, "review_rounds": rounds},
                         needs=[
                             f"El reviewer ha rechazado '{id}' {rounds} veces. Repetir la misma "
                             f"iteración no lo va a arreglar: lee harness/progress/reviewer-{id}.md y "
@@ -1137,21 +1110,15 @@ class HarnessAgent(BaseAgent):
                     )
 
         return AgentResult(
-            success=True, agent=self.name, action="record",
-            message=(
-                f"Informe guardado en harness/progress/{path.name}"
-                + (f" · ronda de revisión {rounds}/{MAX_REVIEW_ROUNDS}" if rounds else "")
-            ),
-            warnings=(
-                [f"Van {rounds} rechazos de {MAX_REVIEW_ROUNDS}: a la siguiente se bloquea."]
-                if rounds and rounds == MAX_REVIEW_ROUNDS - 1 else []
-            ),
-            data={"path": str(path.relative_to(self.ctx.root)), "verdict": verdict,
-                  "review_rounds": rounds},
+            success=True,
+            agent=self.name,
+            action="record",
+            message=(f"Informe guardado en harness/progress/{path.name}" + (f" · ronda de revisión {rounds}/{MAX_REVIEW_ROUNDS}" if rounds else "")),
+            warnings=([f"Van {rounds} rechazos de {MAX_REVIEW_ROUNDS}: a la siguiente se bloquea."] if rounds and rounds == MAX_REVIEW_ROUNDS - 1 else []),
+            data={"path": str(path.relative_to(self.ctx.root)), "verdict": verdict, "review_rounds": rounds},
         )
 
-    def add(self, *, id: str = "", title: str = "", description: str = "",
-            criteria: str = "", depends_on: str = "") -> AgentResult:
+    def add(self, *, id: str = "", title: str = "", description: str = "", criteria: str = "", depends_on: str = "") -> AgentResult:
         """Añade una feature al backlog. `criteria` y `depends_on` van separados por `;`."""
         missing = []
         if not id:
@@ -1185,7 +1152,9 @@ class HarnessAgent(BaseAgent):
         doc["features"].append(feature)
         self._save(doc)
         return AgentResult(
-            success=True, agent=self.name, action="add",
+            success=True,
+            agent=self.name,
+            action="add",
             message=f"{id} añadida al backlog ({len(feature['acceptance_criteria'])} criterios).",
             data=feature,
         )

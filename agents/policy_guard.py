@@ -52,10 +52,20 @@ BLOQUEAR = 2
 #: secretos «probablemente»: es que si acaban en la ventana del modelo, ya
 #: están fuera de tu control y no hay vuelta atrás.
 _RUTAS_PROHIBIDAS = (
-    ".env", ".env.local", ".env.production",
-    "id_rsa", "id_ed25519", ".netrc", ".pgpass", "credentials",
-    ".aws/", ".ssh/", ".gnupg/", ".docker/config.json",
-    "kubeconfig", ".kube/config",
+    ".env",
+    ".env.local",
+    ".env.production",
+    "id_rsa",
+    "id_ed25519",
+    ".netrc",
+    ".pgpass",
+    "credentials",
+    ".aws/",
+    ".ssh/",
+    ".gnupg/",
+    ".docker/config.json",
+    "kubeconfig",
+    ".kube/config",
 )
 
 #: Sufijos de material criptográfico.
@@ -68,26 +78,16 @@ _EXCEPCIONES = (".env.example", ".env.template", ".env.sample")
 #: Comandos que no se deshacen o que sacan datos de la máquina. Cada patrón
 #: está aquí por un motivo concreto, no por sonar peligroso.
 _COMANDOS_BLOQUEADOS: tuple[tuple[str, str], ...] = (
-    (r"\brm\s+(-[a-zA-Z]*\s+)*-?[a-zA-Z]*[rf][a-zA-Z]*\s+(/|~|\$HOME)(\s|$)",
-     "borrado recursivo fuera del proyecto"),
-    (r"\bgit\s+push\b",
-     "el push es siempre una decisión del humano (ver AGENTS.md)"),
-    (r"\bgit\s+(reset\s+--hard|clean\s+-[a-zA-Z]*f)",
-     "descarta trabajo sin posibilidad de recuperarlo"),
-    (r"\bgit\s+(push\s+.*--force|.*\s--force-with-lease)",
-     "reescribe historial publicado"),
-    (r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba)?sh",
-     "descargar y ejecutar en un solo paso: no hay forma de revisar qué se ejecuta"),
-    (r"\bsudo\b",
-     "elevar privilegios queda fuera de lo que un agente decide"),
-    (r"\bmkfs(\.|\s)|\bdd\s+if=.*of=/dev/",
-     "escritura directa sobre dispositivos"),
-    (r"\bchmod\s+(-R\s+)?777\b",
-     "permisos abiertos a todo el mundo"),
-    (r":\(\)\s*\{.*\};\s*:",
-     "fork bomb"),
-    (r"\bhistory\s+-c\b|>\s*~/\.bash_history",
-     "borrar el rastro de lo ejecutado"),
+    (r"\brm\s+(-[a-zA-Z]*\s+)*-?[a-zA-Z]*[rf][a-zA-Z]*\s+(/|~|\$HOME)(\s|$)", "borrado recursivo fuera del proyecto"),
+    (r"\bgit\s+push\b", "el push es siempre una decisión del humano (ver AGENTS.md)"),
+    (r"\bgit\s+(reset\s+--hard|clean\s+-[a-zA-Z]*f)", "descarta trabajo sin posibilidad de recuperarlo"),
+    (r"\bgit\s+(push\s+.*--force|.*\s--force-with-lease)", "reescribe historial publicado"),
+    (r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba)?sh", "descargar y ejecutar en un solo paso: no hay forma de revisar qué se ejecuta"),
+    (r"\bsudo\b", "elevar privilegios queda fuera de lo que un agente decide"),
+    (r"\bmkfs(\.|\s)|\bdd\s+if=.*of=/dev/", "escritura directa sobre dispositivos"),
+    (r"\bchmod\s+(-R\s+)?777\b", "permisos abiertos a todo el mundo"),
+    (r":\(\)\s*\{.*\};\s*:", "fork bomb"),
+    (r"\bhistory\s+-c\b|>\s*~/\.bash_history", "borrar el rastro de lo ejecutado"),
 )
 
 _HERRAMIENTAS_DE_FICHERO = {"Read", "Write", "Edit", "NotebookEdit"}
@@ -161,16 +161,9 @@ def evaluar(evento: dict, raiz: Path | None = None) -> tuple[int, str]:
         ruta = str(entrada.get("file_path") or entrada.get("notebook_path") or "")
         motivo = _es_ruta_prohibida(ruta)
         if motivo:
-            return BLOQUEAR, (
-                f"Bloqueado por la política del proyecto: {motivo}. "
-                f"Si necesitas su contenido, pide al humano el valor concreto — "
-                f"no leas el fichero."
-            )
+            return BLOQUEAR, (f"Bloqueado por la política del proyecto: {motivo}. Si necesitas su contenido, pide al humano el valor concreto — no leas el fichero.")
         if herramienta != "Read" and _fuera_del_proyecto(ruta, raiz):
-            return BLOQUEAR, (
-                f"Bloqueado: '{ruta}' queda fuera de la raíz del proyecto "
-                f"({raiz}). Los agentes escriben dentro del proyecto."
-            )
+            return BLOQUEAR, (f"Bloqueado: '{ruta}' queda fuera de la raíz del proyecto ({raiz}). Los agentes escriben dentro del proyecto.")
 
     # Un servidor MCP es código de terceros al que el modelo le pasa
     # argumentos. No se sabe qué herramientas expone ni cómo se llaman sus
@@ -180,27 +173,18 @@ def evaluar(evento: dict, raiz: Path | None = None) -> tuple[int, str]:
         for valor in _valores_de_texto(entrada):
             motivo = _es_ruta_prohibida(valor)
             if motivo:
-                return BLOQUEAR, (
-                    f"Bloqueado por la política del proyecto: {motivo}. "
-                    f"La llamada a '{herramienta}' referencia '{valor}'."
-                )
+                return BLOQUEAR, (f"Bloqueado por la política del proyecto: {motivo}. La llamada a '{herramienta}' referencia '{valor}'.")
 
     if herramienta in _HERRAMIENTAS_DE_SHELL:
         comando = str(entrada.get("command") or "")
         motivo = _revisar_comando(comando)
         if motivo:
-            return BLOQUEAR, (
-                f"Bloqueado por la política del proyecto: {motivo}. "
-                f"Comando: {comando[:200]}"
-            )
+            return BLOQUEAR, (f"Bloqueado por la política del proyecto: {motivo}. Comando: {comando[:200]}")
         # Un comando de shell también puede leer un fichero prohibido.
         for token in re.findall(r"[\w./~-]+", comando):
             prohibido = _es_ruta_prohibida(token)
             if prohibido:
-                return BLOQUEAR, (
-                    f"Bloqueado por la política del proyecto: {prohibido}. "
-                    f"El comando referencia '{token}'."
-                )
+                return BLOQUEAR, (f"Bloqueado por la política del proyecto: {prohibido}. El comando referencia '{token}'.")
 
     return PERMITIR, ""
 

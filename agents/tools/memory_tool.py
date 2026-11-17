@@ -48,8 +48,7 @@ class MemoryTool:
     # -- CRUD -----------------------------------------------------------------
 
     @staticmethod
-    def write(workspace_dir: str | Path, kind: str, key: str, value: Any, *,
-              ttl: int | None = None, scope: str = DEFAULT_SCOPE) -> dict:
+    def write(workspace_dir: str | Path, kind: str, key: str, value: Any, *, ttl: int | None = None, scope: str = DEFAULT_SCOPE) -> dict:
         kind = _normalize_kind(kind)
         if scope not in VALID_SCOPES:
             raise ValueError(f"Alcance inválido '{scope}' — usa global o per-proyecto.")
@@ -72,8 +71,7 @@ class MemoryTool:
         return entry
 
     @staticmethod
-    def edit(workspace_dir: str | Path, key: str, *,
-             value: Any = None, scope: str | None = None, ttl: int | None = None) -> dict | None:
+    def edit(workspace_dir: str | Path, key: str, *, value: Any = None, scope: str | None = None, ttl: int | None = None) -> dict | None:
         """Actualiza value/scope/ttl de una entrada por su key.
 
         ``ttl <= 0`` invalida la entrada: se borra (ya no es utilizable, no
@@ -129,8 +127,7 @@ class MemoryTool:
         return False
 
     @staticmethod
-    def search(workspace_dir: str | Path, *, kind: str | None = None, query: str | None = None,
-               scope: str | None = None, limit: int = 20) -> list[dict]:
+    def search(workspace_dir: str | Path, *, kind: str | None = None, query: str | None = None, scope: str | None = None, limit: int = 20) -> list[dict]:
         bank = _load_bank(workspace_dir)
         results = []
         kinds = [kind] if kind else list(bank)
@@ -251,6 +248,7 @@ class MemoryTool:
 
 
 # -- Internal helpers ---------------------------------------------------------
+
 
 def _normalize_kind(kind: str) -> str:
     kind = kind.strip().lower()

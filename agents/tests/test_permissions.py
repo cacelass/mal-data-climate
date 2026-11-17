@@ -75,9 +75,7 @@ def test_toda_critica_tiene_objetivo_declarado():
     debe existir ninguna así en los contratos."""
     for agente, contrato in CONTRACTS.items():
         for accion in contrato.critical:
-            assert permissions.objetivo_confirmacion(agente, accion) is not None, (
-                f"({agente}, {accion}) es crítica pero no tiene objetivo de confirmación"
-            )
+            assert permissions.objetivo_confirmacion(agente, accion) is not None, f"({agente}, {accion}) es crítica pero no tiene objetivo de confirmación"
 
 
 def test_critica_es_subconjunto_de_destructiva():
@@ -100,7 +98,9 @@ def test_la_variable_de_entorno_desactiva_tambien_la_escalera(monkeypatch):
 def test_run_no_ejecuta_una_accion_destructiva_sin_confirmar(context):
     """El commit NO debe llegar a git: se corta antes de invocar el método."""
     resultado = GitAgent(context=context).run(
-        "commit_feature", id="X-001", title="algo",
+        "commit_feature",
+        id="X-001",
+        title="algo",
     )
     assert not resultado.success
     assert resultado.needs, "debe devolver la pregunta, no un error mudo"
@@ -125,6 +125,7 @@ def test_run_deja_pasar_con_confirm(context, monkeypatch):
     def falso_commit_feature(**kwargs):
         llamadas.update(kwargs)
         from agents.core.base_agent import AgentResult
+
         return AgentResult(True, "git", "commit_feature", "simulado")
 
     agente = GitAgent(context=context)
@@ -182,8 +183,7 @@ def test_run_critica_con_yes_sin_nombre_no_ejecuta(context):
 
 def test_run_critica_con_nombre_correcto_ejecuta(context):
     agente, llamadas = _agente_fake(context)
-    resultado = agente.run("tag_release", version="1.0.0", confirm=True,
-                           confirm_string="1.0.0")
+    resultado = agente.run("tag_release", version="1.0.0", confirm=True, confirm_string="1.0.0")
     assert resultado.success
     assert llamadas.get("version") == "1.0.0"
     assert "confirm" not in llamadas and "confirm_string" not in llamadas
@@ -191,8 +191,7 @@ def test_run_critica_con_nombre_correcto_ejecuta(context):
 
 def test_run_critica_con_nombre_equivocado_no_ejecuta(context):
     agente, llamadas = _agente_fake(context)
-    resultado = agente.run("tag_release", version="1.0.0", confirm=True,
-                           confirm_string="2.0.0")
+    resultado = agente.run("tag_release", version="1.0.0", confirm=True, confirm_string="2.0.0")
     assert not resultado.success
     assert "tag_release" not in llamadas
 
@@ -210,8 +209,13 @@ def _aprobar_n_veces(context, n):
     """`n` aprobaciones destructivas seguidas (confirmación humana) en el log."""
     for _ in range(n):
         audit.record(
-            context, agent="git", action="commit_feature", success=True,
-            duration_ms=1.0, message="simulado", confirmed=True,
+            context,
+            agent="git",
+            action="commit_feature",
+            success=True,
+            duration_ms=1.0,
+            message="simulado",
+            confirmed=True,
         )
 
 
@@ -228,8 +232,13 @@ def test_fatiga_se_activa_con_cinco_aprobaciones_seguidas(context):
 def test_un_fallo_corta_la_racha_y_rearma_la_vigilancia(context):
     _aprobar_n_veces(context, permissions.MAX_APROBACIONES_SIN_FALLO)
     audit.record(
-        context, agent="git", action="commit_feature", success=False,
-        duration_ms=1.0, message="falló", confirmed=False,
+        context,
+        agent="git",
+        action="commit_feature",
+        success=False,
+        duration_ms=1.0,
+        message="falló",
+        confirmed=False,
     )
     assert not permissions.fatiga_activa(context)
 
@@ -247,8 +256,7 @@ def test_bajo_fatiga_una_destructiva_normal_escala_a_nombre(context):
     assert "--confirm-string" in bloqueado.needs[0]
     assert "commit_feature" not in llamadas
 
-    autorizado = agente.run("commit_feature", id="X-001", title="algo",
-                            confirm=True, confirm_string="X-001")
+    autorizado = agente.run("commit_feature", id="X-001", title="algo", confirm=True, confirm_string="X-001")
     assert autorizado.success
     assert llamadas.get("id") == "X-001"
 
@@ -272,6 +280,9 @@ def subprocess_log(context) -> str:
     import subprocess
 
     return subprocess.run(
-        ["git", "log", "--oneline"], cwd=context.root,
-        capture_output=True, text=True, check=False,
+        ["git", "log", "--oneline"],
+        cwd=context.root,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout

@@ -7,9 +7,7 @@ from agents.orchestrator import Orchestrator
 
 
 def _write_pyproject(project_root):
-    (project_root / "pyproject.toml").write_text(
-        '[project]\nname = "mi_paquete"\nversion = "0.1.0"\nrequires-python = ">=3.10"\n'
-    )
+    (project_root / "pyproject.toml").write_text('[project]\nname = "mi_paquete"\nversion = "0.1.0"\nrequires-python = ">=3.10"\n')
 
 
 def test_intake_asks_for_missing_args_and_execute_refuses(context):
@@ -55,6 +53,7 @@ def test_intake_execute_happy_path_delegates_and_records(context, project_root):
 
     # La delegación pasó por run() → quedó en el log de auditoría.
     from agents import audit
+
     entries = audit.read_entries(context)
     assert any(e["agent"] == "env" and e["action"] == "check_python_version" for e in entries)
 
@@ -111,9 +110,7 @@ def test_scope_commit_rehusa_sin_obligatorias(context):
 
 def test_scope_commit_escribe_spec_y_siembra_backlog(context, project_root):
     (context.root / "harness").mkdir(exist_ok=True)
-    (context.root / "harness" / "featureslist.json").write_text(
-        '{"version": 1, "project": "T", "features": []}', encoding="utf-8"
-    )
+    (context.root / "harness" / "featureslist.json").write_text('{"version": 1, "project": "T", "features": []}', encoding="utf-8")
     plan = PlanAgent(context=context)
     plan.scope(reset=True)
     answered = plan.scope_answer(
@@ -138,6 +135,7 @@ def test_scope_commit_escribe_spec_y_siembra_backlog(context, project_root):
 
     # El orden lógico: la dirección antes que las features propuestas
     import json
+
     doc = json.loads((context.root / "harness" / "featureslist.json").read_text())
     ids = [f["id"] for f in doc["features"]]
     assert ids.index("SCOPE-001") < ids.index("MODEL-001") < ids.index("API-001")
@@ -146,9 +144,7 @@ def test_scope_commit_escribe_spec_y_siembra_backlog(context, project_root):
 def test_scope_sembrado_idempotente_no_duplica(context):
     """Volver a sembrar no duplica: las features ya existentes se saltan."""
     (context.root / "harness").mkdir(exist_ok=True)
-    (context.root / "harness" / "featureslist.json").write_text(
-        '{"version": 1, "project": "T", "features": []}', encoding="utf-8"
-    )
+    (context.root / "harness" / "featureslist.json").write_text('{"version": 1, "project": "T", "features": []}', encoding="utf-8")
     plan = PlanAgent(context=context)
     plan.scope(reset=True)
     plan.scope_answer(pregunta="Q", metrica="F1 >= 0.8", datos="d", parada="p")
@@ -162,8 +158,7 @@ def test_scope_sembrado_idempotente_no_duplica(context):
 def test_scope_features_se_deduprican(context):
     plan = PlanAgent(context=context)
     plan.scope(reset=True)
-    plan.scope_answer(pregunta="Q", metrica="F1 >= 0.8", datos="d", parada="p",
-                      features="API-001; MON-001")
+    plan.scope_answer(pregunta="Q", metrica="F1 >= 0.8", datos="d", parada="p", features="API-001; MON-001")
     plan.scope_answer(features="API-001; OTRA")
     scope = plan._load_scope()
     assert scope["features"] == ["API-001", "MON-001", "OTRA"]
@@ -187,13 +182,10 @@ def test_detectar_riesgos_no_alarma_texto_inocuo(context):
 def test_scope_commit_rehusa_si_riesgos_detectados_sin_decidir(context):
     """El gate: si la heurística detecta riesgos y no se han decidido, NO siembra."""
     (context.root / "harness").mkdir(exist_ok=True)
-    (context.root / "harness" / "featureslist.json").write_text(
-        '{"version": 1, "project": "T", "features": []}', encoding="utf-8"
-    )
+    (context.root / "harness" / "featureslist.json").write_text('{"version": 1, "project": "T", "features": []}', encoding="utf-8")
     plan = PlanAgent(context=context)
     plan.scope(reset=True)
-    plan.scope_answer(pregunta="¿Cómo autenticar usuarios en el login?",
-                      metrica="tasa >= 0.99", datos="tabla de usuarios", parada="p")
+    plan.scope_answer(pregunta="¿Cómo autenticar usuarios en el login?", metrica="tasa >= 0.99", datos="tabla de usuarios", parada="p")
 
     result = plan.scope_commit()
     assert not result.success, "no puede sembrar con riesgos sin decidir"
@@ -202,6 +194,7 @@ def test_scope_commit_rehusa_si_riesgos_detectados_sin_decidir(context):
 
     # Nada se sembró
     import json
+
     doc = json.loads((context.root / "harness" / "featureslist.json").read_text())
     assert doc["features"] == []
 
@@ -209,13 +202,10 @@ def test_scope_commit_rehusa_si_riesgos_detectados_sin_decidir(context):
 def test_scope_commit_siembra_solo_riesgos_aceptados(context):
     """Tras decidir, se siembran los aceptados como RISK y los descartados no."""
     (context.root / "harness").mkdir(exist_ok=True)
-    (context.root / "harness" / "featureslist.json").write_text(
-        '{"version": 1, "project": "T", "features": []}', encoding="utf-8"
-    )
+    (context.root / "harness" / "featureslist.json").write_text('{"version": 1, "project": "T", "features": []}', encoding="utf-8")
     plan = PlanAgent(context=context)
     plan.scope(reset=True)
-    plan.scope_answer(pregunta="¿Cómo autenticar usuarios en el login?",
-                      metrica="tasa >= 0.99", datos="tabla de usuarios", parada="p")
+    plan.scope_answer(pregunta="¿Cómo autenticar usuarios en el login?", metrica="tasa >= 0.99", datos="tabla de usuarios", parada="p")
 
     plan.scope_answer(aceptar_riesgos="sql injection")
     plan.scope_answer(descartar_riesgos="enumeración de usuarios")
@@ -227,6 +217,7 @@ def test_scope_commit_siembra_solo_riesgos_aceptados(context):
     result = plan.scope_commit()
     assert result.success, result.message
     import json
+
     doc = json.loads((context.root / "harness" / "featureslist.json").read_text())
     titulos = [f["title"] for f in doc["features"] if f["id"].startswith("RISK")]
     assert any("sql injection" in t for t in titulos)
@@ -238,8 +229,6 @@ def test_scope_riesgos_declarados_no_se_preguntan_de_nuevo(context):
     """Si el usuario ya declaró un riesgo, la heurística no lo vuelve a pedir."""
     plan = PlanAgent(context=context)
     plan.scope(reset=True)
-    plan.scope_answer(pregunta="login con contraseña",
-                      metrica="tasa >= 0.99", datos="d", parada="p",
-                      riesgos="sql injection")
+    plan.scope_answer(pregunta="login con contraseña", metrica="tasa >= 0.99", datos="d", parada="p", riesgos="sql injection")
     pendientes = plan._pendientes_riesgo(plan._load_scope())
     assert "sql injection" not in pendientes, "ya declarado, no se vuelve a preguntar"

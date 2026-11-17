@@ -56,8 +56,7 @@ def test_agregar_sin_casos_no_divide_por_cero():
 
 
 def test_agregar_sin_resultados_devueltos_no_divide_por_cero():
-    casos = [{"success": False, "recall": 0.0, "reciprocal_rank": 0.0,
-              "lexical_hits": 0, "returned": 0}]
+    casos = [{"success": False, "recall": 0.0, "reciprocal_rank": 0.0, "lexical_hits": 0, "returned": 0}]
     assert rag_eval._agregar(casos, top_k=5)["lexical_share"] == 0.0
 
 
@@ -95,8 +94,7 @@ def test_un_golden_sin_umbrales_usa_los_de_por_defecto(tmp_path):
 
 # -- la suite no puede tumbar un proyecto sin índice ---------------------------
 def test_sin_poder_medir_la_suite_sale_en_verde(tmp_path, monkeypatch):
-    monkeypatch.setattr(rag_eval, "evaluate",
-                        lambda *a, **k: {"available": False, "reason": "índice vacío"})
+    monkeypatch.setattr(rag_eval, "evaluate", lambda *a, **k: {"available": False, "reason": "índice vacío"})
     suite = rag_eval.suite(tmp_path)
     assert suite["failed"] == 0
     assert "no evaluado" in suite["results"][0]["message"]
@@ -104,11 +102,10 @@ def test_sin_poder_medir_la_suite_sale_en_verde(tmp_path, monkeypatch):
 
 def test_por_debajo_del_umbral_la_suite_falla(tmp_path, monkeypatch):
     informe = {
-        "available": True, "index_up_to_date": True,
-        "hybrid": {"cases": 2, "hit_rate": 0.0, "recall_at_k": 0.0, "mrr": 0.0,
-                   "lexical_share": 0.0, "top_k": 5},
-        "vector_only": {"cases": 2, "hit_rate": 0.0, "recall_at_k": 0.0, "mrr": 0.0,
-                        "lexical_share": 0.0, "top_k": 5},
+        "available": True,
+        "index_up_to_date": True,
+        "hybrid": {"cases": 2, "hit_rate": 0.0, "recall_at_k": 0.0, "mrr": 0.0, "lexical_share": 0.0, "top_k": 5},
+        "vector_only": {"cases": 2, "hit_rate": 0.0, "recall_at_k": 0.0, "mrr": 0.0, "lexical_share": 0.0, "top_k": 5},
         "cases": [
             {"query": "a", "success": False, "message": "FALLA"},
             {"query": "b", "success": False, "message": "FALLA"},
@@ -126,11 +123,10 @@ def test_por_encima_del_umbral_los_fallos_sueltos_no_tinen_la_suite(tmp_path, mo
     aguante: si exigiera pleno, el juego de pruebas tendería a ser fácil.
     """
     informe = {
-        "available": True, "index_up_to_date": True,
-        "hybrid": {"cases": 4, "hit_rate": 0.75, "recall_at_k": 0.75, "mrr": 0.6,
-                   "lexical_share": 0.5, "top_k": 5},
-        "vector_only": {"cases": 4, "hit_rate": 0.5, "recall_at_k": 0.5, "mrr": 0.4,
-                        "lexical_share": 0.0, "top_k": 5},
+        "available": True,
+        "index_up_to_date": True,
+        "hybrid": {"cases": 4, "hit_rate": 0.75, "recall_at_k": 0.75, "mrr": 0.6, "lexical_share": 0.5, "top_k": 5},
+        "vector_only": {"cases": 4, "hit_rate": 0.5, "recall_at_k": 0.5, "mrr": 0.4, "lexical_share": 0.0, "top_k": 5},
         "cases": [
             {"query": "a", "success": True, "message": "ok"},
             {"query": "b", "success": True, "message": "ok"},

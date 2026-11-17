@@ -147,7 +147,7 @@ def build_forcing_interannual(
                 lons = np.linspace(-180, 180, n_lon_g)
         else:
             # intentar inferir
-            if 'n_lat' not in locals() or 'n_lon' not in locals():
+            if "n_lat" not in locals() or "n_lon" not in locals():
                 # cuadrada aproximada
                 side = int(np.sqrt(n_cells))
                 n_lat = side
@@ -220,14 +220,14 @@ def reconstruct_member(product: pd.DataFrame, member_id: int | str) -> np.ndarra
         raise TypeError("product debe ser un DataFrame")
     try:
         # intentar convertir a int si es string numérico
-        if isinstance(member_id, str) and member_id.lstrip('-').isdigit():
+        if isinstance(member_id, str) and member_id.lstrip("-").isdigit():
             mid = int(member_id)
         elif isinstance(member_id, (int, np.integer)):
             mid = int(member_id)
         else:
-            mid = member_id
+            mid = member_id  # type: ignore[assignment]
     except Exception:
-        mid = member_id
+        mid = member_id  # type: ignore[assignment]
     sub = product[product["member_id"] == mid].copy()
     if sub.empty:
         # probar sin conversión
@@ -247,9 +247,9 @@ def reconstruct_member(product: pd.DataFrame, member_id: int | str) -> np.ndarra
         # Para obtener (mes, celda) hay que reordenar
         arr_by_cell = values.reshape(n_cells, n_months)
         arr = arr_by_cell.T  # (n_months, n_cells)
-        return arr
+        return arr  # type: ignore[no-any-return]
     arr = values.reshape(n_months, -1)
-    return arr
+    return arr  # type: ignore[no-any-return]
 
 
 def write_forcing_parquet(product: pd.DataFrame, path: Path | str) -> int:

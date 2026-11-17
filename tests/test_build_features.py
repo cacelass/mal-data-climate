@@ -1,19 +1,10 @@
 """
 test_build_features.py — Tests para mal_data_climate/features/build_features.py
 """
+
 import numpy as np
 import pandas as pd
 import pytest
-
-
-
-
-
-
-
-
-
-
 
 
 from mal_data_climate.features.build_features import (
@@ -37,8 +28,10 @@ def test_preprocess_data_kmeans_features(df_with_target, patch_paths):
     n_clusters = 3
     n_orig = df_with_target.shape[1] - 1  # sin target
     X_train, X_test, _, _ = preprocess_data(
-        df_with_target, target_col="target",
-        strategy="kmeans_features", n_clusters=n_clusters,
+        df_with_target,
+        target_col="target",
+        strategy="kmeans_features",
+        n_clusters=n_clusters,
     )
     # original + n_clusters distancias + 1 label
     assert X_train.shape[1] == n_orig + n_clusters + 1
@@ -47,25 +40,19 @@ def test_preprocess_data_kmeans_features(df_with_target, patch_paths):
 def test_preprocess_data_iso_feature(df_with_target, patch_paths):
     """Estrategia iso_feature: debe añadir 1 columna extra (anomaly score)."""
     n_orig = df_with_target.shape[1] - 1  # sin target
-    X_train, X_test, _, _ = preprocess_data(
-        df_with_target, target_col="target", strategy="iso_feature"
-    )
+    X_train, X_test, _, _ = preprocess_data(df_with_target, target_col="target", strategy="iso_feature")
     assert X_train.shape[1] == n_orig + 1
 
 
 def test_preprocess_data_invalid_strategy(df_with_target, patch_paths):
     """Una estrategia desconocida debe lanzar ValueError."""
     with pytest.raises(ValueError, match="Estrategia desconocida"):
-        preprocess_data(
-            df_with_target, target_col="target", strategy="no_existe"
-        )
+        preprocess_data(df_with_target, target_col="target", strategy="no_existe")
 
 
 def test_preprocess_data_semi_supervisado(df_with_target, patch_paths):
     """Estrategia semi_supervisado: debe propagar etiquetas."""
-    X_train, X_test, y_train, y_test = preprocess_data(
-        df_with_target, target_col="target", strategy="semi_supervisado"
-    )
+    X_train, X_test, y_train, y_test = preprocess_data(df_with_target, target_col="target", strategy="semi_supervisado")
     # No debe haber -1 en y_train ni y_test (etiquetas propagadas)
     assert -1 not in set(y_train)
 
@@ -102,7 +89,10 @@ def test_scaler_fit_on_train_only(df_with_target, patch_paths):
     X = df.drop(columns=["target"])
     y = df["target"]
     idx_train, idx_test = train_test_split(
-        np.arange(len(df)), test_size=0.2, random_state=42, stratify=y,
+        np.arange(len(df)),
+        test_size=0.2,
+        random_state=42,
+        stratify=y,
     )
     expected_train_mean = X.iloc[idx_train].mean().to_numpy(dtype=float)
 

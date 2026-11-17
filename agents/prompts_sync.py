@@ -84,19 +84,14 @@ def render_block(agent_name: str, agent) -> str:
         # La marca va en la tabla y no solo en los límites: es la línea que el
         # asistente tiene delante en el momento de elegir la acción.
         marca = " ⚠️ pide confirmación" if nombre in destructivas else ""
-        lineas.append(
-            f"| `run {agent_name} {nombre}`{marca} | {_signature_args(acciones[nombre])} |"
-        )
+        lineas.append(f"| `run {agent_name} {nombre}`{marca} | {_signature_args(acciones[nombre])} |")
     if not acciones:
         lineas.append("| _(sin acciones)_ | — |")
 
     if contrato is not None:
         lineas += ["", "## Límites", "", f"**Rol.** {contrato.role}", ""]
         if destructivas:
-            lineas.append(
-                "**No se deshacen** (la puerta de permisos las bloquea sin `--yes`; "
-                "propón, no ejecutes): " + ", ".join(f"`{a}`" for a in destructivas)
-            )
+            lineas.append("**No se deshacen** (la puerta de permisos las bloquea sin `--yes`; propón, no ejecutes): " + ", ".join(f"`{a}`" for a in destructivas))
             lineas.append("")
         if contrato.cannot:
             lineas.append("**No hace:**")
@@ -121,7 +116,7 @@ def _splice(texto: str, bloque: str) -> str:
     inicio = texto.find(BEGIN)
     fin = texto.find(END)
     if inicio != -1 and fin != -1 and fin > inicio:
-        return texto[:inicio] + bloque + texto[fin + len(END):].lstrip("\n")
+        return texto[:inicio] + bloque + texto[fin + len(END) :].lstrip("\n")
     return texto.rstrip() + "\n\n" + bloque
 
 
@@ -147,8 +142,14 @@ def render_claude_agent(nombre: str, cuerpo: str) -> str:
     lineas = ["---", f"name: {nombre}", f"description: {descripcion}"]
     if nombre in CLAUDE_TOOLS:
         lineas.append(f"tools: {CLAUDE_TOOLS[nombre]}")
-    lineas += ["---", "", "<!-- Generado desde .opencode/agents/" + nombre + ".md por"
-               " `make assistants-sync`. Edita el original, no este fichero. -->", "", cuerpo.strip(), ""]
+    lineas += [
+        "---",
+        "",
+        "<!-- Generado desde .opencode/agents/" + nombre + ".md por `make assistants-sync`. Edita el original, no este fichero. -->",
+        "",
+        cuerpo.strip(),
+        "",
+    ]
     return "\n".join(lineas)
 
 

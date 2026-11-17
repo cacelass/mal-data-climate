@@ -1,4 +1,3 @@
-
 from typing import Any
 import matplotlib
 import numpy as np
@@ -14,7 +13,7 @@ from mal_data_climate.utils.paths import FIGURES_DIR
 plt.style.use("ggplot")
 
 
-def plot_distributions(df: pd.DataFrame, target_col: str = None) -> None:
+def plot_distributions(df: pd.DataFrame, target_col: str | None = None) -> None:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
     if target_col in num_cols:
@@ -66,13 +65,14 @@ def plot_class_balance(df: pd.DataFrame, target_col: str) -> None:
     plt.close(fig)
 
 
-def plot_pca_variance(pca_or_X, n_components: int = None) -> None:
+def plot_pca_variance(pca_or_X: Any, n_components: int | None = None) -> None:
     """
     Curva de varianza explicada acumulada por PCA.
     Acepta objeto PCA ya ajustado (desde artifacts/pca.joblib) o array escalado.
     """
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     from sklearn.decomposition import PCA as _PCA
+
     if hasattr(pca_or_X, "explained_variance_ratio_"):
         evr = pca_or_X.explained_variance_ratio_
     else:
@@ -87,14 +87,13 @@ def plot_pca_variance(pca_or_X, n_components: int = None) -> None:
     ax1.set_ylabel("Varianza (%)")
     ax1.set_title("Varianza por componente")
     ax2.plot(range(1, n + 1), cumvar * 100, "b-o", lw=2, markersize=4)
-    ax2.axhline(95, color="red",    linestyle="--", lw=1.5, label="95%")
+    ax2.axhline(95, color="red", linestyle="--", lw=1.5, label="95%")
     ax2.axhline(99, color="orange", linestyle="--", lw=1.5, label="99%")
     has_95 = np.any(cumvar >= 0.95)
     if has_95:
         idx_95 = int(np.argmax(cumvar >= 0.95))
         ax2.axvline(idx_95 + 1, color="red", lw=1, linestyle=":")
-        ax2.annotate(f"d={idx_95+1}", xy=(idx_95+1, cumvar[idx_95]*100),
-                     xytext=(idx_95+2, cumvar[idx_95]*100 - 5), fontsize=9, color="red")
+        ax2.annotate(f"d={idx_95 + 1}", xy=(idx_95 + 1, cumvar[idx_95] * 100), xytext=(idx_95 + 2, cumvar[idx_95] * 100 - 5), fontsize=9, color="red")
     ax2.set_xlabel("Componentes")
     ax2.set_ylabel("Varianza acumulada (%)")
     ax2.set_title("Varianza acumulada")
@@ -105,7 +104,7 @@ def plot_pca_variance(pca_or_X, n_components: int = None) -> None:
     fig.savefig(FIGURES_DIR / "pca_variance.png", dpi=150)
     plt.close(fig)
     if has_95:
-        print(f"    pca_variance.png guardado  (95% con d={idx_95+1})")
+        print(f"    pca_variance.png guardado  (95% con d={idx_95 + 1})")
     else:
         print(f"    pca_variance.png guardado  (no se alcanza 95% de varianza)")
 
@@ -122,13 +121,15 @@ def plot_umap(X: Any, labels: Any = None, model_name: str = "UMAP") -> None:
         print("    ⚠ umap-learn no instalado. Ejecuta: uv add umap-learn")
         return
     reducer = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, random_state=42)
-    X_2d    = reducer.fit_transform(X)
+    X_2d = reducer.fit_transform(X)
     fig, ax = plt.subplots(figsize=(9, 7))
     sc = ax.scatter(
-        X_2d[:, 0], X_2d[:, 1],
+        X_2d[:, 0],
+        X_2d[:, 1],
         c=labels if labels is not None else "steelblue",
         cmap="tab10" if labels is not None else None,
-        s=10, alpha=0.7,
+        s=10,
+        alpha=0.7,
     )
     if labels is not None:
         plt.colorbar(sc, ax=ax, label="Clase / Cluster")
@@ -141,7 +142,7 @@ def plot_umap(X: Any, labels: Any = None, model_name: str = "UMAP") -> None:
     print(f"    umap_{model_name}.png guardado")
 
 
-def plot_feature_importance(models: dict, feature_names: list) -> None:
+def plot_feature_importance(models: dict[str, Any], feature_names: list[str]) -> None:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     supported = {}
     for name, model in models.items():
@@ -158,10 +159,8 @@ def plot_feature_importance(models: dict, feature_names: list) -> None:
         axes = [axes]
     for ax, (name, (importances, xlabel)) in zip(axes, supported.items()):
         n_imp = len(importances)
-        names = feature_names[:n_imp] if len(feature_names) >= n_imp \
-                else [f"feature_{i}" for i in range(n_imp)]
-        df_imp = pd.DataFrame({"Feature": names, "Importance": importances}) \
-                   .sort_values("Importance", ascending=False)
+        names = feature_names[:n_imp] if len(feature_names) >= n_imp else [f"feature_{i}" for i in range(n_imp)]
+        df_imp = pd.DataFrame({"Feature": names, "Importance": importances}).sort_values("Importance", ascending=False)
         sns.barplot(x="Importance", y="Feature", data=df_imp, ax=ax, orient="h")
         ax.set_title(f"Importancia — {name}")
         ax.set_xlabel(xlabel)
@@ -169,4 +168,3 @@ def plot_feature_importance(models: dict, feature_names: list) -> None:
     fig.savefig(FIGURES_DIR / "feature_importance.png", dpi=150)
     plt.close(fig)
     print("    feature_importance.png guardado")
-

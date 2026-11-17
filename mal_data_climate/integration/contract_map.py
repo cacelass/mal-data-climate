@@ -74,13 +74,15 @@ class ContractMap:
         decision: str,
         reason: str,
     ) -> "ContractMap":
-        self.gaps.append({
-            "producer": producer,
-            "consumer": consumer,
-            "missing": missing,
-            "decision": decision,
-            "reason": reason,
-        })
+        self.gaps.append(
+            {
+                "producer": producer,
+                "consumer": consumer,
+                "missing": missing,
+                "decision": decision,
+                "reason": reason,
+            }
+        )
         return self
 
     def compute_hash(self) -> str:
@@ -100,7 +102,7 @@ class ContractMap:
         Returns:
             Dict con valid, errors, warnings.
         """
-        result = {
+        result: dict[str, Any] = {
             "valid": True,
             "errors": [],
             "warnings": [],
@@ -125,16 +127,12 @@ class ContractMap:
         # Verificar que no hay contratos con decision "discarded" sin razon
         for c in self.contracts:
             if c.decision == "discarded" and not c.decision_reason:
-                result["warnings"].append(
-                    f"Contract descartado sin razon: {c.dataset}"
-                )
+                result["warnings"].append(f"Contract descartado sin razon: {c.dataset}")
 
         # Verificar que los gaps tienen decision valida
         for gap in self.gaps:
             if gap["decision"] not in ["adapt_here", "adapt_there", "discarded"]:
-                result["warnings"].append(
-                    f"Gap con decision invalida: {gap['missing']}"
-                )
+                result["warnings"].append(f"Gap con decision invalida: {gap['missing']}")
 
         return result
 
@@ -154,39 +152,36 @@ class ContractMap:
         ]
 
         for c in self.contracts:
-            lines.append(
-                f"| {c.dataset} | {c.module} | {c.loader_func} | "
-                f"{c.units} | {c.nodata} | {c.grid_resolution} | "
-                f"{c.decision} |"
-            )
+            lines.append(f"| {c.dataset} | {c.module} | {c.loader_func} | {c.units} | {c.nodata} | {c.grid_resolution} | {c.decision} |")
 
-        lines.extend([
-            "",
-            "## Huecos entre mal-data-climate y mal-core",
-        ])
+        lines.extend(
+            [
+                "",
+                "## Huecos entre mal-data-climate y mal-core",
+            ]
+        )
 
         if self.gaps:
             for gap in self.gaps:
-                lines.append(
-                    f"- **{gap['missing']}**: {gap['decision']} "
-                    f"({gap['reason']})"
-                )
+                lines.append(f"- **{gap['missing']}**: {gap['decision']} ({gap['reason']})")
         else:
             lines.append("- No hay huecos pendientes.")
 
-        lines.extend([
-            "",
-            "## Flujo de cambios entre submodulo y monorepo",
-            "1. Commit en mal-data-climate con cambios de contrato",
-            "2. Bump del puntero del submodulo en el monorepo",
-            "3. PR en el monorepo para integrar los cambios",
-            "",
-            "### Verificacion",
-            "```bash",
-            "make integration-check",
-            "```",
-            "",
-        ])
+        lines.extend(
+            [
+                "",
+                "## Flujo de cambios entre submodulo y monorepo",
+                "1. Commit en mal-data-climate con cambios de contrato",
+                "2. Bump del puntero del submodulo en el monorepo",
+                "3. PR en el monorepo para integrar los cambios",
+                "",
+                "### Verificacion",
+                "```bash",
+                "make integration-check",
+                "```",
+                "",
+            ]
+        )
 
         path.write_text("\n".join(lines))
 
@@ -205,64 +200,74 @@ def build_contract_map() -> ContractMap:
     contract = ContractMap()
 
     # CHIRPS mensual
-    contract.add_contract(DatasetContract(
-        dataset="chirps_monthly",
-        module="mal_commonlib.data.loaders.chirps",
-        loader_func="load_chirps_rainfall_daily",
-        units="mm/month",
-        nodata=-9999.0,
-        grid_resolution="0.05 degrees",
-        cache_dir="~/.cache/mal-data-climate/chirps_monthly",
-        manifest_keys=["chirps", "metadata", "checksum"],
-    ))
+    contract.add_contract(
+        DatasetContract(
+            dataset="chirps_monthly",
+            module="mal_commonlib.data.loaders.chirps",
+            loader_func="load_chirps_rainfall_daily",
+            units="mm/month",
+            nodata=-9999.0,
+            grid_resolution="0.05 degrees",
+            cache_dir="~/.cache/mal-data-climate/chirps_monthly",
+            manifest_keys=["chirps", "metadata", "checksum"],
+        )
+    )
 
     # CHIRPS diario
-    contract.add_contract(DatasetContract(
-        dataset="chirps_daily",
-        module="mal_commonlib.data.loaders.chirps",
-        loader_func="load_chirps_rainfall_daily",
-        units="mm/day",
-        nodata=-9999.0,
-        grid_resolution="0.05 degrees",
-        cache_dir="~/.cache/mal-data-climate/chirps_daily",
-        manifest_keys=["chirps_daily", "metadata", "checksum"],
-    ))
+    contract.add_contract(
+        DatasetContract(
+            dataset="chirps_daily",
+            module="mal_commonlib.data.loaders.chirps",
+            loader_func="load_chirps_rainfall_daily",
+            units="mm/day",
+            nodata=-9999.0,
+            grid_resolution="0.05 degrees",
+            cache_dir="~/.cache/mal-data-climate/chirps_daily",
+            manifest_keys=["chirps_daily", "metadata", "checksum"],
+        )
+    )
 
     # DEM (MERIT)
-    contract.add_contract(DatasetContract(
-        dataset="dem",
-        module="mal_commonlib.data.loaders.dem",
-        loader_func="load_merit_dem",
-        units="meters",
-        nodata=-9999.0,
-        grid_resolution="30 meters",
-        cache_dir="~/.cache/mal-data-climate/dem",
-        manifest_keys=["dem", "metadata", "checksum"],
-    ))
+    contract.add_contract(
+        DatasetContract(
+            dataset="dem",
+            module="mal_commonlib.data.loaders.dem",
+            loader_func="load_merit_dem",
+            units="meters",
+            nodata=-9999.0,
+            grid_resolution="30 meters",
+            cache_dir="~/.cache/mal-data-climate/dem",
+            manifest_keys=["dem", "metadata", "checksum"],
+        )
+    )
 
     # JRC GSW
-    contract.add_contract(DatasetContract(
-        dataset="gsw",
-        module="mal_commonlib.data.loaders.jrc_gsw",
-        loader_func="load_jrc_gsw_water_frac",
-        units="fraction (0-1)",
-        nodata=-1.0,
-        grid_resolution="1/3 arc-second",
-        cache_dir="~/.cache/mal-data-climate/gsw",
-        manifest_keys=["gsw", "metadata", "checksum"],
-    ))
+    contract.add_contract(
+        DatasetContract(
+            dataset="gsw",
+            module="mal_commonlib.data.loaders.jrc_gsw",
+            loader_func="load_jrc_gsw_water_frac",
+            units="fraction (0-1)",
+            nodata=-1.0,
+            grid_resolution="1/3 arc-second",
+            cache_dir="~/.cache/mal-data-climate/gsw",
+            manifest_keys=["gsw", "metadata", "checksum"],
+        )
+    )
 
     # ONI
-    contract.add_contract(DatasetContract(
-        dataset="enso",
-        module="mal_commonlib.data.loaders.chirps",  # shared with chirps
-        loader_func="load_chirps_rainfall_daily",  # placeholder
-        units="Celsius (SST anomaly)",
-        nodata=None,
-        grid_resolution="global",
-        cache_dir="~/.cache/mal-data-climate/enso",
-        manifest_keys=["enso", "metadata"],
-    ))
+    contract.add_contract(
+        DatasetContract(
+            dataset="enso",
+            module="mal_commonlib.data.loaders.chirps",  # shared with chirps
+            loader_func="load_chirps_rainfall_daily",  # placeholder
+            units="Celsius (SST anomaly)",
+            nodata=None,
+            grid_resolution="global",
+            cache_dir="~/.cache/mal-data-climate/enso",
+            manifest_keys=["enso", "metadata"],
+        )
+    )
 
     # Huecos conocidos
     contract.add_gap(
@@ -329,8 +334,7 @@ def make_integration_check() -> dict[str, Any]:
         return {
             "changed": True,
             "errors": [
-                f"Contrato ha cambiado. Anterior: {previous_hash[:16]}... "
-                f"Actual: {current['contract_hash'][:16]}...",
+                f"Contrato ha cambiado. Anterior: {previous_hash[:16]}... Actual: {current['contract_hash'][:16]}...",
             ],
             "warnings": [],
         }

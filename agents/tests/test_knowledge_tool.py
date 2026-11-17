@@ -41,16 +41,13 @@ def _fuentes(tmp_path: Path, version: int = 3) -> dict:
                 "topic": "optimizadores",
                 "queries": ["adam optimizer"],
                 "sources": [
-                    {"arxiv_id": "1412.6980", "title": "Adam", "version": version,
-                     "status": "activa", "last_checked": "2026-01-01"},
+                    {"arxiv_id": "1412.6980", "title": "Adam", "version": version, "status": "activa", "last_checked": "2026-01-01"},
                 ],
             }
         ],
     }
     (tmp_path / "docs" / "knowledge").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "docs" / "knowledge" / "sources.json").write_text(
-        json.dumps(data, ensure_ascii=False), encoding="utf-8"
-    )
+    (tmp_path / "docs" / "knowledge" / "sources.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return data
 
 
@@ -108,7 +105,8 @@ def test_el_fichero_sanea_ids_con_barra():
 def test_prefiere_el_html_de_arxiv_cuando_existe(tmp_path, monkeypatch):
     monkeypatch.setattr(KnowledgeTool, "_html_disponible", lambda arxiv_id: True)
     monkeypatch.setattr(
-        KnowledgeTool, "_fetch",
+        KnowledgeTool,
+        "_fetch",
         lambda arxiv_id, base: b"<html><body><h1>Titulo</h1><p>Cuerpo del paper.</p></body></html>",
     )
     md = KnowledgeTool.fetch_paper_markdown("9999.0001")
@@ -127,9 +125,9 @@ def test_cae_al_pdf_con_markitdown_si_no_hay_html(tmp_path, monkeypatch):
 def test_sin_html_y_sin_markitdown_falla_con_instruccion(tmp_path, monkeypatch):
     monkeypatch.setattr(KnowledgeTool, "_html_disponible", lambda arxiv_id: False)
     monkeypatch.setattr(KnowledgeTool, "_fetch", lambda arxiv_id, base: b"%PDF-1.4 fake")
-    monkeypatch.setattr(KnowledgeTool, "_pdf_a_markdown",
-                        lambda pdf: (_ for _ in ()).throw(KnowledgeError("markitdown no instalado")))
+    monkeypatch.setattr(KnowledgeTool, "_pdf_a_markdown", lambda pdf: (_ for _ in ()).throw(KnowledgeError("markitdown no instalado")))
     from agents.tools.knowledge_tool import KnowledgeError
+
     with pytest.raises(KnowledgeError):
         KnowledgeTool.fetch_paper_markdown("9999.0001")
 
@@ -138,11 +136,13 @@ def test_sin_html_y_sin_markitdown_falla_con_instruccion(tmp_path, monkeypatch):
 def test_dry_run_informa_sin_tocar_nada(tmp_path, monkeypatch):
     _fuentes(tmp_path, version=3)
     monkeypatch.setattr(
-        KnowledgeTool, "paper_status",
+        KnowledgeTool,
+        "paper_status",
         lambda arxiv_id, **kw: _paper("1412.6980", version=9, publicado="2022-01-01"),
     )
     monkeypatch.setattr(
-        KnowledgeTool, "arxiv_search",
+        KnowledgeTool,
+        "arxiv_search",
         lambda query, **kw: [_paper("9999.0001", version=1, publicado="2026-08-01")],
     )
 
@@ -184,7 +184,8 @@ def test_refresh_descarga_actualiza_y_reindexa(tmp_path, monkeypatch):
     _fuentes(tmp_path)
     monkeypatch.setattr(KnowledgeTool, "paper_status", lambda *a, **kw: _paper("1412.6980", version=3))
     monkeypatch.setattr(
-        KnowledgeTool, "arxiv_search",
+        KnowledgeTool,
+        "arxiv_search",
         lambda query, **kw: [_paper("9999.0001", publicado="2026-08-01")],
     )
     monkeypatch.setattr(KnowledgeTool, "fetch_paper_markdown", lambda arxiv_id: f"# {arxiv_id}\ncontenido")
@@ -243,10 +244,13 @@ def test_la_accion_refresh_del_agente_expone_dry_run(context):
 def _registro_sin_fuentes(tmp_path: Path) -> None:
     (tmp_path / "docs" / "knowledge").mkdir(parents=True, exist_ok=True)
     (tmp_path / "docs" / "knowledge" / "sources.json").write_text(
-        json.dumps({
-            "version": 1, "updated": "2026-01-01",
-            "topics": [{"topic": "optimizadores", "queries": ["adam optimizer"], "sources": []}],
-        }),
+        json.dumps(
+            {
+                "version": 1,
+                "updated": "2026-01-01",
+                "topics": [{"topic": "optimizadores", "queries": ["adam optimizer"], "sources": []}],
+            }
+        ),
         encoding="utf-8",
     )
 
@@ -255,9 +259,7 @@ def _registro_sin_fuentes(tmp_path: Path) -> None:
 def test_refresh_from_objective_incluye_el_objetivo(context, monkeypatch):
     _registro_sin_fuentes(context.root)
     (context.root / "references").mkdir(exist_ok=True)
-    (context.root / "references" / "00-objetivo.md").write_text(
-        "# Objetivo\n\nPregunta: ¿qué tratamiento reduce el churn?\n", encoding="utf-8"
-    )
+    (context.root / "references" / "00-objetivo.md").write_text("# Objetivo\n\nPregunta: ¿qué tratamiento reduce el churn?\n", encoding="utf-8")
     monkeypatch.setattr(KnowledgeTool, "arxiv_search", lambda *a, **kw: [])
 
     from agents.agents.rag_agent import RagAgent

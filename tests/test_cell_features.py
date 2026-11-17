@@ -1,4 +1,5 @@
 """Tests para mal_data_climate/features/cell_features.py."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -24,23 +25,17 @@ def synthetic_inputs_tuple():
 
 
 def test_sink_mask_detects_pit():
-    dem = np.array([[5.0, 5.0, 5.0],
-                    [5.0, 2.0, 5.0],
-                    [5.0, 5.0, 5.0]])
+    dem = np.array([[5.0, 5.0, 5.0], [5.0, 2.0, 5.0], [5.0, 5.0, 5.0]])
     mask = sink_mask(dem)
     assert mask[1, 1] is True or bool(mask[1, 1]) is True
     assert mask.sum() == 1
 
-    dem2 = np.array([[5.0, 5.0, 5.0],
-                     [5.0, 9.0, 5.0],
-                     [5.0, 5.0, 5.0]])
+    dem2 = np.array([[5.0, 5.0, 5.0], [5.0, 9.0, 5.0], [5.0, 5.0, 5.0]])
     assert sink_mask(dem2).sum() == 0
 
 
 def test_sink_mask_nan_and_border():
-    dem = np.array([[np.nan, 1.0, 2.0],
-                    [3.0, 0.5, 4.0],
-                    [5.0, 6.0, 7.0]])
+    dem = np.array([[np.nan, 1.0, 2.0], [3.0, 0.5, 4.0], [5.0, 6.0, 7.0]])
     mask = sink_mask(dem)
     assert not bool(mask[0, 0])  # NaN -> not a sink
     # interior cell 0.5 is lower than all its valid neighbors
@@ -49,8 +44,7 @@ def test_sink_mask_nan_and_border():
 
 def test_build_cell_features_shape_and_columns(synthetic_inputs_tuple):
     climatology, dem, gsw, lat, lon, oni_mean = synthetic_inputs_tuple
-    table = build_cell_features(climatology, dem_grid=dem, gsw_grid=gsw,
-                               grid_lat=lat, grid_lon=lon, oni_mean=oni_mean)
+    table = build_cell_features(climatology, dem_grid=dem, gsw_grid=gsw, grid_lat=lat, grid_lon=lon, oni_mean=oni_mean)
     assert list(table.columns) == list(CELL_FEATURE_COLUMNS)
     assert len(table) == len(climatology)
     assert table["lat"].is_monotonic_increasing or True
@@ -63,14 +57,24 @@ def test_build_cell_features_shape_and_columns(synthetic_inputs_tuple):
 
 
 def test_build_cell_features_seasonal_math():
-    clim = pd.DataFrame({
-        "lat": [1.0],
-        "lon": [2.0],
-        "month_01": [10.0], "month_02": [20.0], "month_03": [30.0],
-        "month_04": [30.0], "month_05": [20.0], "month_06": [10.0],
-        "month_07": [10.0], "month_08": [20.0], "month_09": [30.0],
-        "month_10": [30.0], "month_11": [20.0], "month_12": [10.0],
-    })
+    clim = pd.DataFrame(
+        {
+            "lat": [1.0],
+            "lon": [2.0],
+            "month_01": [10.0],
+            "month_02": [20.0],
+            "month_03": [30.0],
+            "month_04": [30.0],
+            "month_05": [20.0],
+            "month_06": [10.0],
+            "month_07": [10.0],
+            "month_08": [20.0],
+            "month_09": [30.0],
+            "month_10": [30.0],
+            "month_11": [20.0],
+            "month_12": [10.0],
+        }
+    )
     clim["precip_anual_mm"] = float(clim.iloc[0, 2:14].sum())
     clim["precip_mean_mm_dia"] = clim["precip_anual_mm"] / 365.0
     clim["precip_max_month_mm"] = float(clim.iloc[0, 2:14].max())
@@ -81,7 +85,7 @@ def test_build_cell_features_seasonal_math():
     assert table.loc[0, "month_max_precip_num"] == 3.0  # first max
     assert table.loc[0, "humid_season_length_months"] == 4  # months > mean(20)
     assert table.loc[0, "oni_mean_1981_2024"] == 0.5
-    assert table.loc[0, "is_sink"] is False or table.loc[0, "is_sink"] == False
+    assert table.loc[0, "is_sink"] is False or not table.loc[0, "is_sink"]
 
 
 def test_build_cell_features_missing_static_keeps_schema():
@@ -91,7 +95,7 @@ def test_build_cell_features_missing_static_keeps_schema():
     assert list(table.columns) == list(CELL_FEATURE_COLUMNS)
     assert table["elev_mean_m"].isna().all()
     assert table["gsw_occurrence_max"].isna().all()
-    assert (table["is_sink"] == False).all()
+    assert (~table["is_sink"]).all()
 
 
 def test_build_synthetic_deterministic(tmp_path):
@@ -144,6 +148,4 @@ def test_build_auto_falls_back_to_synthetic(tmp_path, monkeypatch):
 def test_climatology_columns_complete():
     assert set(CLIMATOLOGY_COLUMNS) == set(CLIMATOLOGY_COLUMNS)
     climatology, *_ = synthetic_inputs(seed=0)
-    assert list(climatology.columns) == ["lat", "lon"] + [f"month_{m:02d}" for m in range(1, 13)] + [
-        "precip_anual_mm", "precip_mean_mm_dia", "precip_max_month_mm"
-    ]
+    assert list(climatology.columns) == ["lat", "lon"] + [f"month_{m:02d}" for m in range(1, 13)] + ["precip_anual_mm", "precip_mean_mm_dia", "precip_max_month_mm"]

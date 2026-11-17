@@ -34,8 +34,15 @@ _PATH_TYPE_HINTS: list[tuple[re.Pattern, str]] = [
 #: Lock files: nunca entran en un commit atómico de área (cambian en bloque al
 #: instalar deps y ahogan cualquier agrupación). Se reportan aparte.
 LOCK_FILES: tuple[str, ...] = (
-    "uv.lock", "package-lock.json", "poetry.lock", "Cargo.lock", "yarn.lock",
-    "pnpm-lock.yaml", "composer.lock", "go.sum", "Pipfile.lock",
+    "uv.lock",
+    "package-lock.json",
+    "poetry.lock",
+    "Cargo.lock",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "composer.lock",
+    "go.sum",
+    "Pipfile.lock",
 )
 
 #: (prefijo en la ruta, área, tipo conventional, prioridad). Menor prioridad se
@@ -104,18 +111,14 @@ class GitTool:
         """Devuelve una lista de commits como dicts {hash, subject, author, date}."""
         rev_range = f"{since_tag}..HEAD" if since_tag else "HEAD"
         fmt = "%H%x1f%s%x1f%an%x1f%ad"
-        result = self._git(
-            "log", rev_range, f"--max-count={max_count}", f"--pretty=format:{fmt}", "--date=short"
-        )
+        result = self._git("log", rev_range, f"--max-count={max_count}", f"--pretty=format:{fmt}", "--date=short")
         commits = []
         for line in result.stdout.splitlines():
             if not line.strip():
                 continue
             parts = line.split("\x1f")
             if len(parts) == 4:
-                commits.append(
-                    {"hash": parts[0], "subject": parts[1], "author": parts[2], "date": parts[3]}
-                )
+                commits.append({"hash": parts[0], "subject": parts[1], "author": parts[2], "date": parts[3]})
         return commits
 
     def last_tag(self) -> str | None:
@@ -258,9 +261,7 @@ class GitTool:
         by_area: dict[str, dict] = {}
         for f in files:
             area, commit_type, priority = GitTool._classify_area(f)
-            group = by_area.setdefault(
-                area, {"area": area, "type": commit_type, "priority": priority, "files": []}
-            )
+            group = by_area.setdefault(area, {"area": area, "type": commit_type, "priority": priority, "files": []})
             group["files"].append(f)
 
         groups = sorted(by_area.values(), key=lambda g: g["priority"])

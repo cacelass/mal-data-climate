@@ -38,20 +38,43 @@ from agents.exceptions import ActionNotSupportedError
 # test_can_handle_no_substring_match), se expande la consulta con la forma
 # canónica cuando el match exacto no encuentra nada.
 _CONJUGACIONES: dict[str, str] = {
-    "commitea": "commit", "commitean": "commit", "commitear": "commit",
-    "revisa": "revisar", "revisas": "revisar", "revisan": "revisar",
-    "revisando": "revisar", "reviso": "revisar",
-    "actualiza": "actualizar", "actualizas": "actualizar", "actualizan": "actualizar",
-    "ejecuta": "ejecutar", "ejecutas": "ejecutar", "ejecutan": "ejecutar",
-    "genera": "generar", "generas": "generar", "generan": "generar",
-    "indexa": "indexar", "indexas": "indexar", "indexan": "indexar",
-    "navega": "navegar", "navegas": "navegar", "navegan": "navegar",
-    "sincroniza": "sincronizar", "sincronizas": "sincronizar", "sincronizan": "sincronizar",
-    "refactoriza": "refactorizar", "refactorizas": "refactorizar",
-    "corre": "correr", "corren": "correr",
-    "cierra": "cerrar", "cierras": "cerrar", "cierran": "cerrar",
-    "compara": "comparar", "compite": "competir",
-    "planea": "planificar", "planifica": "planificar",
+    "commitea": "commit",
+    "commitean": "commit",
+    "commitear": "commit",
+    "revisa": "revisar",
+    "revisas": "revisar",
+    "revisan": "revisar",
+    "revisando": "revisar",
+    "reviso": "revisar",
+    "actualiza": "actualizar",
+    "actualizas": "actualizar",
+    "actualizan": "actualizar",
+    "ejecuta": "ejecutar",
+    "ejecutas": "ejecutar",
+    "ejecutan": "ejecutar",
+    "genera": "generar",
+    "generas": "generar",
+    "generan": "generar",
+    "indexa": "indexar",
+    "indexas": "indexar",
+    "indexan": "indexar",
+    "navega": "navegar",
+    "navegas": "navegar",
+    "navegan": "navegar",
+    "sincroniza": "sincronizar",
+    "sincronizas": "sincronizar",
+    "sincronizan": "sincronizar",
+    "refactoriza": "refactorizar",
+    "refactorizas": "refactorizar",
+    "corre": "correr",
+    "corren": "correr",
+    "cierra": "cerrar",
+    "cierras": "cerrar",
+    "cierran": "cerrar",
+    "compara": "comparar",
+    "compite": "competir",
+    "planea": "planificar",
+    "planifica": "planificar",
 }
 
 
@@ -71,10 +94,7 @@ def _fold(text: str) -> str:
     # ñ no es una "n con adorno", es otra letra — "año" y "ano" no son la
     # misma palabra, y un agente no debería creer que sí.
     protected = text.lower().replace("ñ", "\0")
-    folded = "".join(
-        ch for ch in unicodedata.normalize("NFD", protected)
-        if unicodedata.category(ch) != "Mn"
-    )
+    folded = "".join(ch for ch in unicodedata.normalize("NFD", protected) if unicodedata.category(ch) != "Mn")
     return folded.replace("\0", "ñ")
 
 
@@ -158,10 +178,7 @@ class BaseAgent(ABC):
 
         available = self.actions()
         if action not in available:
-            raise ActionNotSupportedError(
-                f"El agente '{self.name}' no soporta la acción '{action}'. "
-                f"Acciones disponibles: {sorted(available)}"
-            )
+            raise ActionNotSupportedError(f"El agente '{self.name}' no soporta la acción '{action}'. Acciones disponibles: {sorted(available)}")
 
         confirmado = bool(kwargs.pop("confirm", False))
         confirm_string = kwargs.pop("confirm_string", None)
@@ -176,8 +193,12 @@ class BaseAgent(ABC):
             # justo el dato que hace falta para saber si la puerta estorba o
             # está salvando el repositorio.
             audit.record(
-                self.ctx, agent=self.name, action=action, success=False,
-                duration_ms=0.0, message="bloqueado: falta confirmación",
+                self.ctx,
+                agent=self.name,
+                action=action,
+                success=False,
+                duration_ms=0.0,
+                message="bloqueado: falta confirmación",
                 kwarg_names=sorted(kwargs),
             )
             return AgentResult(False, self.name, action, mensaje, needs=needs)
@@ -185,14 +206,15 @@ class BaseAgent(ABC):
         # La escalera crítica: aunque venga `confirm=True`, si la acción exige
         # el nombre del objetivo y no coincide, se corta igual. Un reflejo no
         # teclea el nombre exacto de la cosa que va a destruir.
-        if (
-            permissions.exige_nombre(self.name, action, kwargs, self.ctx)
-            and not permissions.nombre_valido(self.name, action, confirm_string, kwargs)
-        ):
+        if permissions.exige_nombre(self.name, action, kwargs, self.ctx) and not permissions.nombre_valido(self.name, action, confirm_string, kwargs):
             mensaje, needs = permissions.peticion_nombre(self.name, action, kwargs)
             audit.record(
-                self.ctx, agent=self.name, action=action, success=False,
-                duration_ms=0.0, message="bloqueado: falta --confirm-string",
+                self.ctx,
+                agent=self.name,
+                action=action,
+                success=False,
+                duration_ms=0.0,
+                message="bloqueado: falta --confirm-string",
                 kwarg_names=sorted(kwargs),
             )
             return AgentResult(False, self.name, action, mensaje, needs=needs)
@@ -205,9 +227,13 @@ class BaseAgent(ABC):
             # del módulo), pero si ocurre, se audita igualmente antes de
             # propagarla — un fallo no auditado es invisible para `audit`.
             audit.record(
-                self.ctx, agent=self.name, action=action, success=False,
+                self.ctx,
+                agent=self.name,
+                action=action,
+                success=False,
                 duration_ms=(time.perf_counter() - start) * 1000,
-                message="excepción no controlada", error=f"{type(exc).__name__}: {exc}",
+                message="excepción no controlada",
+                error=f"{type(exc).__name__}: {exc}",
                 kwarg_names=sorted(kwargs),
             )
             raise
@@ -220,16 +246,16 @@ class BaseAgent(ABC):
         # Una destructiva ejecutada por confirmación humana real (no por
         # DSKIT_ASSUME_YES) se marca en el log: es la señal de la racha de
         # aprobaciones que mide la fatiga (ver agents/permissions.py).
-        aprobada_por_humano = (
-            not permissions.puerta_desactivada()
-            and confirmado
-            and action in permissions.acciones_destructivas(self.name)
-        )
+        aprobada_por_humano = not permissions.puerta_desactivada() and confirmado and action in permissions.acciones_destructivas(self.name)
 
         audit.record(
-            self.ctx, agent=self.name, action=action, success=result.success,
+            self.ctx,
+            agent=self.name,
+            action=action,
+            success=result.success,
             duration_ms=(time.perf_counter() - start) * 1000,
-            message=result.message, warnings=len(result.warnings),
+            message=result.message,
+            warnings=len(result.warnings),
             kwarg_names=sorted(kwargs),
             certainty=getattr(result, "certainty", None),
             confirmed=aprobada_por_humano,

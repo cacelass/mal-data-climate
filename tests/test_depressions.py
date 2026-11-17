@@ -31,7 +31,10 @@ class TestDepressionDetection:
     def test_detecta_depresiones_en_dem_sintetico(self):
         """detect_depressions encuentra depresiones insertadas artificialmente."""
         dem, lat, lon = create_synth_dem(
-            n_rows=50, n_cols=50, spacing=30.0, n_depressions=5,
+            n_rows=50,
+            n_cols=50,
+            spacing=30.0,
+            n_depressions=5,
         )
 
         result = detect_depressions(dem, lat, lon, spacing=30.0)
@@ -48,7 +51,10 @@ class TestDepressionDetection:
     def test_resultado_con_atributos_completos(self):
         """El resultado incluye id, area, volumen, TWI y profundidad."""
         dem, lat, lon = create_synth_dem(
-            n_rows=50, n_cols=50, spacing=30.0, n_depressions=3,
+            n_rows=50,
+            n_cols=50,
+            spacing=30.0,
+            n_depressions=3,
         )
 
         result = detect_depressions(dem, lat, lon, spacing=30.0)
@@ -69,12 +75,19 @@ class TestAggregation:
     def test_agregation_produce_atributos_de_presion(self):
         """aggregate_depressions_to_grid devuelve n_depressions, max_depth, volume."""
         dem, lat, lon = create_synth_dem(
-            n_rows=50, n_cols=50, spacing=30.0, n_depressions=3,
+            n_rows=50,
+            n_cols=50,
+            spacing=30.0,
+            n_depressions=3,
         )
         result = detect_depressions(dem, lat, lon, spacing=30.0)
 
         agg = aggregate_depressions_to_grid(
-            result.depressions, dem, lat, lon, grid_res=0.05,
+            result.depressions,
+            dem,
+            lat,
+            lon,
+            grid_res=0.05,
         )
 
         assert "n_depressions" in agg
@@ -89,12 +102,19 @@ class TestAggregation:
     def test_agregation_no_promedia_elevacion(self):
         """La agregacion NO devuelve elevacion media (eso seria criterio 1 viejo)."""
         dem, lat, lon = create_synth_dem(
-            n_rows=50, n_cols=50, spacing=30.0, n_depressions=3,
+            n_rows=50,
+            n_cols=50,
+            spacing=30.0,
+            n_depressions=3,
         )
         result = detect_depressions(dem, lat, lon, spacing=30.0)
 
         agg = aggregate_depressions_to_grid(
-            result.depressions, dem, lat, lon, grid_res=0.05,
+            result.depressions,
+            dem,
+            lat,
+            lon,
+            grid_res=0.05,
         )
 
         # No debe haber campo "mean_elevation"
@@ -112,10 +132,16 @@ class TestWindowCost:
     def test_ventana_pequena_produce_menos_depresiones(self):
         """Una ventana pequena tiene menos depresiones que una grande."""
         dem_small, _, _ = create_synth_dem(
-            n_rows=40, n_cols=40, spacing=30.0, n_depressions=2,
+            n_rows=40,
+            n_cols=40,
+            spacing=30.0,
+            n_depressions=2,
         )
         dem_large, _, _ = create_synth_dem(
-            n_rows=100, n_cols=100, spacing=30.0, n_depressions=10,
+            n_rows=100,
+            n_cols=100,
+            spacing=30.0,
+            n_depressions=10,
         )
 
         result_small = detect_depressions(dem_small, spacing=30.0)
@@ -137,7 +163,10 @@ class TestSinkComparison:
         """El numero de depresiones detectadas difiere de las 305 celdas sink."""
         # Con un DEM sintetico pequeno, esperamos pocas depresiones
         dem, _, _ = create_synth_dem(
-            n_rows=30, n_cols=30, spacing=30.0, n_depressions=1,
+            n_rows=30,
+            n_cols=30,
+            spacing=30.0,
+            n_depressions=1,
         )
         result = detect_depressions(dem, spacing=30.0)
 
@@ -226,7 +255,7 @@ class TestCurvature:
             # Forma parabolica: mas bajo en el centro (j=15)
             dist = abs(j - 15)
             for i in range(30):
-                dem[i, j] = dist ** 2
+                dem[i, j] = dist**2
 
         curvature = compute_curvature(dem, spacing=30.0)
 
@@ -248,7 +277,10 @@ class TestHelpers:
     def test_create_synth_dem(self):
         """create_synth_dem produce un DEM con depresiones."""
         dem, lat, lon = create_synth_dem(
-            n_rows=50, n_cols=50, spacing=30.0, n_depressions=5,
+            n_rows=50,
+            n_cols=50,
+            spacing=30.0,
+            n_depressions=5,
         )
         assert dem.shape == (50, 50)
         assert len(lat) == 50
@@ -258,7 +290,10 @@ class TestHelpers:
     def test_create_synth_dem_sin_presiones(self):
         """Sin depresiones, el DEM no tiene minimos locales artificiales."""
         dem, _, _ = create_synth_dem(
-            n_rows=50, n_cols=50, spacing=30.0, n_depressions=0,
+            n_rows=50,
+            n_cols=50,
+            spacing=30.0,
+            n_depressions=0,
         )
         assert dem.shape == (50, 50)
         # Sin depresiones artificiales, el DEM es suave

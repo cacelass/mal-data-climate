@@ -1,25 +1,29 @@
-
 """
 predict_model.py — Evaluación de modelos hibrido.
 Tarea: clasificacion
 """
+
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import joblib
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
 from sklearn.metrics import (
-    accuracy_score, f1_score, precision_score, recall_score,
-    roc_auc_score, confusion_matrix, classification_report,
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+    confusion_matrix,
+    classification_report,
     ConfusionMatrixDisplay,
 )
-
-
 
 
 from mal_data_climate.utils.paths import FIGURES_DIR, MODELS_DIR, REPORTS_DIR
@@ -29,16 +33,13 @@ from mal_data_climate.utils.paths import FIGURES_DIR, MODELS_DIR, REPORTS_DIR
 DECISION_THRESHOLD: float = 0.5
 
 
-
 def evaluate_models(
     models: dict[str, Any],
     X_train: Any,
     y_train: Any,
     X_test: Any,
     y_test: Any,
-
     threshold: float = DECISION_THRESHOLD,
-
 ) -> pd.DataFrame:
     """
     Evalúa todos los modelos sobre train y test.
@@ -55,34 +56,29 @@ def evaluate_models(
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n{'='*60}\n  Evaluación — clasificacion (umbral={threshold})\n{'='*60}")
-
-
-
+    print(f"\n{'=' * 60}\n  Evaluación — clasificacion (umbral={threshold})\n{'=' * 60}")
 
     results = []
     for name, model in models.items():
         print(f"\n--- {name} ---")
 
-
-
         n_classes = len(np.unique(y_test))
         if threshold != 0.5 and hasattr(model, "predict_proba") and n_classes == 2:
-            proba_test   = model.predict_proba(X_test)[:, 1]
-            y_pred_test  = (proba_test >= threshold).astype(int)
-            proba_train  = model.predict_proba(X_train)[:, 1]
+            proba_test = model.predict_proba(X_test)[:, 1]
+            y_pred_test = (proba_test >= threshold).astype(int)
+            proba_train = model.predict_proba(X_train)[:, 1]
             y_pred_train = (proba_train >= threshold).astype(int)
         else:
-            y_pred_test  = model.predict(X_test)
+            y_pred_test = model.predict(X_test)
             y_pred_train = model.predict(X_train)
 
         acc_train = accuracy_score(y_train, y_pred_train)
-        acc_test  = accuracy_score(y_test,  y_pred_test)
-        f1_train  = f1_score(y_train, y_pred_train, average="weighted", zero_division=0)
-        f1_test   = f1_score(y_test,  y_pred_test,  average="weighted", zero_division=0)
+        acc_test = accuracy_score(y_test, y_pred_test)
+        f1_train = f1_score(y_train, y_pred_train, average="weighted", zero_division=0)
+        f1_test = f1_score(y_test, y_pred_test, average="weighted", zero_division=0)
         prec_test = precision_score(y_test, y_pred_test, average="weighted", zero_division=0)
-        rec_test  = recall_score(y_test,  y_pred_test,  average="weighted", zero_division=0)
-        roc_auc   = None
+        rec_test = recall_score(y_test, y_pred_test, average="weighted", zero_division=0)
+        roc_auc = None
         if hasattr(model, "predict_proba") and len(np.unique(y_test)) == 2:
             roc_auc = roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])
 
@@ -96,34 +92,33 @@ def evaluate_models(
         _plot_confusion_matrix(y_test, y_pred_test, name)
 
         row = {
-            "Modelo":    name,
-            "Acc_train": round(acc_train, 4), "Acc_test":  round(acc_test,  4),
-            "F1_train":  round(f1_train,  4), "F1_test":   round(f1_test,   4),
-            "Prec_test": round(prec_test, 4), "Rec_test":  round(rec_test,  4),
+            "Modelo": name,
+            "Acc_train": round(acc_train, 4),
+            "Acc_test": round(acc_test, 4),
+            "F1_train": round(f1_train, 4),
+            "F1_test": round(f1_test, 4),
+            "Prec_test": round(prec_test, 4),
+            "Rec_test": round(rec_test, 4),
         }
         if roc_auc is not None:
             row["ROC_AUC"] = round(roc_auc, 4)
 
-
-
-
         results.append(row)
-
 
     df_results = pd.DataFrame(results).sort_values("Acc_test", ascending=False)
 
     out_csv = REPORTS_DIR / "resultados_modelos.csv"
     df_results.to_csv(out_csv, index=False)
-    print(f"\n{'='*60}\n  Resumen:\n{'='*60}")
+    print(f"\n{'=' * 60}\n  Resumen:\n{'=' * 60}")
     print(df_results.to_string(index=False))
     print(f"\n  Guardado → {out_csv}")
     return df_results
 
 
-
 def _plot_confusion_matrix(y_true: Any, y_pred: Any, model_name: str) -> None:
     from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
-    cm   = confusion_matrix(y_true, y_pred)
+
+    cm = confusion_matrix(y_true, y_pred)
     disp = ConfusionMatrixDisplay(confusion_matrix=cm)
     fig, ax = plt.subplots(figsize=(7, 6))
     disp.plot(ax=ax, colorbar=False, cmap="Blues")
@@ -134,17 +129,12 @@ def _plot_confusion_matrix(y_true: Any, y_pred: Any, model_name: str) -> None:
     print(f"    cm_{model_name}.png guardado")
 
 
-
-
-
-
 def predict_new(model_name: str, X_new: Any) -> np.ndarray:
     """Carga un modelo y predice sobre nuevas muestras (ya preprocesadas)."""
     path = MODELS_DIR / f"{model_name}.joblib"
     if not path.exists():
         raise FileNotFoundError(f"Modelo no encontrado: {path}")
     return np.asarray(joblib.load(path).predict(X_new))
-
 
 
 def predict_proba_new(model_name: str, X_new: Any) -> np.ndarray:
@@ -205,9 +195,6 @@ def predict_proba_new(model_name: str, X_new: Any) -> np.ndarray:
 #     best_threshold = thresholds[best_idx]
 #     best_f1        = f1_scores[best_idx]
 #     return best_threshold, best_f1
-
-
-
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +271,7 @@ def try_model() -> None:
         return
 
     # ── 6. Predecir ────────────────────────────────────────────────────
-    print(f"\n{'='*50}")
+    print(f"\n{'=' * 50}")
 
     # ── 5. Cargar umbral (si existe) ───────────────────────────────────
     threshold_path = ARTIFACTS_DIR / "threshold.joblib"
@@ -292,7 +279,7 @@ def try_model() -> None:
 
     if hasattr(model, "predict_proba"):
         proba = model.predict_proba(X_new)[0]
-        pred  = int(proba[1] >= threshold)
+        pred = int(proba[1] >= threshold)
         print(f"  Modelo     : {model_name}")
         print(f"  Umbral     : {threshold:.4f}")
         print(f"  Predicción : {pred}")
@@ -307,7 +294,4 @@ def try_model() -> None:
         print(f"  Modelo     : {model_name}")
         print(f"  Predicción : {int(pred)}")
 
-    print(f"{'='*50}\n")
-
-
-
+    print(f"{'=' * 50}\n")

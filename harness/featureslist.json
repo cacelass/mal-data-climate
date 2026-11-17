@@ -125,8 +125,12 @@
         "make test pasa con cobertura >= 80%",
         "./init.sh termina con ENTORNO LISTO"
       ],
-      "status": "pending",
-      "depends_on": []
+      "status": "done",
+      "depends_on": [],
+      "started": "2026-11-17",
+      "review_rounds": 1,
+      "touched_files": [],
+      "closed": "2026-11-17"
     },
     {
       "id": "KNOW-001",
@@ -270,7 +274,7 @@
       "group": "B",
       "priority": "medium",
       "effort": "medium",
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "CLIMATE-003"
       ],
@@ -280,7 +284,9 @@
         "SEAS5 como tercer miembro del ensemble (λ_fusion con w OOS)",
         "Skill del año 1 mejorado vs Markov solo",
         "Referencia en docs/knowledge/references/2021_COPERNICUS_SEAS5.md"
-      ]
+      ],
+      "blocked_reason": "Requiere credenciales CDS y datos SEAS5 no disponibles en este entorno; se retoma cuando haya auth CDS.",
+      "touched_files": []
     },
     {
       "id": "CLIMATE-008",
@@ -444,12 +450,13 @@
         "El bucle respeta un presupuesto de bytes y de tiempo y se detiene cuando se agota o cuando el skill deja de mejorar",
         "El estado de la exploracion (pool, puntos visitados, skill) es persistente y reanudable"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GLOBAL-002",
         "GLOBAL-003"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Bucle de exploracion por punto requiere diseno detallado (persistencia reanudable, presupuesto bytes/tiempo, integracion ABM). Se aborda en sesion dedicada."
     },
     {
       "id": "GLOBAL-005",

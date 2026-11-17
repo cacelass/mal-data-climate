@@ -137,7 +137,7 @@ class MatrizTransicion:
         """Probabilidad de cada estado siguiente dado el actual."""
         if current < 0 or current >= 3:
             raise ValueError(f"estado invalido: {current}")
-        return self.values[current].copy()
+        return self.values[current].copy()  # type: ignore[no-any-return]
 
     def to_dict(self) -> dict[str, list[float]]:
         """Exporta a dict serializable (JSON-safe)."""
@@ -426,8 +426,8 @@ def train_lightgbm_model(
     )
     model.fit(X_train, y_train)
 
-    y_train_pred = model.predict(X_train)
-    y_test_pred = model.predict(X_test)
+    y_train_pred = np.asarray(model.predict(X_train))
+    y_test_pred = np.asarray(model.predict(X_test))
 
     metrics: dict[str, Any] = {
         "train_r2": _r2_score(y_train, y_train_pred),
@@ -475,9 +475,7 @@ def compare_models(
         "r2_matrix": r2_matrix,
         "degradation_pct": degradation_pct,
         "autoriza_purga": autoriza_purga,
-        "veredicto": (
-            "purga autorizada" if autoriza_purga else "purga denegada"
-        ),
+        "veredicto": ("purga autorizada" if autoriza_purga else "purga denegada"),
     }
 
 

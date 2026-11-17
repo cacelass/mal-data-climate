@@ -331,3 +331,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## QA-001 — Batería de calidad en verde
+
+- **Cerrada:** 2026-11-17
+- **Verificación:** ./init.sh en verde · 318 passed, 30 skipped, 6 deselected, 16 warnings in 117.51s (0:01:57)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** agents/rubric.py;mal_data_climate/data/depressions.py;mal_data_climate/data/eda_report.py;mal_data_climate/data/forcing.py;mal_data_climate/features/build_features.py;mal_data_climate/features/cell_features.py;mal_data_climate/integration/contract_map.py;mal_data_climate/ml/climate_model.py;mal_data_climate/ml/predictability.py;mal_data_climate/models/train_model.py;mal_data_climate/visualization/visualize.py;tests/test_cell_features.py;tests/test_eda_report.py
+- **Decisiones:** Formato aplicado a 129 ficheros no conformes (ruff format) para cumplir make lint. Typecheck corregido en 10 ficheros. Cobertura 81%.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+==== 318 passed, 30 skipped, 6 deselected, 16 warnings in 94.67s (0:01:34) =====
+```
+
+</details>

@@ -150,14 +150,16 @@ class TestContractMap:
     def test_add_contract(self):
         """add_contract agrega un contrato a la lista."""
         contract = ContractMap()
-        contract.add_contract(DatasetContract(
-            dataset="test",
-            module="test.module",
-            loader_func="load_test",
-            units="test",
-            nodata=-9999.0,
-            grid_resolution="test",
-        ))
+        contract.add_contract(
+            DatasetContract(
+                dataset="test",
+                module="test.module",
+                loader_func="load_test",
+                units="test",
+                nodata=-9999.0,
+                grid_resolution="test",
+            )
+        )
 
         assert len(contract.contracts) == 1
         assert contract.contracts[0].dataset == "test"
@@ -179,14 +181,16 @@ class TestContractMap:
     def test_compute_hash(self):
         """compute_hash genera un hash unico del contrato."""
         contract = ContractMap()
-        contract.add_contract(DatasetContract(
-            dataset="test",
-            module="test.module",
-            loader_func="load_test",
-            units="test",
-            nodata=-9999.0,
-            grid_resolution="test",
-        ))
+        contract.add_contract(
+            DatasetContract(
+                dataset="test",
+                module="test.module",
+                loader_func="load_test",
+                units="test",
+                nodata=-9999.0,
+                grid_resolution="test",
+            )
+        )
 
         hash1 = contract.compute_hash()
         hash2 = contract.compute_hash()
@@ -198,14 +202,16 @@ class TestContractMap:
     def test_verify_con_contract_invalid(self):
         """verify detecta contracts sin dataset."""
         contract = ContractMap()
-        contract.add_contract(DatasetContract(
-            dataset="",
-            module="test.module",
-            loader_func="load_test",
-            units="test",
-            nodata=-9999.0,
-            grid_resolution="test",
-        ))
+        contract.add_contract(
+            DatasetContract(
+                dataset="",
+                module="test.module",
+                loader_func="load_test",
+                units="test",
+                nodata=-9999.0,
+                grid_resolution="test",
+            )
+        )
 
         result = contract.verify()
         assert result["valid"] is False

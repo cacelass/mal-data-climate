@@ -58,9 +58,7 @@ def _proyecto_con_prd(tmp_path):
         encoding="utf-8",
     )
     (tmp_path / "references").mkdir()
-    (tmp_path / "references" / "00-objetivo.md").write_text(
-        "## Pregunta\n¿qué predecir?\n\n## Métrica\nF1 >= 0.8\n", encoding="utf-8"
-    )
+    (tmp_path / "references" / "00-objetivo.md").write_text("## Pregunta\n¿qué predecir?\n\n## Métrica\nF1 >= 0.8\n", encoding="utf-8")
     (tmp_path / "docs").mkdir()
     (tmp_path / "features").mkdir()
     (tmp_path / "features" / "MODEL-001.feature").write_text(
@@ -118,9 +116,7 @@ def test_update_prd_incluye_contratos_gherkin(doc_context):
 
 def test_update_prd_con_backlog_ilegible_avisa(doc_context):
     (doc_context.root / "harness").mkdir()
-    (doc_context.root / "harness" / "featureslist.json").write_text(
-        "{roto", encoding="utf-8"
-    )
+    (doc_context.root / "harness" / "featureslist.json").write_text("{roto", encoding="utf-8")
     agent = DocumentationAgent(context=doc_context)
     result = agent.update_prd(dry_run=True)
     assert result.warnings
@@ -133,10 +129,15 @@ def test_update_prd_incluye_riesgos_del_backlog(doc_context):
     # Añadir un riesgo al backlog (como haría `plan scope_commit` con un aceptado)
     path = doc_context.root / "harness" / "featureslist.json"
     doc = json.loads(path.read_text())
-    doc["features"].append({
-        "id": "RISK-001", "title": "Mitigar: sql injection", "status": "pending",
-        "description": "d", "acceptance_criteria": ["c1"],
-    })
+    doc["features"].append(
+        {
+            "id": "RISK-001",
+            "title": "Mitigar: sql injection",
+            "status": "pending",
+            "description": "d",
+            "acceptance_criteria": ["c1"],
+        }
+    )
     path.write_text(json.dumps(doc), encoding="utf-8")
 
     agent = DocumentationAgent(context=doc_context)

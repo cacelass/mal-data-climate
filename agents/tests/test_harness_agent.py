@@ -59,9 +59,7 @@ def _write_gate(root: Path, body: str) -> None:
 @pytest.fixture
 def harness(context) -> HarnessAgent:
     (context.root / "harness").mkdir(exist_ok=True)
-    (context.root / "harness" / "featureslist.json").write_text(
-        json.dumps(BACKLOG, indent=2), encoding="utf-8"
-    )
+    (context.root / "harness" / "featureslist.json").write_text(json.dumps(BACKLOG, indent=2), encoding="utf-8")
     (context.root / "harness" / "progress").mkdir(exist_ok=True)
     (context.root / "harness" / "progress" / "history.md").write_text("# Historial\n", encoding="utf-8")
     return HarnessAgent(context=context)
@@ -109,11 +107,17 @@ def test_next_propone_plan_scope_en_proyecto_sin_spec(harness):
     """Primera vez en un proyecto recién generado: `next` propone `plan scope`
     (la entrevista que construye el spec) en vez de dejar rellenar a mano."""
     doc = json.loads((harness.ctx.root / "harness" / "featureslist.json").read_text())
-    doc["features"].insert(0, {
-        "id": "SCOPE-001", "title": "Definir qué se quiere resolver",
-        "description": "d", "acceptance_criteria": ["a"], "status": "pending",
-        "depends_on": [],
-    })
+    doc["features"].insert(
+        0,
+        {
+            "id": "SCOPE-001",
+            "title": "Definir qué se quiere resolver",
+            "description": "d",
+            "acceptance_criteria": ["a"],
+            "status": "pending",
+            "depends_on": [],
+        },
+    )
     (harness.ctx.root / "harness" / "featureslist.json").write_text(json.dumps(doc))
     assert not (harness.ctx.root / "references" / "00-objetivo.md").exists()
 
@@ -127,9 +131,7 @@ def test_next_propone_plan_scope_en_proyecto_sin_spec(harness):
 def test_next_con_spec_no_sugiere_scope(harness):
     """Si el spec ya existe, `next` se comporta normal (no propone la entrevista)."""
     (harness.ctx.root / "references").mkdir(exist_ok=True)
-    (harness.ctx.root / "references" / "00-objetivo.md").write_text(
-        "# Objetivo\n\n## Pregunta\n¿Q?\n", encoding="utf-8"
-    )
+    (harness.ctx.root / "references" / "00-objetivo.md").write_text("# Objetivo\n\n## Pregunta\n¿Q?\n", encoding="utf-8")
     result = harness.next()
     assert result.success
     assert result.data.get("sugerencia") != "plan scope"
@@ -282,12 +284,12 @@ def test_next_prioriza_la_que_mas_desbloquea(harness):
     """De dos elegibles, se implementa antes la que desbloquea más features."""
     doc = json.loads((harness.ctx.root / "harness" / "featureslist.json").read_text())
     doc["features"][0]["status"] = "done"  # A-001 hecho
-    doc["features"].extend([
-        {"id": "C-001", "title": "Tercera", "description": "d",
-         "acceptance_criteria": ["c"], "status": "pending", "depends_on": ["B-001"]},
-        {"id": "D-001", "title": "Independiente", "description": "d",
-         "acceptance_criteria": ["c"], "status": "pending", "depends_on": []},
-    ])
+    doc["features"].extend(
+        [
+            {"id": "C-001", "title": "Tercera", "description": "d", "acceptance_criteria": ["c"], "status": "pending", "depends_on": ["B-001"]},
+            {"id": "D-001", "title": "Independiente", "description": "d", "acceptance_criteria": ["c"], "status": "pending", "depends_on": []},
+        ]
+    )
     (harness.ctx.root / "harness" / "featureslist.json").write_text(json.dumps(doc))
     result = harness.next()
     assert result.success
@@ -299,9 +301,7 @@ def test_next_respeta_el_orden_del_backlog_en_empates(harness):
     """A igual peso, manda el orden del backlog (sort estable)."""
     doc = json.loads((harness.ctx.root / "harness" / "featureslist.json").read_text())
     doc["features"][0]["status"] = "done"  # A-001 hecho
-    doc["features"].append({"id": "D-001", "title": "Independiente", "description": "d",
-                            "acceptance_criteria": ["c"], "status": "pending",
-                            "depends_on": []})
+    doc["features"].append({"id": "D-001", "title": "Independiente", "description": "d", "acceptance_criteria": ["c"], "status": "pending", "depends_on": []})
     (harness.ctx.root / "harness" / "featureslist.json").write_text(json.dumps(doc))
     result = harness.next()
     assert result.success
@@ -311,9 +311,7 @@ def test_next_respeta_el_orden_del_backlog_en_empates(harness):
 def test_status_expone_la_prioridad_por_dependientes(harness):
     doc = json.loads((harness.ctx.root / "harness" / "featureslist.json").read_text())
     doc["features"][0]["status"] = "done"
-    doc["features"].append({"id": "C-001", "title": "Tercera", "description": "d",
-                            "acceptance_criteria": ["c"], "status": "pending",
-                            "depends_on": ["B-001"]})
+    doc["features"].append({"id": "C-001", "title": "Tercera", "description": "d", "acceptance_criteria": ["c"], "status": "pending", "depends_on": ["B-001"]})
     (harness.ctx.root / "harness" / "featureslist.json").write_text(json.dumps(doc))
     result = harness.status()
     assert result.success
@@ -484,12 +482,9 @@ def test_add_sin_criterios_pide_criterios(harness):
 # tope: sin él, un reviewer exigente y un implementer que no acierta queman
 # contexto indefinidamente sin que nadie lleve la cuenta.
 
+
 def _rechazar(harness, veces: int) -> list:
-    return [
-        harness.record(agent="reviewer", id="A-001", verdict="rechazado",
-                       content=f"## Bloqueantes\nfalta el test {i}")
-        for i in range(veces)
-    ]
+    return [harness.record(agent="reviewer", id="A-001", verdict="rechazado", content=f"## Bloqueantes\nfalta el test {i}") for i in range(veces)]
 
 
 def test_cada_rechazo_incrementa_la_ronda(harness):
@@ -541,8 +536,8 @@ def test_el_informe_de_otro_subagente_no_cuenta_como_ronda(harness):
 
 def test_reabrir_la_feature_reinicia_el_contador(harness):
     harness.start(id="A-001")
-    _rechazar(harness, 3)                      # queda blocked
-    harness.start(id="A-001")                  # el humano la reabre
+    _rechazar(harness, 3)  # queda blocked
+    harness.start(id="A-001")  # el humano la reabre
 
     doc = json.loads((harness.ctx.root / "harness" / "featureslist.json").read_text())
     assert doc["features"][0]["status"] == "in_progress"
@@ -668,9 +663,7 @@ def test_approve_sin_id_pide_id(harness):
 def test_finish_rechaza_certeza_baja_explicita(harness):
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    result = harness.finish(
-        id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s", certainty=0.4
-    )
+    result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s", certainty=0.4)
     assert not result.success
     assert result.needs, "una feature con dudas no se cierra: escala, no falla en seco"
     assert "certeza" in result.message.lower()
@@ -681,17 +674,14 @@ def test_finish_rechaza_certeza_baja_explicita(harness):
 def test_finish_acepta_certeza_suficiente(harness):
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    result = harness.finish(
-        id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s", certainty=0.9
-    )
+    result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s", certainty=0.9)
     assert result.success
 
 
 def test_finish_hereda_la_certeza_baja_del_reviewer(harness):
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    harness.record(agent="reviewer", id="A-001", verdict="aprobado",
-                   content="## Criterios\ncumplidos", certainty=0.5)
+    harness.record(agent="reviewer", id="A-001", verdict="aprobado", content="## Criterios\ncumplidos", certainty=0.5)
     result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s")
     assert not result.success, "si el reviewer dudó, el done hereda la duda"
     assert "certeza" in result.message.lower()
@@ -710,11 +700,11 @@ def test_finish_sin_reviewer_ni_certeza_cierra(harness):
 # de quien cierra no lo anula — comparte el punto ciego de quien hizo la
 # feature, que es justo lo que la revisión independiente corrige.
 
+
 def test_finish_rechaza_sobre_un_rechazo_del_reviewer(harness):
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    harness.record(agent="reviewer", id="A-001", verdict="rechazado",
-                   content="## Bloqueantes\nfalta el test", certainty=0.9)
+    harness.record(agent="reviewer", id="A-001", verdict="rechazado", content="## Bloqueantes\nfalta el test", certainty=0.9)
     result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s")
     assert not result.success
     assert result.needs, "cerrar sobre un rechazo escala al bucle, no falla en seco"
@@ -727,18 +717,15 @@ def test_finish_rechaza_aunque_la_certeza_explicita_sea_alta(harness):
     """Una certeza alta de quien cierra no anula el NO del reviewer (GATE-3)."""
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    harness.record(agent="reviewer", id="A-001", verdict="rechazado",
-                   content="## Bloqueantes\nfalta el test")
-    result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s",
-                            certainty=0.99)
+    harness.record(agent="reviewer", id="A-001", verdict="rechazado", content="## Bloqueantes\nfalta el test")
+    result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s", certainty=0.99)
     assert not result.success, "el rechazo del reviewer es un NO explícito, no una duda suave"
 
 
 def test_finish_acepta_veredicto_aprobado_del_reviewer(harness):
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    harness.record(agent="reviewer", id="A-001", verdict="aprobado",
-                   content="## Criterios\nR-1: cumplido", certainty=0.95)
+    harness.record(agent="reviewer", id="A-001", verdict="aprobado", content="## Criterios\nR-1: cumplido", certainty=0.95)
     result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s")
     assert result.success
 
@@ -747,8 +734,7 @@ def test_finish_registra_veredicto_y_certeza_en_el_historial(harness):
     """Traza del cierre en history.md: qué revisión avaló el done y con qué certeza."""
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
-    harness.record(agent="reviewer", id="A-001", verdict="aprobado",
-                   content="## Criterios\nR-1: cumplido", certainty=0.9)
+    harness.record(agent="reviewer", id="A-001", verdict="aprobado", content="## Criterios\nR-1: cumplido", certainty=0.9)
     result = harness.finish(id="A-001", evidence="pytest: 3 passed, 0 failed en 0.4s")
     assert result.success
     history = (harness.ctx.root / "harness" / "progress" / "history.md").read_text()
@@ -764,6 +750,7 @@ def test_finish_sin_informe_de_reviewer_lo_dice_en_el_historial(harness):
     history = (harness.ctx.root / "harness" / "progress" / "history.md").read_text()
     assert "sin informe de reviewer" in history
 
+
 def test_finish_devuelve_los_criterios_de_puerta_aplicados(harness):
     _write_gate(harness.ctx.root, GATE_OK)
     harness.start(id="A-001")
@@ -772,33 +759,33 @@ def test_finish_devuelve_los_criterios_de_puerta_aplicados(harness):
 
 
 def test_record_guarda_la_certeza_en_la_cabecera(harness):
-    harness.record(agent="reviewer", id="A-001", verdict="aprobado",
-                   content="## Criterios\ncumplidos", certainty=0.42)
+    harness.record(agent="reviewer", id="A-001", verdict="aprobado", content="## Criterios\ncumplidos", certainty=0.42)
     path = harness.ctx.root / "harness" / "progress" / "reviewer-A-001.md"
     assert "**Certeza:** 0.42" in path.read_text()
 
 
 def test_record_clampa_la_certeza_a_01(harness):
-    harness.record(agent="reviewer", id="A-001", verdict="aprobado",
-                   content="ok", certainty=7.0)
+    harness.record(agent="reviewer", id="A-001", verdict="aprobado", content="ok", certainty=7.0)
     path = harness.ctx.root / "harness" / "progress" / "reviewer-A-001.md"
     assert "**Certeza:** 1.00" in path.read_text()
 
 
 # -- F2: protocolo §1 (packet compacto de subagente) -----------------------------
-PACKET_OK = json.dumps({
-    "§": 1,
-    "E": {"X": ["src/model.py", "feature"]},
-    "S": {"X.tests": 14},
-    "R": [],
-    "Δ": ["X.nuevo→implementado@FEAT-007"],
-    "μ": {"rol": "implementer", "cert": 0.95, "evidencia": "pytest: 14 passed"},
-}, ensure_ascii=False)
+PACKET_OK = json.dumps(
+    {
+        "§": 1,
+        "E": {"X": ["src/model.py", "feature"]},
+        "S": {"X.tests": 14},
+        "R": [],
+        "Δ": ["X.nuevo→implementado@FEAT-007"],
+        "μ": {"rol": "implementer", "cert": 0.95, "evidencia": "pytest: 14 passed"},
+    },
+    ensure_ascii=False,
+)
 
 
 def test_record_con_packet_escribe_frontmatter(harness):
-    result = harness.record(agent="implementer", id="A-001",
-                            content="## Qué hice\nsrc/model.py", packet=PACKET_OK)
+    result = harness.record(agent="implementer", id="A-001", content="## Qué hice\nsrc/model.py", packet=PACKET_OK)
     assert result.success
     path = harness.ctx.root / "harness" / "progress" / "implementer-A-001.md"
     text = path.read_text()
@@ -808,8 +795,7 @@ def test_record_con_packet_escribe_frontmatter(harness):
 
 
 def test_record_con_packet_hereda_la_certeza_del_packet(harness):
-    harness.record(agent="implementer", id="A-001",
-                   content="## Qué hice\nx", packet=PACKET_OK)
+    harness.record(agent="implementer", id="A-001", content="## Qué hice\nx", packet=PACKET_OK)
     path = harness.ctx.root / "harness" / "progress" / "implementer-A-001.md"
     assert "**Certeza:** 0.95" in path.read_text()
 
@@ -821,22 +807,19 @@ def test_record_rechaza_packet_no_json(harness):
 
 
 def test_record_rechaza_packet_con_ejes_desconocidos(harness):
-    result = harness.record(agent="explorer", id="A-001", content="hola",
-                            packet='{"E":{},"μ":{"rol":"explorer"},"Zeta":1}')
+    result = harness.record(agent="explorer", id="A-001", content="hola", packet='{"E":{},"μ":{"rol":"explorer"},"Zeta":1}')
     assert not result.success
     assert "desconocidos" in result.message
 
 
 def test_record_rechaza_packet_sin_mu_rol(harness):
-    result = harness.record(agent="explorer", id="A-001", content="hola",
-                            packet='{"E":{},"S":{}}')
+    result = harness.record(agent="explorer", id="A-001", content="hola", packet='{"E":{},"S":{}}')
     assert not result.success
     assert "μ" in result.message
 
 
 def test_record_rechaza_cert_fuera_de_rango(harness):
-    result = harness.record(agent="explorer", id="A-001", content="hola",
-                            packet='{"E":{},"μ":{"rol":"explorer","cert":1.7}}')
+    result = harness.record(agent="explorer", id="A-001", content="hola", packet='{"E":{},"μ":{"rol":"explorer","cert":1.7}}')
     assert not result.success
     assert "0 y 1" in result.message
 
@@ -852,9 +835,7 @@ def test_antecedentes_devuelve_el_resumen_del_packet(harness):
     from agents.agents.harness_agent import _leer_packet, _packet_resumen
 
     (harness.ctx.root / "harness" / "progress" / "implementer-B-001.md").write_text(
-        "# implementer · B-001\n\n"
-        "- **Fecha:** 2026-01-01\n- **Veredicto:** ok\n- **Certeza:** 0.95\n\n"
-        f"<!-- §1: {PACKET_OK} -->\n\n## Qué hice\nx\n",
+        f"# implementer · B-001\n\n- **Fecha:** 2026-01-01\n- **Veredicto:** ok\n- **Certeza:** 0.95\n\n<!-- §1: {PACKET_OK} -->\n\n## Qué hice\nx\n",
         encoding="utf-8",
     )
     packet = _leer_packet(harness.ctx.root / "harness" / "progress" / "implementer-B-001.md")

@@ -87,7 +87,7 @@ class TestLeakageDetection:
         leaks = detect_leakage(df, target_col="target", correlation_threshold=0.9)
 
         # Debe detectar la fuga leaky_feature_1
-        leaky_detected = any(l["column"] == "leaky_feature_1" for l in leaks.leaks)
+        leaky_detected = any(leak["column"] == "leaky_feature_1" for leak in leaks.leaks)
         assert leaky_detected
 
     def test_detecta_identificador_unico(self):
@@ -97,19 +97,21 @@ class TestLeakageDetection:
         leaks = detect_leakage(df, target_col="target", correlation_threshold=0.9)
 
         # Debe detectar id_col
-        id_detected = any(l["column"] == "id_col" for l in leaks.leaks)
+        id_detected = any(leak["column"] == "id_col" for leak in leaks.leaks)
         assert id_detected
 
     def test_no_falsa_alarmas_en_features_normales(self):
         """Features normales no se reportan como fugas (correlacion baja)."""
         # Usar columnas con baja cardinalidad para evitar falsos positivos
         # por el check de cardinalidad=n_rows
-        df = pd.DataFrame({
-            "feature_1": np.random.choice([0, 1, 2, 3, 4], 2000),
-            "feature_2": np.random.choice([0, 1, 2, 3, 4], 2000),
-            "feature_3": np.random.choice([0, 1, 2, 3, 4], 2000),
-            "target": np.random.choice([0, 1, 2, 3, 4], 2000),
-        })
+        df = pd.DataFrame(
+            {
+                "feature_1": np.random.choice([0, 1, 2, 3, 4], 2000),
+                "feature_2": np.random.choice([0, 1, 2, 3, 4], 2000),
+                "feature_3": np.random.choice([0, 1, 2, 3, 4], 2000),
+                "target": np.random.choice([0, 1, 2, 3, 4], 2000),
+            }
+        )
 
         # Umbral alto para evitar falsos positivos por azar
         leaks = detect_leakage(df, target_col="target", correlation_threshold=0.99)
@@ -162,10 +164,12 @@ class TestProfileDataset:
 
     def test_perfil_columnas_numericas(self):
         """Columnas numericas tienen media, std, min, max, skewness."""
-        df = pd.DataFrame({
-            "a": [1.0, 2.0, 3.0, 4.0, 5.0],
-            "b": ["x", "y", "z", "w", "v"],
-        })
+        df = pd.DataFrame(
+            {
+                "a": [1.0, 2.0, 3.0, 4.0, 5.0],
+                "b": ["x", "y", "z", "w", "v"],
+            }
+        )
 
         profile = profile_dataset(df)
 
@@ -186,10 +190,12 @@ class TestLeakageReport:
 
     def test_report_vacio_sin_fugas(self):
         """Sin fugas, el reporte esta vacio."""
-        df = pd.DataFrame({
-            "a": [1.0, 2.0, 3.0],
-            "b": [4.0, 5.0, 6.0],
-        })
+        df = pd.DataFrame(
+            {
+                "a": [1.0, 2.0, 3.0],
+                "b": [4.0, 5.0, 6.0],
+            }
+        )
 
         leaks = detect_leakage(df)
         assert leaks.n_leaks == 0
@@ -197,11 +203,13 @@ class TestLeakageReport:
 
     def test_report_con_fugas(self):
         """Con fugas, el reporte contiene detalles."""
-        df = pd.DataFrame({
-            "a": [1.0, 2.0, 3.0],
-            "b": [1.0, 2.0, 3.0],  # fuga: identica a a
-            "target": [1.0, 2.0, 3.0],
-        })
+        df = pd.DataFrame(
+            {
+                "a": [1.0, 2.0, 3.0],
+                "b": [1.0, 2.0, 3.0],  # fuga: identica a a
+                "target": [1.0, 2.0, 3.0],
+            }
+        )
 
         leaks = detect_leakage(df, target_col="target", correlation_threshold=0.5)
         assert leaks.n_leaks > 0

@@ -10,8 +10,7 @@ def test_all_core_agents_are_discovered():
     # knowledge, mutation) y los periféricos (supervisor, audit, research,
     # installer) dependen del perfil — no son parte de este invariante.
     agents = agent_registry.all()
-    expected = {"git", "data", "graph", "ml", "review", "documentation",
-                "harness", "test", "plan", "doctor", "env", "make"}
+    expected = {"git", "data", "graph", "ml", "review", "documentation", "harness", "test", "plan", "doctor", "env", "make"}
     assert expected.issubset(agents.keys())
 
 

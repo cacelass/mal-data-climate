@@ -52,8 +52,13 @@ MARCA = "[REDACTADO]"
 
 #: Patrones de token completo: se sustituye toda la coincidencia.
 _COMPLETOS = (
-    _AWS_KEY_RE, _GITHUB_TOKEN_RE, _OPENAI_TOKEN_RE, _GITLAB_TOKEN_RE,
-    _SLACK_TOKEN_RE, _JWT_RE, _PRIVATE_KEY_RE,
+    _AWS_KEY_RE,
+    _GITHUB_TOKEN_RE,
+    _OPENAI_TOKEN_RE,
+    _GITLAB_TOKEN_RE,
+    _SLACK_TOKEN_RE,
+    _JWT_RE,
+    _PRIVATE_KEY_RE,
 )
 
 #: `esquema://usuario:contraseña@host` — se conserva el esquema y el usuario,

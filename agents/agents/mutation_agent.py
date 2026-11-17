@@ -45,10 +45,7 @@ def crap_value(cc: float, coverage: float) -> float:
 @register_agent
 class MutationAgent(BaseAgent):
     name = "mutation"
-    description = (
-        "Mutation testing (¿muerden los tests?) y métrica CRAP: ejecuta tools/mutate.py "
-        "y calcula la complejidad-cubierta por función. No arregla código."
-    )
+    description = "Mutation testing (¿muerden los tests?) y métrica CRAP: ejecuta tools/mutate.py y calcula la complejidad-cubierta por función. No arregla código."
     capabilities = [
         "mutation",
         "mutación",
@@ -96,26 +93,18 @@ class MutationAgent(BaseAgent):
                 self.name,
                 action,
                 "Falta el módulo objetivo.",
-                needs=[
-                    "¿Qué módulo quieres analizar? (--target, ruta relativa al proyecto)"
-                ],
+                needs=["¿Qué módulo quieres analizar? (--target, ruta relativa al proyecto)"],
             )
         candidate = (self.ctx.root / target).resolve()
         root = self.ctx.root.resolve()
         if not candidate.exists() or not candidate.is_file():
-            return AgentResult(
-                False, self.name, action, f"No existe el archivo '{target}'."
-            )
+            return AgentResult(False, self.name, action, f"No existe el archivo '{target}'.")
         if not candidate.is_relative_to(root):
-            return AgentResult(
-                False, self.name, action, f"'{target}' está fuera del proyecto."
-            )
+            return AgentResult(False, self.name, action, f"'{target}' está fuera del proyecto.")
         return candidate
 
     # -- mutation testing -----------------------------------------------------
-    def run_mutation_testing(
-        self, *, target: str, tests: str = "tests/", timeout: int = 60
-    ) -> AgentResult:
+    def run_mutation_testing(self, *, target: str, tests: str = "tests/", timeout: int = 60) -> AgentResult:
         """
         Ejecuta tools/mutate.py sobre un módulo y resume el resultado.
 
@@ -180,9 +169,7 @@ class MutationAgent(BaseAgent):
             survivors == 0,
             self.name,
             "run_mutation_testing",
-            f"Score de mutación {report['score']}% sobre {target} "
-            f"({report['killed']} killed, {report['survived']} survived, "
-            f"{report['timeout']} timeout).",
+            f"Score de mutación {report['score']}% sobre {target} ({report['killed']} killed, {report['survived']} survived, {report['timeout']} timeout).",
             data=report,
             warnings=warnings,
         )
@@ -245,10 +232,7 @@ class MutationAgent(BaseAgent):
 
         coverage = self._module_coverage(resolved)
         if coverage is None:
-            warnings = [
-                "No se pudo medir la cobertura — CRAP se calcula con 0%, "
-                "lo que infla el riesgo. Ejecuta primero la suite."
-            ]
+            warnings = ["No se pudo medir la cobertura — CRAP se calcula con 0%, lo que infla el riesgo. Ejecuta primero la suite."]
             coverage = 0.0
         else:
             warnings = []
@@ -260,9 +244,7 @@ class MutationAgent(BaseAgent):
             crap = round(crap_value(cc, coverage), 2)
             rows.append({**fn, "coverage": coverage, "crap": crap})
             if crap > CRAP_THRESHOLD:
-                worst.append(
-                    {"name": fn["name"], "line": fn["lineno"], "crap": crap, "cc": cc}
-                )
+                worst.append({"name": fn["name"], "line": fn["lineno"], "crap": crap, "cc": cc})
 
         if worst:
             warnings.append(
@@ -275,9 +257,7 @@ class MutationAgent(BaseAgent):
             not worst,
             self.name,
             "crap_report",
-            f"CRAP sobre '{target}': {len(rows)} función(es), "
-            f"{len(worst)} por encima del umbral {CRAP_THRESHOLD:.0f}, "
-            f"cobertura {coverage:.1f}%.",
+            f"CRAP sobre '{target}': {len(rows)} función(es), {len(worst)} por encima del umbral {CRAP_THRESHOLD:.0f}, cobertura {coverage:.1f}%.",
             data={
                 "coverage": coverage,
                 "threshold": CRAP_THRESHOLD,
@@ -327,9 +307,7 @@ class MutationAgent(BaseAgent):
         cov_path = self.ctx.agent_workspace("mutation") / "coverage.json"
         cov_path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            PytestTool.run_with_coverage(
-                self.ctx.root, module=module, coverage_json_path=cov_path, timeout=600
-            )
+            PytestTool.run_with_coverage(self.ctx.root, module=module, coverage_json_path=cov_path, timeout=600)
         except ToolExecutionError:
             return None
         if not cov_path.exists():

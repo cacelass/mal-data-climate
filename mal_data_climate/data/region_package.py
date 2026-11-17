@@ -285,16 +285,10 @@ def region_status(region_id: str, base_path: Path | None = None) -> PackageStatu
             stale_files.append(entry.path)
 
     if missing_files:
-        return PackageStatus(
-            region_id, PackageStatus.PARTIAL,
-            f"ficheros faltantes: {len(missing_files)} ({', '.join(missing_files[:3])})"
-        )
+        return PackageStatus(region_id, PackageStatus.PARTIAL, f"ficheros faltantes: {len(missing_files)} ({', '.join(missing_files[:3])})")
 
     if stale_files:
-        return PackageStatus(
-            region_id, PackageStatus.STALE,
-            f"ficheros desactualizados: {len(stale_files)} ({', '.join(stale_files[:3])})"
-        )
+        return PackageStatus(region_id, PackageStatus.STALE, f"ficheros desactualizados: {len(stale_files)} ({', '.join(stale_files[:3])})")
 
     return PackageStatus(region_id, PackageStatus.BUILT, f"{len(manifest.files)} ficheros validos")
 
@@ -332,14 +326,14 @@ def build_region_package(
     # Carga manifest existente si ya hay derivados (idempotencia)
     existing_manifest_path = pkg_dir / "manifest.json"
     if existing_manifest_path.exists():
-       manifest = Manifest.load(existing_manifest_path)
+        manifest = Manifest.load(existing_manifest_path)
     else:
-       manifest = Manifest(region_id=spec.region_id)
+        manifest = Manifest(region_id=spec.region_id)
 
     # Construye derivados por producto
     for product in spec.products:
         # Simula la construccion de derivados (en produccion, descarga + procesa)
-       _build_product_derivatives(spec, product, pkg_dir, manifest)
+        _build_product_derivatives(spec, product, pkg_dir, manifest)
 
     # Guarda manifest
     manifest_path = pkg_dir / "manifest.json"
@@ -364,23 +358,23 @@ def _build_product_derivatives(
 
     # Genera un fichero derivado sintetico por ano
     for year in spec.years:
-       deriv_path = deriv_dir / f"{product}_{year}.npz"
+        deriv_path = deriv_dir / f"{product}_{year}.npz"
 
         # Idempotencia: si ya existe con el mismo hash, no sobreescribe
-       if deriv_path.exists():
+        if deriv_path.exists():
             # Verifica hash (en produccion, compararia con el manifest)
-           continue
+            continue
 
         # Crea fichero sintetico (en produccion, seria datos reales)
-       _create_synth_derived(deriv_path, product, year, spec)
+        _create_synth_derived(deriv_path, product, year, spec)
 
-       manifest.add_file(
-           path=f"{product}/{deriv_path.name}",
-           url=f"https://example.com/{product}/{year}",
-           local_path=deriv_path,
-           license="CC-BY-4.0",
-           attribution="Synthetic data for testing",
-       )
+        manifest.add_file(
+            path=f"{product}/{deriv_path.name}",
+            url=f"https://example.com/{product}/{year}",
+            local_path=deriv_path,
+            license="CC-BY-4.0",
+            attribution="Synthetic data for testing",
+        )
 
 
 def _create_synth_derived(
@@ -415,34 +409,36 @@ def load_region(region_id: str, base_path: Path | None = None) -> dict[str, Any]
     pkg_dir = base / region_id
 
     if not pkg_dir.exists():
-       raise FileNotFoundError(f"paquete no encontrado: {pkg_dir}")
+        raise FileNotFoundError(f"paquete no encontrado: {pkg_dir}")
 
     manifest_path = pkg_dir / "manifest.json"
     if not manifest_path.exists():
-       raise FileNotFoundError(f"manifest no encontrado: {manifest_path}")
+        raise FileNotFoundError(f"manifest no encontrado: {manifest_path}")
 
     manifest = Manifest.load(manifest_path)
 
     # Construye rutas absolutas a cada fichero
     files_info = []
     for entry in manifest.files:
-       local_path = pkg_dir / entry.path
-       if local_path.exists():
-           files_info.append({
-               "path": entry.path,
-               "url": entry.url,
-               "sha256": entry.sha256,
-               "size_bytes": entry.size_bytes,
-               "date": entry.date,
-               "license": entry.license,
-               "attribution": entry.attribution,
-               "local_path": str(local_path),
-           })
+        local_path = pkg_dir / entry.path
+        if local_path.exists():
+            files_info.append(
+                {
+                    "path": entry.path,
+                    "url": entry.url,
+                    "sha256": entry.sha256,
+                    "size_bytes": entry.size_bytes,
+                    "date": entry.date,
+                    "license": entry.license,
+                    "attribution": entry.attribution,
+                    "local_path": str(local_path),
+                }
+            )
 
     return {
-       "region_id": manifest.region_id,
-       "version": manifest.version,
-       "created_at": manifest.created_at,
-       "files": files_info,
-       "status": region_status(region_id).to_dict(),
+        "region_id": manifest.region_id,
+        "version": manifest.version,
+        "created_at": manifest.created_at,
+        "files": files_info,
+        "status": region_status(region_id).to_dict(),
     }

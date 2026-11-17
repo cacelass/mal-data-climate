@@ -92,18 +92,12 @@ CONSECUENCIAS_CRITICAS: dict[tuple[str, str], str] = {
         "para siempre, y moverla después de un push exige fuerza y confunde a "
         "quien ya la tiene."
     ),
-    ("git", "merge_branch"): (
-        "funde '{source_branch}' en '{target_branch}': el historial queda "
-        "reescrito, y deshacerlo tras un push exige reset --hard y fuerza."
-    ),
+    ("git", "merge_branch"): ("funde '{source_branch}' en '{target_branch}': el historial queda reescrito, y deshacerlo tras un push exige reset --hard y fuerza."),
     ("installer", "install_from_git"): (
-        "clona código de terceros en agents/external/ y lo registra: se "
-        "ejecutará en este entorno como un agente más, y desinstalarlo deja "
-        "rastros."
+        "clona código de terceros en agents/external/ y lo registra: se ejecutará en este entorno como un agente más, y desinstalarlo deja rastros."
     ),
     ("installer", "install_from_path"): (
-        "copia código a agents/external/ y lo registra: se ejecutará en este "
-        "entorno como un agente más, y desinstalarlo deja rastros."
+        "copia código a agents/external/ y lo registra: se ejecutará en este entorno como un agente más, y desinstalarlo deja rastros."
     ),
 }
 
@@ -200,10 +194,7 @@ def fatiga_activa(ctx=None) -> bool:
     for entrada in reversed(read_entries(ctx, last=200)):
         if entrada.get("success") is False:
             break
-        if (
-            entrada.get("confirmed") is True
-            and entrada.get("action") in acciones_destructivas(entrada.get("agent", ""))
-        ):
+        if entrada.get("confirmed") is True and entrada.get("action") in acciones_destructivas(entrada.get("agent", "")):
             racha += 1
             if racha >= MAX_APROBACIONES_SIN_FALLO:
                 return True
@@ -247,25 +238,14 @@ def peticion_nombre(agente: str, accion: str, kwargs: dict) -> tuple[str, list[s
             consecuencia = consecuencia.format(**valores)
         except (KeyError, IndexError):
             pass
-        mensaje = (
-            f"'{llamada}' es una acción crítica: {consecuencia} "
-            f"NO se ha ejecutado."
-        )
+        mensaje = f"'{llamada}' es una acción crítica: {consecuencia} NO se ha ejecutado."
     else:
-        mensaje = (
-            f"'{llamada}' no se deshace y la puerta ya no se fía del --yes "
-            f"(o es una acción crítica): NO se ha ejecutado."
-        )
+        mensaje = f"'{llamada}' no se deshace y la puerta ya no se fía del --yes (o es una acción crítica): NO se ha ejecutado."
 
     if esperado is not None:
-        needs = [
-            f"Repite la llamada con --confirm-string \"{esperado}\" (el nombre "
-            f"exacto de lo que toca) para ejecutarla."
-        ]
+        needs = [f'Repite la llamada con --confirm-string "{esperado}" (el nombre exacto de lo que toca) para ejecutarla.']
     else:
         needs = [
-            f"Falta el objetivo en la llamada ({objetivo or 'kwarg'}): no se puede "
-            f"verificar el nombre de lo que vas a tocar. Pásalo y repite con "
-            f"--confirm-string."
+            f"Falta el objetivo en la llamada ({objetivo or 'kwarg'}): no se puede verificar el nombre de lo que vas a tocar. Pásalo y repite con --confirm-string."
         ]
     return mensaje, needs

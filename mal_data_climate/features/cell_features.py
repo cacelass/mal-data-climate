@@ -65,6 +65,7 @@ REAL_FILENAME = "ghana_cells.parquet"
 SYNTHETIC_FILENAME = "ghana_cells.synthetic.parquet"
 MANIFEST_FILENAME = "features_manifest.json"
 
+
 #: Entradas reales que necesita la ruta ``source="real"``.
 def _real_paths() -> dict[str, Path]:
     return {
@@ -132,10 +133,7 @@ def _attach_grid(
     """
     array = np.asarray(grid)
     if array.shape != (len(grid_lat), len(grid_lon)):
-        raise ValueError(
-            f"{column}: la rejilla tiene forma {array.shape} y se esperaba "
-            f"({len(grid_lat)}, {len(grid_lon)})"
-        )
+        raise ValueError(f"{column}: la rejilla tiene forma {array.shape} y se esperaba ({len(grid_lat)}, {len(grid_lon)})")
     static_index = pd.MultiIndex.from_arrays(
         [
             np.repeat(np.round(np.asarray(grid_lat, dtype="float64"), 6), len(grid_lon)),
@@ -192,17 +190,13 @@ def build_cell_features(
 
     if dem_grid is not None and grid_lat is not None and grid_lon is not None:
         cells["elev_mean_m"] = _attach_grid(cells, dem_grid, grid_lat, grid_lon, "elev_mean_m", "float64")
-        cells["is_sink"] = _attach_grid(
-            cells, sink_mask(dem_grid), grid_lat, grid_lon, "is_sink", "bool"
-        )
+        cells["is_sink"] = _attach_grid(cells, sink_mask(dem_grid), grid_lat, grid_lon, "is_sink", "bool")
     else:
         cells["elev_mean_m"] = np.nan
         cells["is_sink"] = False
 
     if gsw_grid is not None and grid_lat is not None and grid_lon is not None:
-        cells["gsw_occurrence_max"] = _attach_grid(
-            cells, gsw_grid, grid_lat, grid_lon, "gsw_occurrence_max", "float64"
-        )
+        cells["gsw_occurrence_max"] = _attach_grid(cells, gsw_grid, grid_lat, grid_lon, "gsw_occurrence_max", "float64")
     else:
         cells["gsw_occurrence_max"] = np.nan
 
@@ -226,10 +220,7 @@ def _load_real_climatology(paths: dict[str, Path] | None = None) -> pd.DataFrame
         return pd.read_parquet(paths["climatology_parquet"])
     if paths["climatology_csv"].exists():
         return pd.read_csv(paths["climatology_csv"])
-    raise FileNotFoundError(
-        f"no hay climatologia por celda en {paths['climatology_parquet']} "
-        f"ni {paths['climatology_csv']}"
-    )
+    raise FileNotFoundError(f"no hay climatologia por celda en {paths['climatology_parquet']} ni {paths['climatology_csv']}")
 
 
 def synthetic_inputs(seed: int = 0, n_lat: int = 6, n_lon: int = 5) -> tuple[pd.DataFrame, np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
@@ -347,28 +338,26 @@ def build(
     target = destination / filename
     write_parquet(table, target)
     digest = _sha256(target)
-    manifest = {
+    source_str: str = "real" if use_real else "synthetic"
+    rows: int = int(len(table))
+    columns: list[str] = list(table.columns)
+    manifest: dict[str, object] = {
         "schema_version": SCHEMA_VERSION,
-        "source": "real" if use_real else "synthetic",
+        "source": source_str,
         "filename": filename,
-        "rows": int(len(table)),
-        "columns": list(table.columns),
+        "rows": rows,
+        "columns": columns,
         "sha256": digest,
         "bytes": target.stat().st_size,
     }
-    (destination / MANIFEST_FILENAME).write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    (destination / MANIFEST_FILENAME).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if verbose:
-        print(
-            f"features: {manifest['source']} -> {target} "
-            f"({manifest['rows']} filas x {len(manifest['columns'])} columnas, sha256 {digest[:12]})"
-        )
+        print(f"features: {source_str} -> {target} ({rows} filas x {len(columns)} columnas, sha256 {digest[:12]})")
     return FeatureBuildResult(
         path=target,
-        rows=int(len(table)),
-        columns=list(table.columns),
-        source=manifest["source"],
+        rows=rows,
+        columns=columns,
+        source=source_str,
         sha256=digest,
         bytes=target.stat().st_size,
     )

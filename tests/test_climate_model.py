@@ -143,7 +143,9 @@ class TestMatricesTransicion:
         biomas = rng.randint(0, n_biomas, size=n_celdas)
 
         matrices = build_transition_matrices(
-            estados_flat, ensos, biomas,
+            estados_flat,
+            ensos,
+            biomas,
             n_estados=n_estados,
             n_ensos=n_ensos,
             n_biomas=n_biomas,
@@ -290,7 +292,11 @@ class TestPoolingJerarquico:
         n_celdas = 100
 
         posterior = pooling_jerarquico(
-            lambdas_local, lambda_global, efecto_bioma, biomas, n_celdas,
+            lambdas_local,
+            lambda_global,
+            efecto_bioma,
+            biomas,
+            n_celdas,
         )
         # Con 500+ transiciones (n_celdas=100, 12 meses => 100*11 = 1100 transiciones por biome, >500)
         # El shrinking es alto (~1.0), asi que el posterior se acerca al log del local
@@ -306,7 +312,11 @@ class TestPoolingJerarquico:
         biomas = np.array([0, 0, 0, 0])
 
         posterior = pooling_jerarquico(
-            lambdas_local, lambda_global, efecto_bioma, biomas, n_celdas,
+            lambdas_local,
+            lambda_global,
+            efecto_bioma,
+            biomas,
+            n_celdas,
         )
         # Con shrinking = 0, posterior = log(lambdas_local) -> exp -> lambdas_local
         # Pero pooling_jerarquico siempre usa shrinking = min(1, n/500)

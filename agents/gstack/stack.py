@@ -91,8 +91,7 @@ class GStack:
         Si True, escribe cada acción a ``agents/workspace/events.jsonl``.
     """
 
-    def __init__(self, auto_commit: bool = False, commit_on_error: bool = True, log_events: bool = True,
-                 context=None, confirm: bool = False, lock: bool = True):
+    def __init__(self, auto_commit: bool = False, commit_on_error: bool = True, log_events: bool = True, context=None, confirm: bool = False, lock: bool = True):
         self._steps: list[StackStep] = []
         self.auto_commit = auto_commit
         self.commit_on_error = commit_on_error
@@ -114,10 +113,16 @@ class GStack:
         msg = kwargs.pop("auto_commit_message", None)
         rkey = kwargs.pop("result_key", None)
         predicate = kwargs.pop("run_if", None)
-        self._steps.append(StackStep(
-            agent=agent, action=action, kwargs=kwargs,
-            auto_commit_message=msg, result_key=rkey, run_if=predicate,
-        ))
+        self._steps.append(
+            StackStep(
+                agent=agent,
+                action=action,
+                kwargs=kwargs,
+                auto_commit_message=msg,
+                result_key=rkey,
+                run_if=predicate,
+            )
+        )
         return self
 
     def insert(self, index: int, agent: str, action: str, **kwargs) -> GStack:
@@ -125,10 +130,17 @@ class GStack:
         msg = kwargs.pop("auto_commit_message", None)
         rkey = kwargs.pop("result_key", None)
         predicate = kwargs.pop("run_if", None)
-        self._steps.insert(index, StackStep(
-            agent=agent, action=action, kwargs=kwargs,
-            auto_commit_message=msg, result_key=rkey, run_if=predicate,
-        ))
+        self._steps.insert(
+            index,
+            StackStep(
+                agent=agent,
+                action=action,
+                kwargs=kwargs,
+                auto_commit_message=msg,
+                result_key=rkey,
+                run_if=predicate,
+            ),
+        )
         return self
 
     def run(self) -> StackResult:
@@ -206,7 +218,9 @@ class GStack:
                 if self.commit_on_error:
                     self._commit_step(i, step, success=False)
                 return StackResult(
-                    success=False, steps=self._steps, results=results,
+                    success=False,
+                    steps=self._steps,
+                    results=results,
                     failed_at=i,
                 )
 
@@ -239,15 +253,19 @@ class GStack:
         from agents import permissions
 
         if not (self.confirm or permissions.puerta_desactivada()):
-            self._log_evento_suelto({
-                "index": index, "agent": step.agent, "action": step.action,
-                "event": "auto_commit_bloqueado",
-                "message": "auto-commit omitido: la stack no está autorizada "
-                           "(GStack(confirm=True) o DSKIT_ASSUME_YES=1)",
-            })
+            self._log_evento_suelto(
+                {
+                    "index": index,
+                    "agent": step.agent,
+                    "action": step.action,
+                    "event": "auto_commit_bloqueado",
+                    "message": "auto-commit omitido: la stack no está autorizada (GStack(confirm=True) o DSKIT_ASSUME_YES=1)",
+                }
+            )
             return
         try:
             from agents.tools.git_tool import GitTool
+
             git = GitTool(repo_root=self._ctx.root)
             if not git.is_repo():
                 return
@@ -272,10 +290,13 @@ class GStack:
         try:
             log_path = self._ctx.agent_workspace("gstack") / "events.jsonl"
             with open(log_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(
-                    {"timestamp": datetime.now(timezone.utc).isoformat(), **entrada},
-                    ensure_ascii=False,
-                ) + "\n")
+                f.write(
+                    json.dumps(
+                        {"timestamp": datetime.now(timezone.utc).isoformat(), **entrada},
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
         except Exception:  # noqa: BLE001 — el log nunca tumba la ejecución
             pass
 

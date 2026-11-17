@@ -67,36 +67,54 @@ _SPEC_REQUIRED = tuple(k for k, _, req in _SPEC_FIELDS if req)
 #: El rumbo del arnés: las features de dirección en su orden lógico, con sus
 #: depends_on. `scope commit` garantiza que existan (sembrado idempotente).
 _BACKLOG_DIRECCION: tuple[dict, ...] = (
-    {"id": "SCOPE-001", "title": "Definir qué se quiere resolver",
-     "description": "Escribir en references/00-objetivo.md qué pregunta responde este proyecto, "
-                    "cómo se mide que la respuesta es buena (umbral numérico), con qué datos se "
-                    "cuenta y cuándo se da por terminado.",
-     "criteria": ["references/00-objetivo.md con los apartados del spec",
-                  "La métrica de éxito es un número con umbral, no 'que funcione bien'",
-                  "El criterio de parada dice qué resultado haría abandonar el proyecto"],
-     "depends_on": []},
-    {"id": "RESEARCH-001", "title": "Qué se sabe ya sobre este problema",
-     "description": "Reunir el estado del arte antes de improvisar una arquitectura: qué enfoques se usan, qué métricas reporta la literatura y qué se descarta.",
-     "criteria": ["references/01-estado-del-arte.md resume cada fuente en 2-3 líneas",
-                  "Queda anotado el rango de resultados que reporta la literatura"],
-     "depends_on": ["SCOPE-001"]},
-    {"id": "EDA-001", "title": "Exploración inicial en los notebooks",
-     "description": "Recorrer los notebooks de la plantilla sobre los datos reales y decidir si pueden responder la pregunta de SCOPE-001.",
-     "criteria": ["Los notebooks 0-0, 0-1 y 0-2 se ejecutan sin errores",
-                  "references/02-eda.md responde si los datos pueden contestar la pregunta"],
-     "depends_on": ["RESEARCH-001"]},
-    {"id": "DATA-001", "title": "EDA del dataset principal",
-     "description": "Análisis exploratorio del dataset real: distribuciones, nulos, calidad y los hallazgos que condicionan el pipeline.",
-     "criteria": ["Un EDA del dataset principal con hallazgos accionables"],
-     "depends_on": ["EDA-001"]},
-    {"id": "FEAT-001", "title": "Pipeline de features reproducible",
-     "description": "Convertir en código reproducible las features que sobrevivieron al EDA.",
-     "criteria": ["Pipeline de features reproducible y testeado"],
-     "depends_on": ["DATA-001"]},
-    {"id": "MODEL-001", "title": "Baseline entrenado y evaluado",
-     "description": "Entrenar el baseline y compararlo con el umbral de SCOPE-001 y el rango de RESEARCH-001.",
-     "criteria": ["Baseline evaluado contra el umbral del spec"],
-     "depends_on": ["FEAT-001"]},
+    {
+        "id": "SCOPE-001",
+        "title": "Definir qué se quiere resolver",
+        "description": "Escribir en references/00-objetivo.md qué pregunta responde este proyecto, "
+        "cómo se mide que la respuesta es buena (umbral numérico), con qué datos se "
+        "cuenta y cuándo se da por terminado.",
+        "criteria": [
+            "references/00-objetivo.md con los apartados del spec",
+            "La métrica de éxito es un número con umbral, no 'que funcione bien'",
+            "El criterio de parada dice qué resultado haría abandonar el proyecto",
+        ],
+        "depends_on": [],
+    },
+    {
+        "id": "RESEARCH-001",
+        "title": "Qué se sabe ya sobre este problema",
+        "description": "Reunir el estado del arte antes de improvisar una arquitectura: qué enfoques se usan, qué métricas reporta la literatura y qué se descarta.",
+        "criteria": ["references/01-estado-del-arte.md resume cada fuente en 2-3 líneas", "Queda anotado el rango de resultados que reporta la literatura"],
+        "depends_on": ["SCOPE-001"],
+    },
+    {
+        "id": "EDA-001",
+        "title": "Exploración inicial en los notebooks",
+        "description": "Recorrer los notebooks de la plantilla sobre los datos reales y decidir si pueden responder la pregunta de SCOPE-001.",
+        "criteria": ["Los notebooks 0-0, 0-1 y 0-2 se ejecutan sin errores", "references/02-eda.md responde si los datos pueden contestar la pregunta"],
+        "depends_on": ["RESEARCH-001"],
+    },
+    {
+        "id": "DATA-001",
+        "title": "EDA del dataset principal",
+        "description": "Análisis exploratorio del dataset real: distribuciones, nulos, calidad y los hallazgos que condicionan el pipeline.",
+        "criteria": ["Un EDA del dataset principal con hallazgos accionables"],
+        "depends_on": ["EDA-001"],
+    },
+    {
+        "id": "FEAT-001",
+        "title": "Pipeline de features reproducible",
+        "description": "Convertir en código reproducible las features que sobrevivieron al EDA.",
+        "criteria": ["Pipeline de features reproducible y testeado"],
+        "depends_on": ["DATA-001"],
+    },
+    {
+        "id": "MODEL-001",
+        "title": "Baseline entrenado y evaluado",
+        "description": "Entrenar el baseline y compararlo con el umbral de SCOPE-001 y el rango de RESEARCH-001.",
+        "criteria": ["Baseline evaluado contra el umbral del spec"],
+        "depends_on": ["FEAT-001"],
+    },
 )
 
 #: Comparadores que hacen que una métrica sea "numérica con umbral".
@@ -108,20 +126,13 @@ _METRICA_COMPARADOR = re.compile(r"(>=|<=|>|<|=)\s*\d+(?:[.,]\d+)?")
 #: Los riesgos detectados NO se siembran solos: `scope_commit` obliga al usuario
 #: a decidir cada uno (aceptar/descartar) antes de sembrar.
 _RIESGOS_HEURISTICA: tuple[tuple[str, tuple[str, ...]], ...] = (
-    (r"\b(login|auth|autentic|usuario|contraseña|password|sesión|session|token)\b",
-     ("sql injection", "fuga de credenciales", "enumeración de usuarios")),
-    (r"\b(pago|tarjeta|card|cobro|factura|invoice|transacción|dinero)\b",
-     ("fraude", "doble cobro", "cumplimiento PCI")),
-    (r"\b(datos personales|email|correo|dni|teléfono|telefono|dirección|pii)\b",
-     ("privacidad (GDPR)", "fuga de datos")),
-    (r"\b(upload|subida|adjunto|fichero|archivo|file)\b",
-     ("path traversal", "subida de malware")),
-    (r"\b(api pública|endpoint|api publica|rest)\b",
-     ("abuso de rate-limit", "exposición de datos")),
-    (r"\b(dataset|conjunto de datos|features|entrenamiento|train)\b",
-     ("sesgo de datos", "fuga de datos de entrenamiento")),
-    (r"\b(modelo|model|serving|inferencia|despliegue|deploy)\b",
-     ("drift y degradación silenciosa", "fallo de monitoreo")),
+    (r"\b(login|auth|autentic|usuario|contraseña|password|sesión|session|token)\b", ("sql injection", "fuga de credenciales", "enumeración de usuarios")),
+    (r"\b(pago|tarjeta|card|cobro|factura|invoice|transacción|dinero)\b", ("fraude", "doble cobro", "cumplimiento PCI")),
+    (r"\b(datos personales|email|correo|dni|teléfono|telefono|dirección|pii)\b", ("privacidad (GDPR)", "fuga de datos")),
+    (r"\b(upload|subida|adjunto|fichero|archivo|file)\b", ("path traversal", "subida de malware")),
+    (r"\b(api pública|endpoint|api publica|rest)\b", ("abuso de rate-limit", "exposición de datos")),
+    (r"\b(dataset|conjunto de datos|features|entrenamiento|train)\b", ("sesgo de datos", "fuga de datos de entrenamiento")),
+    (r"\b(modelo|model|serving|inferencia|despliegue|deploy)\b", ("drift y degradación silenciosa", "fallo de monitoreo")),
 )
 
 
@@ -154,11 +165,22 @@ class PlanAgent(BaseAgent):
         "y siembra el backlog."
     )
     capabilities = [
-        "planificar", "plan de trabajo", "orden de trabajo", "workorder",
-        "encargo", "delegar", "brief", "organiza el trabajo",
-        "planea", "planifica",
-        "scope", "objetivo", "entrevista", "arrancar el proyecto",
-        "empezar el proyecto", "spec del proyecto",
+        "planificar",
+        "plan de trabajo",
+        "orden de trabajo",
+        "workorder",
+        "encargo",
+        "delegar",
+        "brief",
+        "organiza el trabajo",
+        "planea",
+        "planifica",
+        "scope",
+        "objetivo",
+        "entrevista",
+        "arrancar el proyecto",
+        "empezar el proyecto",
+        "spec del proyecto",
     ]
 
     def actions(self) -> dict:
@@ -187,9 +209,7 @@ class PlanAgent(BaseAgent):
         return json.loads(path.read_text(encoding="utf-8"))
 
     def _save_order(self, order: dict) -> None:
-        self._order_path(order["id"]).write_text(
-            json.dumps(order, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        self._order_path(order["id"]).write_text(json.dumps(order, indent=2, ensure_ascii=False), encoding="utf-8")
 
     @staticmethod
     def _required_params(method) -> list[str]:
@@ -214,8 +234,7 @@ class PlanAgent(BaseAgent):
                 )
         for fragment in order.get("unmatched", []):
             questions.append(
-                f"No sé qué agente debe hacer: '{fragment}'. Añade el paso a mano en "
-                f"{order.get('_file', 'la orden JSON')} (agente + acción), o quítalo del encargo."
+                f"No sé qué agente debe hacer: '{fragment}'. Añade el paso a mano en {order.get('_file', 'la orden JSON')} (agente + acción), o quítalo del encargo."
             )
         return questions
 
@@ -235,18 +254,12 @@ class PlanAgent(BaseAgent):
 
     def _save_scope(self, scope: dict) -> None:
         self._orders_dir().mkdir(parents=True, exist_ok=True)
-        self._scope_path().write_text(
-            json.dumps(scope, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        self._scope_path().write_text(json.dumps(scope, indent=2, ensure_ascii=False), encoding="utf-8")
 
     def _scope_questions(self, scope: dict) -> list[str]:
         """Las preguntas pendientes de la entrevista, en orden de _SPEC_FIELDS."""
         answered = scope.get("answers", {})
-        return [
-            f"{clave}: {pregunta}"
-            for clave, pregunta, _req in _SPEC_FIELDS
-            if not answered.get(clave)
-        ]
+        return [f"{clave}: {pregunta}" for clave, pregunta, _req in _SPEC_FIELDS if not answered.get(clave)]
 
     @staticmethod
     def _metrica_valida(metrica: str) -> bool:
@@ -292,7 +305,9 @@ class PlanAgent(BaseAgent):
         sembrados: list[str] = []
         for feat in _BACKLOG_DIRECCION:
             result = harness.add(
-                id=feat["id"], title=feat["title"], description=feat["description"],
+                id=feat["id"],
+                title=feat["title"],
+                description=feat["description"],
                 criteria=";".join(feat["criteria"]),
                 depends_on=";".join(feat["depends_on"]),
             )
@@ -305,10 +320,7 @@ class PlanAgent(BaseAgent):
         propuestas = [t.strip() for t in scope.get("features", []) if t.strip()]
         if propuestas:
             doc, _error = harness._load()
-            existentes = (
-                {f["id"] for f in doc.get("features", [])}
-                if doc is not None else set()
-            )
+            existentes = {f["id"] for f in doc.get("features", [])} if doc is not None else set()
             siguiente_feat = 1
             while f"FEAT-{siguiente_feat:03d}" in existentes:
                 siguiente_feat += 1
@@ -319,7 +331,8 @@ class PlanAgent(BaseAgent):
                     fid, titulo = f"FEAT-{siguiente_feat:03d}", prop
                     siguiente_feat += 1
                 result = harness.add(
-                    id=fid, title=titulo,
+                    id=fid,
+                    title=titulo,
                     description=f"Propuesto en la entrevista de arranque: {titulo}.",
                     criteria="Criterios de aceptación por definir en la entrevista",
                 )
@@ -331,24 +344,19 @@ class PlanAgent(BaseAgent):
         # sitios: los declarados por el usuario (`riesgos="..."`) y los
         # detectados por la heurística que el usuario aceptó explícitamente.
         declarados = [r.strip() for r in scope.get("answers", {}).get("riesgos", "").split(";") if r.strip()]
-        aceptados = [
-            r for r, decision in scope.get("decisiones_riesgo", {}).items()
-            if decision == "aceptar"
-        ]
+        aceptados = [r for r, decision in scope.get("decisiones_riesgo", {}).items() if decision == "aceptar"]
         riesgos = list(dict.fromkeys(declarados + aceptados))  # sin duplicados, orden estable
         if riesgos:
             doc, error = harness._load()
-            existentes = (
-                {f["id"] for f in doc.get("features", [])}
-                if doc is not None else set()
-            )
+            existentes = {f["id"] for f in doc.get("features", [])} if doc is not None else set()
             siguiente = 1
             while f"RISK-{siguiente:03d}" in existentes:
                 siguiente += 1
             for riesgo in riesgos:
                 rid = f"RISK-{siguiente:03d}"
                 result = harness.add(
-                    id=rid, title=f"Mitigar: {riesgo}",
+                    id=rid,
+                    title=f"Mitigar: {riesgo}",
                     description=f"Riesgo detectado en la entrevista de arranque: {riesgo}.",
                     criteria="Riesgo mitigado, aceptado y documentado, o con un plan de mitigación aprobado",
                     depends_on="SCOPE-001",
@@ -375,15 +383,14 @@ class PlanAgent(BaseAgent):
         questions = self._scope_questions(scope)
         if not questions:
             return AgentResult(
-                True, self.name, "scope",
-                "Entrevista completa. Revisa el borrador y ejecuta "
-                "`run plan scope_commit` para escribir el spec y sembrar el backlog.",
-                data=scope, needs=[],
+                True,
+                self.name,
+                "scope",
+                "Entrevista completa. Revisa el borrador y ejecuta `run plan scope_commit` para escribir el spec y sembrar el backlog.",
+                data=scope,
+                needs=[],
             )
-        mensaje = (
-            f"Entrevista de arranque: faltan {len(questions)} respuesta(s). "
-            "Responde con `run plan scope_answer` (una o varias a la vez)."
-        )
+        mensaje = f"Entrevista de arranque: faltan {len(questions)} respuesta(s). Responde con `run plan scope_answer` (una o varias a la vez)."
         return AgentResult(True, self.name, "scope", mensaje, data=scope, needs=questions)
 
     def scope_answer(self, **answers) -> AgentResult:
@@ -421,34 +428,31 @@ class PlanAgent(BaseAgent):
                 continue
             if clave not in {k for k, _, _ in _SPEC_FIELDS}:
                 return AgentResult(
-                    False, self.name, "scope_answer",
-                    f"Clave desconocida: '{clave}'. Válidas: "
-                    f"{[k for k, _, _ in _SPEC_FIELDS]} + 'features' + "
-                    f"'aceptar_riesgos' + 'descartar_riesgos'.",
-                    data=scope, needs=self._scope_questions(scope),
+                    False,
+                    self.name,
+                    "scope_answer",
+                    f"Clave desconocida: '{clave}'. Válidas: {[k for k, _, _ in _SPEC_FIELDS]} + 'features' + 'aceptar_riesgos' + 'descartar_riesgos'.",
+                    data=scope,
+                    needs=self._scope_questions(scope),
                 )
             if clave == "metrica" and not self._metrica_valida(valor):
                 return AgentResult(
-                    False, self.name, "scope_answer",
-                    "La métrica de éxito debe ser un número con umbral "
-                    "(p. ej. 'F1 macro >= 0.80 en validación'). 'Que funcione bien' no pasa.",
-                    data=scope, needs=self._scope_questions(scope),
+                    False,
+                    self.name,
+                    "scope_answer",
+                    "La métrica de éxito debe ser un número con umbral (p. ej. 'F1 macro >= 0.80 en validación'). 'Que funcione bien' no pasa.",
+                    data=scope,
+                    needs=self._scope_questions(scope),
                 )
             a[clave] = valor
             aplicado.append(clave)
 
         self._save_scope(scope)
         pending = self._scope_questions(scope)
-        mensaje = (
-            (f"Aplicado: {', '.join(aplicado)}. " if aplicado else "Nada que aplicar. ")
-            + (
-                f"Quedan {len(pending)} pregunta(s)."
-                if pending
-                else "Entrevista completa — ejecuta `run plan scope_commit`."
-            )
+        mensaje = (f"Aplicado: {', '.join(aplicado)}. " if aplicado else "Nada que aplicar. ") + (
+            f"Quedan {len(pending)} pregunta(s)." if pending else "Entrevista completa — ejecuta `run plan scope_commit`."
         )
-        return AgentResult(bool(aplicado), self.name, "scope_answer", mensaje,
-                           data=scope, needs=pending)
+        return AgentResult(bool(aplicado), self.name, "scope_answer", mensaje, data=scope, needs=pending)
 
     def _pendientes_riesgo(self, scope: dict) -> list[str]:
         """
@@ -460,15 +464,10 @@ class PlanAgent(BaseAgent):
         `scope_commit` obliga a decidir antes de sembrar.
         """
         respuestas = scope.get("answers", {})
-        texto = " ".join(
-            str(respuestas.get(c, "")) for c in ("pregunta", "alcance", "datos", "usuarios")
-        ) + " " + " ".join(scope.get("features", []))
+        texto = " ".join(str(respuestas.get(c, "")) for c in ("pregunta", "alcance", "datos", "usuarios")) + " " + " ".join(scope.get("features", []))
         detectados = _detectar_riesgos(texto)
 
-        declarados = {
-            r.strip().lower()
-            for r in str(respuestas.get("riesgos", "")).split(";") if r.strip()
-        }
+        declarados = {r.strip().lower() for r in str(respuestas.get("riesgos", "")).split(";") if r.strip()}
         decisiones = scope.get("decisiones_riesgo", {})
         pendientes = []
         for r in detectados:
@@ -493,22 +492,25 @@ class PlanAgent(BaseAgent):
         faltan = [k for k in _SPEC_REQUIRED if not a.get(k)]
         if faltan:
             return AgentResult(
-                False, self.name, "scope_commit",
+                False,
+                self.name,
+                "scope_commit",
                 f"Faltan respuestas obligatorias: {faltan}. Responde con `run plan scope_answer`.",
-                data=scope, needs=self._scope_questions(scope),
+                data=scope,
+                needs=self._scope_questions(scope),
             )
 
         pendientes_riesgo = self._pendientes_riesgo(scope)
         if pendientes_riesgo:
             return AgentResult(
-                False, self.name, "scope_commit",
-                "La heurística detectó riesgos sin decidir: "
-                + ", ".join(pendientes_riesgo)
-                + ". Decide cada uno antes de sembrar: "
-                "`scope_answer aceptar_riesgos=\"...\"` o `descartar_riesgos=\"...\"`.",
-                data={"pendientes_riesgo": pendientes_riesgo}, needs=[
-                    f"Riesgo detectado: {r}. Responde `scope_answer aceptar_riesgos=\"{r}\"` "
-                    f"para sembrarlo como RISK ticket, o `descartar_riesgos=\"{r}\"`."
+                False,
+                self.name,
+                "scope_commit",
+                "La heurística detectó riesgos sin decidir: " + ", ".join(pendientes_riesgo) + ". Decide cada uno antes de sembrar: "
+                '`scope_answer aceptar_riesgos="..."` o `descartar_riesgos="..."`.',
+                data={"pendientes_riesgo": pendientes_riesgo},
+                needs=[
+                    f'Riesgo detectado: {r}. Responde `scope_answer aceptar_riesgos="{r}"` para sembrarlo como RISK ticket, o `descartar_riesgos="{r}"`.'
                     for r in pendientes_riesgo
                 ],
             )
@@ -522,9 +524,7 @@ class PlanAgent(BaseAgent):
             "\nRegenera el PRD: `run documentation update_prd`. "
             "\nCierra SCOPE-001 cuando la puerta pase: `run harness finish --id SCOPE-001 --evidence ...`."
         )
-        return AgentResult(True, self.name, "scope_commit", mensaje,
-                           data={"objetivo": str(objetivo.relative_to(self.ctx.root)),
-                                 "sembradas": sembrados})
+        return AgentResult(True, self.name, "scope_commit", mensaje, data={"objetivo": str(objetivo.relative_to(self.ctx.root)), "sembradas": sembrados})
 
     # ── acciones ──────────────────────────────────────────────────────────
 
@@ -538,7 +538,9 @@ class PlanAgent(BaseAgent):
         fragments = [f.strip(" .,") for f in _STEP_SPLIT.split(brief) if f and f.strip(" .,")]
         if not fragments:
             return AgentResult(
-                False, self.name, "intake",
+                False,
+                self.name,
+                "intake",
                 "El encargo está vacío. Describe qué quieres hacer (un paso por línea funciona mejor).",
                 needs=["el encargo (brief) con al menos un paso"],
             )
@@ -558,14 +560,16 @@ class PlanAgent(BaseAgent):
                 unmatched.append(fragment)
                 continue
             missing = self._required_params(agent.actions()[action])
-            steps.append({
-                "fragment": fragment,
-                "agent": decision.agent_name,
-                "action": action,
-                "confidence": round(decision.confidence, 2),
-                "kwargs": {},
-                "missing": missing,
-            })
+            steps.append(
+                {
+                    "fragment": fragment,
+                    "agent": decision.agent_name,
+                    "action": action,
+                    "confidence": round(decision.confidence, 2),
+                    "kwargs": {},
+                    "missing": missing,
+                }
+            )
 
         order_id = datetime.now().strftime("%Y%m%d-%H%M%S")
         order = {
@@ -580,10 +584,7 @@ class PlanAgent(BaseAgent):
         order["_file"] = str(self._order_path(order_id))
 
         questions = self._questions(order)
-        plan_lines = [
-            f"  [{i}] {s['agent']}.{s['action']}  (confianza {s['confidence']}) ← '{s['fragment']}'"
-            for i, s in enumerate(steps)
-        ]
+        plan_lines = [f"  [{i}] {s['agent']}.{s['action']}  (confianza {s['confidence']}) ← '{s['fragment']}'" for i, s in enumerate(steps)]
         summary = (
             f"Orden de trabajo {order_id} creada con {len(steps)} paso(s):\n"
             + "\n".join(plan_lines)
@@ -596,8 +597,12 @@ class PlanAgent(BaseAgent):
             + f"\nRevisa/edita el plan en {order['_file']}"
         )
         return AgentResult(
-            True, self.name, "intake", summary,
-            data=order, needs=questions,
+            True,
+            self.name,
+            "intake",
+            summary,
+            data=order,
+            needs=questions,
         )
 
     def answer(self, order: str, **answers) -> AgentResult:
@@ -632,13 +637,8 @@ class PlanAgent(BaseAgent):
         wo["status"] = "borrador"
         self._save_order(wo)
         pending = self._questions(wo)
-        message = (
-            (f"Aplicado: {', '.join(applied)}. " if applied else "Ninguna respuesta coincidió con lo pedido. ")
-            + (
-                f"Quedan {len(pending)} pregunta(s)."
-                if pending
-                else f"Todo respondido — ejecuta con: run plan execute --order {order}"
-            )
+        message = (f"Aplicado: {', '.join(applied)}. " if applied else "Ninguna respuesta coincidió con lo pedido. ") + (
+            f"Quedan {len(pending)} pregunta(s)." if pending else f"Todo respondido — ejecuta con: run plan execute --order {order}"
         )
         return AgentResult(bool(applied), self.name, "answer", message, data=wo, needs=pending)
 
@@ -654,7 +654,9 @@ class PlanAgent(BaseAgent):
         pending = self._questions(wo)
         if pending:
             return AgentResult(
-                False, self.name, "execute",
+                False,
+                self.name,
+                "execute",
                 f"La orden {order} tiene {len(pending)} pregunta(s) sin responder — no ejecuto con huecos.",
                 needs=pending,
             )
@@ -670,19 +672,12 @@ class PlanAgent(BaseAgent):
 
         wo["status"] = "completado" if result.success else "fallido"
         wo["executed"] = datetime.now().isoformat(timespec="seconds")
-        wo["results"] = [
-            {"agent": r.agent, "action": r.action, "success": r.success, "message": r.message}
-            for r in result.results
-        ]
+        wo["results"] = [{"agent": r.agent, "action": r.action, "success": r.success, "message": r.message} for r in result.results]
         self._save_order(wo)
 
-        to_verify = [
-            f"  [{i}] {r.agent}.{r.action}: {r.message}" for i, r in enumerate(result.results)
-        ]
+        to_verify = [f"  [{i}] {r.agent}.{r.action}: {r.message}" for i, r in enumerate(result.results)]
         message = (
-            f"Orden {order} {wo['status']}.\n{result.summary}\n\n"
-            "Para el humano — verifica:\n" + "\n".join(to_verify)
-            + "\n(auditoría completa: run audit report)"
+            f"Orden {order} {wo['status']}.\n{result.summary}\n\nPara el humano — verifica:\n" + "\n".join(to_verify) + "\n(auditoría completa: run audit report)"
         )
         return AgentResult(result.success, self.name, "execute", message, data=wo)
 
@@ -693,10 +688,12 @@ class PlanAgent(BaseAgent):
             if wo is None:
                 return AgentResult(False, self.name, "status", f"No existe la orden '{order}'.")
             return AgentResult(
-                True, self.name, "status",
-                f"Orden {order}: {wo['status']} ({len(wo['steps'])} pasos, "
-                f"{len(self._questions(wo))} preguntas pendientes)",
-                data=wo, needs=self._questions(wo),
+                True,
+                self.name,
+                "status",
+                f"Orden {order}: {wo['status']} ({len(wo['steps'])} pasos, {len(self._questions(wo))} preguntas pendientes)",
+                data=wo,
+                needs=self._questions(wo),
             )
 
         orders = sorted(self._orders_dir().glob("orden-*.json"))
@@ -704,14 +701,20 @@ class PlanAgent(BaseAgent):
         for path in orders:
             try:
                 wo = json.loads(path.read_text(encoding="utf-8"))
-                listing.append({
-                    "id": wo["id"], "status": wo["status"],
-                    "steps": len(wo["steps"]), "brief": wo["brief"][:80],
-                })
+                listing.append(
+                    {
+                        "id": wo["id"],
+                        "status": wo["status"],
+                        "steps": len(wo["steps"]),
+                        "brief": wo["brief"][:80],
+                    }
+                )
             except (json.JSONDecodeError, KeyError):
                 continue
         return AgentResult(
-            True, self.name, "status",
+            True,
+            self.name,
+            "status",
             f"{len(listing)} orden(es) de trabajo en {self._orders_dir()}",
             data=listing,
         )

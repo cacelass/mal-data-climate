@@ -53,6 +53,7 @@ def extract(url: str, html: str) -> str | None:
 
 # -- Stack Overflow -----------------------------------------------------------
 
+
 class _Markdownify(HTMLParser):
     """Convierte un fragmento HTML a markdown conservando enlaces, listas y
     bloques de código. Suficiente para preguntas/respuestas de SO."""
@@ -153,9 +154,7 @@ class _StackOverflow(HTMLParser):
             self._buf = []
             return
         if self._in_post:
-            self._buf.append(f"<{tag}" + "".join(
-                f' {k}="{v}"' for k, v in attrs if v
-            ) + ">")
+            self._buf.append(f"<{tag}" + "".join(f' {k}="{v}"' for k, v in attrs if v) + ">")
 
     def handle_endtag(self, tag: str) -> None:
         if self._in_title and tag == "a":
@@ -194,6 +193,7 @@ def _stackoverflow_a_markdown(html: str) -> str:
 
 # -- GitHub -------------------------------------------------------------------
 
+
 def github_raw_url(url: str) -> str | None:
     """URL raw del README (o del fichero) de un repo de GitHub, o None."""
     match = _GITHUB_RE.search(url)
@@ -231,6 +231,7 @@ def _github_a_markdown(url: str) -> str | None:
 
 
 # -- arXiv --------------------------------------------------------------------
+
 
 def _arxiv_a_markdown(url: str) -> str | None:
     match = _ARXIV_RE.search(url)

@@ -2,6 +2,7 @@
 conftest.py — Fixtures compartidas para todos los tests.
 Los fixtures se adaptan automáticamente al ml_type elegido en
 """
+
 import importlib
 import numpy as np
 import pandas as pd
@@ -11,6 +12,7 @@ import pytest
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures de datos sintéticos
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def sample_df():
@@ -22,10 +24,8 @@ def sample_df():
     )
 
 
-
 @pytest.fixture
 def df_with_target(sample_df):
-
     """DataFrame con features numéricas + columna target binaria."""
     df = sample_df.copy()
     np.random.seed(42)
@@ -33,17 +33,10 @@ def df_with_target(sample_df):
     return df
 
 
-
-
-
-
-
-
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixture de parcheo de rutas (aislamiento del filesystem)
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture(autouse=True)
 def patch_paths(monkeypatch, tmp_path):
@@ -52,13 +45,12 @@ def patch_paths(monkeypatch, tmp_path):
     Se aplica automáticamente a cada test para evitar escrituras en disco real.
     """
     dirs = {
-        "MODELS_DIR":         tmp_path / "models",
-        "ARTIFACTS_DIR":      tmp_path / "models" / "artifacts",
-        "FIGURES_DIR":        tmp_path / "reports" / "figures",
-        "REPORTS_DIR":        tmp_path / "reports",
+        "MODELS_DIR": tmp_path / "models",
+        "ARTIFACTS_DIR": tmp_path / "models" / "artifacts",
+        "FIGURES_DIR": tmp_path / "reports" / "figures",
+        "REPORTS_DIR": tmp_path / "reports",
         "PROCESSED_DATA_DIR": tmp_path / "data" / "processed",
-        "RAW_DATA_DIR":       tmp_path / "data" / "raw",
-
+        "RAW_DATA_DIR": tmp_path / "data" / "raw",
     }
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
@@ -71,10 +63,6 @@ def patch_paths(monkeypatch, tmp_path):
         f"{slug}.features.build_features",
         f"{slug}.visualization.visualize",
         f"{slug}.data.make_dataset",
-
-
-
-
     ]
     for mod_path in candidate_modules:
         try:

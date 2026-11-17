@@ -76,7 +76,7 @@ def test_reconstruct_member_devuelve_campo_original_celda_a_celda_y_miembros_dis
     assert not np.allclose(rec0, rec1)
     # correlacion espacial alta intra-miembro: correlacion entre celdas a lo largo de meses alta
     c0 = rec0 - rec0.mean(axis=0)
-    corr = (c0.T @ c0) / (np.sqrt((c0 ** 2).sum(axis=0))[:, None] * np.sqrt((c0 ** 2).sum(axis=0))[None, :] + 1e-18)
+    corr = (c0.T @ c0) / (np.sqrt((c0**2).sum(axis=0))[:, None] * np.sqrt((c0**2).sum(axis=0))[None, :] + 1e-18)
     offdiag = corr[~np.eye(corr.shape[0], dtype=bool)]
     assert float(np.mean(offdiag)) > 0.01  # coherente intra-miembro
 
