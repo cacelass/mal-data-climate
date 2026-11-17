@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-11-17
+
+### Añadido
+
+- feat(features): reproducible per-cell feature table (FEAT-001)
+
 ## [Unreleased] — 2026-10-30
 
 ### Añadido

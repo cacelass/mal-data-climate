@@ -89,3 +89,26 @@ def test_strategy_kmeans_features_shape(patch_paths):
     y = np.random.randint(0, 2, 100)
     X_new, _ = _strategy_kmeans_features(X, y, n_clusters=4, random_state=42)
     assert X_new.shape == (100, 5 + 4 + 1)
+
+
+def test_scaler_fit_on_train_only(df_with_target, patch_paths):
+    """El scaler debe ajustarse solo con los datos de train, no con todo el dataset."""
+    from sklearn.model_selection import train_test_split
+    from mal_data_climate.features.build_features import preprocess_data
+    import joblib
+    import numpy as np
+
+    df = df_with_target.copy()
+    X = df.drop(columns=["target"])
+    y = df["target"]
+    idx_train, idx_test = train_test_split(
+        np.arange(len(df)), test_size=0.2, random_state=42, stratify=y,
+    )
+    expected_train_mean = X.iloc[idx_train].mean().to_numpy(dtype=float)
+
+    preprocess_data(df, target_col="target", strategy="pca_clf", test_size=0.2, random_state=42)
+    scaler = joblib.load(patch_paths["ARTIFACTS_DIR"] / "scaler.joblib")
+
+    assert np.allclose(scaler.mean_, expected_train_mean, atol=1e-9)
+    full_mean = X.mean().to_numpy(dtype=float)
+    assert not np.array_equal(scaler.mean_, full_mean)

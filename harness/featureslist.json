@@ -90,10 +90,14 @@
         "Existe un test que verifica el shape y las columnas del output",
         "El escalado/encoding se ajusta solo con datos de train"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "DATA-001"
-      ]
+      ],
+      "started": "2026-11-05",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-11-17"
     },
     {
       "id": "MODEL-001",

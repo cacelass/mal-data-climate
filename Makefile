@@ -176,8 +176,8 @@ data:
 	uv run $(PYTHON) $(MODULE)/data/make_dataset.py
 
 features: data
-	@echo "▶  Construyendo features → data/interim/"
-	uv run $(PYTHON) $(MODULE)/features/build_features.py
+	@echo "▶  Construyendo features → data/processed/"
+	uv run $(PYTHON) -m $(MODULE).features.cell_features
 
 train: features
 	@echo "▶  Entrenando modelo → models/"

@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-10-30
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-11-17
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 16 done · 27 pending
+**Backlog:** 3 blocked · 17 done · 26 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -163,7 +163,7 @@ sub-píxel, resolución sub-5 km.
 | RESEARCH-001 | done | Qué se sabe ya sobre este problema |
 | EDA-001 | done | Exploración inicial en los notebooks |
 | DATA-001 | done | EDA del dataset principal |
-| FEAT-001 | pending | Pipeline de features reproducible |
+| FEAT-001 | done | Pipeline de features reproducible |
 | MODEL-001 | pending | Baseline entrenado y evaluado |
 | QA-001 | pending | Batería de calidad en verde |
 | KNOW-001 | pending | Corpus de conocimiento al día |
@@ -206,5 +206,5 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** FEAT-001, MODEL-001, QA-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-004, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** MODEL-001, QA-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-007, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-004, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
 

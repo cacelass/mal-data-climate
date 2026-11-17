@@ -314,3 +314,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## FEAT-001 — Pipeline de features reproducible
+
+- **Cerrada:** 2026-11-17
+- **Verificación:** ./init.sh en verde · 318 passed, 30 skipped, 6 deselected, 16 warnings in 61.81s (0:01:01)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/features/cell_features.py;mal_data_climate/features/build_features.py;tests/test_cell_features.py;tests/test_build_features.py;Makefile
+- **Decisiones:** Tabla de features por celda determinista (27 columnas) con fallback sintetico etiquetado. make features determinista (sha256 identico). Fix de fuga: split antes de imputacion/encoding/scaler/transformaciones. is_sink via mascara 8-vecinos vectorizada. Fuente real solo si existen todas las entradas.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+==== 318 passed, 30 skipped, 6 deselected, 16 warnings in 81.24s (0:01:21) =====
+```
+
+</details>

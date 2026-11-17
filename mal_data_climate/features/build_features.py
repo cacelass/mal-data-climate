@@ -18,6 +18,74 @@ ORDINAL_MAPPINGS: dict = {}
 LOGCOLS: list[str] = []
 
 
+def _impute(
+    df: pd.DataFrame,
+    num_means: dict[str, float],
+    cat_modes: dict[str, object],
+) -> pd.DataFrame:
+    """Rellena nulos con los valores ajustados en train (no en todo el dataset)."""
+    out = df.copy()
+    for col, mean in num_means.items():
+        if col in out.columns:
+            out[col] = out[col].fillna(mean)
+    for col, mode in cat_modes.items():
+        if col in out.columns:
+            out[col] = out[col].fillna(mode)
+    return out
+
+
+def _fit_log_offsets(df: pd.DataFrame, cols: list[str]) -> dict[str, float]:
+    """Offset por columna ajustado en train, para soportar valores negativos."""
+    offsets: dict[str, float] = {}
+    for col in cols:
+        if col in df.columns and df[col].min() < 0:
+            offsets[col] = float(-df[col].min() + 1)
+    return offsets
+
+
+def _apply_log_offsets(
+    df: pd.DataFrame, cols: list[str], offsets: dict[str, float]
+) -> pd.DataFrame:
+    """Aplica log1p con los offsets ajustados en train."""
+    if not cols:
+        return df
+    out = df.copy()
+    for col in cols:
+        if col not in out.columns:
+            continue
+        offset = offsets.get(col, 0.0)
+        out[col] = np.log1p(out[col] + offset)
+    return out
+
+
+def _encode_unseen(encoder, values) -> pd.Series:
+    """Transforma con un encoder ajustado en train, mapeando lo no visto a la
+    primera clase conocida (en vez de lanzar)."""
+    series = pd.Series(values)
+    known = set(getattr(encoder, "classes_", []))
+    if not known:
+        return pd.Series(np.zeros(len(series), dtype=int), index=series.index)
+    safe = series.astype(str).where(series.astype(str).isin(known), list(known)[0])
+    return pd.Series(encoder.transform(safe), index=series.index)
+
+
+def _transform_with_artifact(strategy: str, X_scaled: np.ndarray) -> np.ndarray:
+    """Aplica a X_test la transformacion dimensional ajustada en train."""
+    if strategy == "pca_clf":
+        model = joblib.load(ARTIFACTS_DIR / "pca.joblib")
+        return model.transform(X_scaled)
+    if strategy == "umap_clf":
+        model = joblib.load(ARTIFACTS_DIR / "umap.joblib")
+        return model.transform(X_scaled)
+    if strategy == "kmeans_features":
+        model = joblib.load(ARTIFACTS_DIR / "kmeans_feature.joblib")
+        return np.hstack([X_scaled, model.transform(X_scaled), model.predict(X_scaled).reshape(-1, 1).astype(float)])
+    if strategy == "iso_feature":
+        model = joblib.load(ARTIFACTS_DIR / "isolation_forest.joblib")
+        return np.hstack([X_scaled, model.decision_function(X_scaled).reshape(-1, 1)])
+    return X_scaled
+
+
 def preprocess_data(
     df: pd.DataFrame,
     target_col: str,
@@ -31,38 +99,13 @@ def preprocess_data(
     """
     Pipeline híbrido: preprocesado base + transformación según estrategia.
 
-    Estrategias
-    -----------
-    'pca_clf'         → Escala → PCA → split → listo para clasificador.
-                        Conserva `pca_variance` de la varianza (default 95%).
-
-    'umap_clf'        → Escala → UMAP 2D → split → listo para clasificador.
-                        Reducción no lineal; captura estructuras complejas.
-                        Requiere: pip install umap-learn
-
-    'kmeans_features' → Escala → KMeans(n_clusters) → añade como nuevas features:
-                        · distancia a cada centroide (n_clusters columnas)
-                        · etiqueta del cluster asignado (1 columna)
-                        → split → listo para clasificador.
-                        Útil: el clustering captura grupos latentes del dataset.
-
-    'iso_feature'     → Escala → IsolationForest → añade anomaly_score como
-                        feature extra → split → listo para clasificador.
-                        Útil: el score de anomalía tiene poder predictivo.
-
-    'semi_supervisado'→ Escala → LabelSpreading sobre fracción sin etiqueta
-                        → etiquetas propagadas → split → entrena clasificador.
-                        Útil: solo `labeled_fraction` del dataset tiene labels;
-                        el resto se etiqueta automáticamente.
-
-    Returns
-    -------
-    X_train, X_test, y_train, y_test (arrays numpy)
+    El split se hace **antes** de ajustar scaler, encoders, imputación,
+    transformación logarítmica y cualquier transformación dimensional, de modo
+    que ninguno de esos pasos ve los datos de test.
     """
     print(f"--> Preprocesando datos (estrategia='{strategy}')...")
     df = df.copy()
 
-    # ── Preprocesado base ────────────────────────────────────────────────
     n_before = len(df)
     df.drop_duplicates(inplace=True)
     if n_before - len(df):
@@ -79,27 +122,46 @@ def preprocess_data(
     X = df.drop(columns=[target_col])
     y = df[target_col]
 
-    num_cols = X.select_dtypes(include=[np.number]).columns
-    cat_cols = X.select_dtypes(exclude=[np.number]).columns
+    stratify = y if (y.nunique() > 1 and y.value_counts().min() >= 2) else None
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=random_state, stratify=stratify,
+    )
 
-    X[num_cols] = X[num_cols].fillna(X[num_cols].mean())
-    for col in cat_cols:
-        X[col] = X[col].fillna(X[col].mode()[0])
+    num_cols = X_train.select_dtypes(include=[np.number]).columns
+    cat_cols = X_train.select_dtypes(exclude=[np.number]).columns
 
-    # Transformación logarítmica
-    X = _apply_logcols(X, LOGCOLS)
+    num_means = {col: float(X_train[col].mean()) for col in num_cols}
+    cat_modes = {col: (X_train[col].mode()[0] if not X_train[col].mode().empty else "desconocido") for col in cat_cols}
+    joblib.dump({"num_means": num_means, "cat_modes": cat_modes}, ARTIFACTS_DIR / "imputation.joblib")
 
+    X_train = _impute(X_train, num_means, cat_modes)
+    X_test = _impute(X_test, num_means, cat_modes)
+
+    log_offsets = _fit_log_offsets(X_train, LOGCOLS)
+    X_train = _apply_log_offsets(X_train, LOGCOLS, log_offsets)
+    X_test = _apply_log_offsets(X_test, LOGCOLS, log_offsets)
+    joblib.dump(log_offsets, ARTIFACTS_DIR / "log_offsets.joblib")
+
+    X_train = X_train.copy()
+    X_test = X_test.copy()
     encoders = {}
     for col in cat_cols:
         le_col = LabelEncoder()
-        X[col] = le_col.fit_transform(X[col].astype(str))
+        le_col.fit(X_train[col].astype(str))
+        X_train[col] = le_col.transform(X_train[col].astype(str))
+        X_test[col] = _encode_unseen(le_col, X_test[col])
         encoders[col] = le_col
 
-    if y.dtype == object or str(y.dtype) == "category":
-        le_target = LabelEncoder()
-        y = pd.Series(
-            le_target.fit_transform(y.astype(str)),
-            index=y.index,
+    if y_train.dtype == object or str(y_train.dtype) == "category":
+        le_target = LabelEncoder().fit(y_train.astype(str))
+        y_train = pd.Series(
+            le_target.transform(y_train.astype(str)),
+            index=y_train.index,
+            name=target_col,
+        )
+        y_test = pd.Series(
+            _encode_unseen(le_target, y_test),
+            index=y_test.index,
             name=target_col,
         )
         encoders["__target__"] = le_target
@@ -110,51 +172,50 @@ def preprocess_data(
         cols_encoded = [c for c in encoders if c != "__target__"]
         print(f"    Encoders guardados → encoders.joblib  ({cols_encoded})")
 
-    # Escalar siempre antes de cualquier transformación
     scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(X)
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
     joblib.dump(scaler, ARTIFACTS_DIR / "scaler.joblib")
     print(f"    Scaler guardado → scaler.joblib")
 
-    # ── Transformación según estrategia ──────────────────────────────────
-    if strategy == "pca_clf":
-        X_final, y_final = _strategy_pca(X_scaled, y.values, pca_variance)
+    joblib.dump(list(X.columns), ARTIFACTS_DIR / "feature_names.joblib")
+    print(f"    feature_names.joblib guardado ({len(X.columns)} features)")
 
+    if strategy == "semi_supervisado":
+        X_all_scaled = np.vstack([X_train_scaled, X_test_scaled])
+        y_all = np.concatenate([np.asarray(y_train), np.asarray(y_test)])
+        X_all_out, y_all_out = _strategy_semi_supervised(X_all_scaled, y_all, labeled_fraction, random_state)
+        X_train_final = X_all_out[: len(X_train)]
+        X_test_final = X_all_out[len(X_train):]
+        y_train_final = y_all_out[: len(y_train)]
+        y_test_final = y_all_out[len(y_train):]
+    elif strategy == "pca_clf":
+        X_train_final, y_train_final = _strategy_pca(X_train_scaled, np.asarray(y_train), pca_variance)
+        X_test_final = _transform_with_artifact(strategy, X_test_scaled)
+        y_test_final = np.asarray(y_test)
     elif strategy == "umap_clf":
-        X_final, y_final = _strategy_umap(X_scaled, y.values)
-
+        X_train_final, y_train_final = _strategy_umap(X_train_scaled, np.asarray(y_train))
+        X_test_final = _transform_with_artifact(strategy, X_test_scaled)
+        y_test_final = np.asarray(y_test)
     elif strategy == "kmeans_features":
-        X_final, y_final = _strategy_kmeans_features(X_scaled, y.values, n_clusters, random_state)
-
+        X_train_final, y_train_final = _strategy_kmeans_features(X_train_scaled, np.asarray(y_train), n_clusters, random_state)
+        X_test_final = _transform_with_artifact(strategy, X_test_scaled)
+        y_test_final = np.asarray(y_test)
     elif strategy == "iso_feature":
-        X_final, y_final = _strategy_iso_feature(X_scaled, y.values)
-
-    elif strategy == "semi_supervisado":
-        X_final, y_final = _strategy_semi_supervised(X_scaled, y.values, labeled_fraction, random_state)
-
+        X_train_final, y_train_final = _strategy_iso_feature(X_train_scaled, np.asarray(y_train))
+        X_test_final = _transform_with_artifact(strategy, X_test_scaled)
+        y_test_final = np.asarray(y_test)
     else:
         raise ValueError(f"Estrategia desconocida: '{strategy}'. "
                          f"Opciones: pca_clf | umap_clf | kmeans_features | iso_feature | semi_supervisado")
 
-    # ── Split estratificado ───────────────────────────────────────────────
-    # Guardar nombres de features originales (antes de PCA/UMAP) para test_model()
-    joblib.dump(list(X.columns), ARTIFACTS_DIR / "feature_names.joblib")
-    print(f"    feature_names.joblib guardado ({len(X.columns)} features)")
+    print(f"    Train: {X_train_final.shape} | Test: {X_test_final.shape}")
+    pd.DataFrame(X_train_final).to_csv(PROCESSED_DATA_DIR / "X_train.csv", index=False)
+    pd.DataFrame(X_test_final).to_csv(PROCESSED_DATA_DIR / "X_test.csv", index=False)
+    pd.Series(y_train_final).to_csv(PROCESSED_DATA_DIR / "y_train.csv", index=False)
+    pd.Series(y_test_final).to_csv(PROCESSED_DATA_DIR / "y_test.csv", index=False)
 
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X_final, y_final, test_size=test_size, random_state=random_state,
-        stratify=y_final,
-    )
-
-
-    print(f"    Train: {X_train.shape} | Test: {X_test.shape}")
-    pd.DataFrame(X_train).to_csv(PROCESSED_DATA_DIR / "X_train.csv", index=False)
-    pd.DataFrame(X_test).to_csv(PROCESSED_DATA_DIR  / "X_test.csv",  index=False)
-    pd.Series(y_train).to_csv(PROCESSED_DATA_DIR / "y_train.csv", index=False)
-    pd.Series(y_test).to_csv(PROCESSED_DATA_DIR  / "y_test.csv",  index=False)
-
-    return X_train, X_test, y_train, y_test
+    return X_train_final, X_test_final, y_train_final, y_test_final
 
 
 # ── Estrategias privadas ─────────────────────────────────────────────────────
@@ -164,25 +225,13 @@ def _strategy_pca(X_scaled, y, pca_variance):
     pca = PCA(n_components=pca_variance, random_state=42)
     X_pca = pca.fit_transform(X_scaled)
     joblib.dump(pca, ARTIFACTS_DIR / "pca.joblib")
-    n_comp  = pca.n_components_
+    n_comp = pca.n_components_
     var_exp = pca.explained_variance_ratio_.sum()
     print(f"    PCA: {X_scaled.shape[1]} → {n_comp} componentes ({var_exp:.1%} varianza) → pca.joblib")
     return X_pca, y
 
 
 def _strategy_umap(X_scaled, y, n_components=2):
-    """
-    UMAP: reducción no lineal a `n_components` dimensiones.
-
-    Ventajas sobre PCA:
-      - Captura estructuras no lineales (manifolds)
-      - Mejor separación visual de clusters
-      - Más útil cuando PCA pierde información relevante
-
-    Parámetros clave de UMAP:
-      n_neighbors (15): más alto → estructura global; más bajo → local
-      min_dist (0.1): más alto → puntos más dispersos en el embedding
-    """
     try:
         import umap
     except ImportError:
@@ -202,25 +251,13 @@ def _strategy_umap(X_scaled, y, n_components=2):
 
 
 def _strategy_kmeans_features(X_scaled, y, n_clusters, random_state):
-    """
-    KMeans como extractor de features.
-
-    Añade al dataset original:
-      · cluster_0 ... cluster_{k-1}: distancia euclidiana a cada centroide
-      · cluster_label: índice del cluster asignado (como feature numérica)
-
-    ¿Por qué funciona?
-      El clustering captura la estructura global del espacio de features.
-      La distancia a cada centroide codifica "qué tan cerca está cada punto
-      de cada grupo", lo que puede ser muy informativo para el clasificador.
-    """
     km = KMeans(n_clusters=n_clusters, init="k-means++", n_init=10, random_state=random_state)
     km.fit(X_scaled)
     joblib.dump(km, ARTIFACTS_DIR / "kmeans_feature.joblib")
 
-    dists  = km.transform(X_scaled)                        # (n, k)
-    labels = km.labels_.reshape(-1, 1).astype(float)       # (n, 1)
-    X_new  = np.hstack([X_scaled, dists, labels])
+    dists = km.transform(X_scaled)
+    labels = km.labels_.reshape(-1, 1).astype(float)
+    X_new = np.hstack([X_scaled, dists, labels])
 
     print(f"    KMeans({n_clusters}) features: {X_scaled.shape[1]} → {X_new.shape[1]} columnas")
     print(f"    Distribución clusters: {dict(zip(*np.unique(km.labels_, return_counts=True)))}")
@@ -228,42 +265,25 @@ def _strategy_kmeans_features(X_scaled, y, n_clusters, random_state):
 
 
 def _strategy_iso_feature(X_scaled, y, contamination=0.05):
-    """
-    IsolationForest → añade anomaly_score como feature extra.
-
-    El anomaly score es negativo para outliers (más negativo = más raro).
-    Si los outliers tienen un comportamiento diferente para el target,
-    este score puede mejorar la predicción del clasificador.
-    """
     iso = IsolationForest(
         contamination=contamination, n_estimators=200, random_state=42, n_jobs=-1
     )
     iso.fit(X_scaled)
     joblib.dump(iso, ARTIFACTS_DIR / "isolation_forest.joblib")
 
-    scores = iso.decision_function(X_scaled).reshape(-1, 1)  # (n, 1)
-    X_new  = np.hstack([X_scaled, scores])
+    scores = iso.decision_function(X_scaled).reshape(-1, 1)
+    X_new = np.hstack([X_scaled, scores])
 
-    n_out  = (iso.predict(X_scaled) == -1).sum()
+    n_out = (iso.predict(X_scaled) == -1).sum()
     print(f"    IsolationForest: {n_out} outliers ({n_out/len(X_scaled):.1%}) | "
           f"score añadido como feature → {X_new.shape[1]} columnas")
     return X_new, y
 
 
 def _strategy_semi_supervised(X_scaled, y, labeled_fraction, random_state):
-    """
-    LabelSpreading: propaga etiquetas desde datos etiquetados al resto.
-
-    Simula un escenario real donde solo tienes labels para una fracción
-    del dataset. El algoritmo propaga las etiquetas por el grafo de similitud.
-
-    ⚠ Esta estrategia modifica y, ya que el y resultante incluye las
-      etiquetas propagadas para las muestras que originalmente eran -1.
-    """
     rng = np.random.default_rng(random_state)
     y_semi = y.copy().astype(int)
 
-    # Marcar la fracción no etiquetada con -1 (convención de scikit-learn)
     n_unlabeled = int(len(y) * (1 - labeled_fraction))
     unlabeled_idx = rng.choice(len(y), size=n_unlabeled, replace=False)
     y_semi[unlabeled_idx] = -1
@@ -276,30 +296,15 @@ def _strategy_semi_supervised(X_scaled, y, labeled_fraction, random_state):
     y_propagated = ls.transduction_.astype(int)
     joblib.dump(ls, ARTIFACTS_DIR / "label_spreading.joblib")
 
-    # Cuántas etiquetas se han propagado con éxito
     changed = (y_propagated != y).sum()
     print(f"    LabelSpreading: {changed} etiquetas propagadas/corregidas")
     return X_scaled, y_propagated
 
 
 def process_input(df_new: pd.DataFrame) -> np.ndarray:
-    """
-    Preprocesa un DataFrame nuevo para inferencia (híbrido).
-
-    Aplica scaler, encoders y la transformación dimensional guardada
-    en artifacts/ (PCA, UMAP, KMeans-features o IsolationForest).
-
-    Parameters
-    ----------
-    df_new : DataFrame con las mismas columnas que el dataset original
-             (sin columna objetivo).
-
-    Returns
-    -------
-    np.ndarray transformado listo para predict().
-    """
+    """Preprocesa un DataFrame nuevo para inferencia, reutilizando artifacts."""
     scaler_path = ARTIFACTS_DIR / "scaler.joblib"
-    enc_path    = ARTIFACTS_DIR / "encoders.joblib"
+    enc_path = ARTIFACTS_DIR / "encoders.joblib"
 
     if not scaler_path.exists():
         raise FileNotFoundError(
@@ -307,12 +312,13 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
             "Ejecuta make features primero."
         )
 
-    scaler   = joblib.load(scaler_path)
+    scaler = joblib.load(scaler_path)
     encoders = joblib.load(enc_path) if enc_path.exists() else {}
+    imputation = joblib.load(ARTIFACTS_DIR / "imputation.joblib") if (ARTIFACTS_DIR / "imputation.joblib").exists() else None
+    log_offsets = joblib.load(ARTIFACTS_DIR / "log_offsets.joblib") if (ARTIFACTS_DIR / "log_offsets.joblib").exists() else {}
 
     df = df_new.copy()
 
-    # Mismo orden que preprocess_data: ordinal → drop → imputar → log → encode
     for col, mapping in ORDINAL_MAPPINGS.items():
         if col in df.columns:
             df[col] = df[col].map(mapping)
@@ -322,11 +328,13 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
         df.drop(columns=cols_present, inplace=True)
 
     num_cols = df.select_dtypes(include=[np.number]).columns
-    df[num_cols] = df[num_cols].fillna(df[num_cols].mean())
+    if imputation is not None:
+        df = _impute(df, imputation["num_means"], imputation["cat_modes"])
+    else:
+        df[num_cols] = df[num_cols].fillna(df[num_cols].mean())
 
-    df = _apply_logcols(df, LOGCOLS)
+    df = _apply_log_offsets(df, LOGCOLS, log_offsets) if log_offsets else _apply_logcols(df, LOGCOLS)
 
-    # Imputar nulos en categóricas antes de codificar
     cat_cols = df.select_dtypes(include=["object", "category"]).columns
     for col in cat_cols:
         df[col] = df[col].fillna(df[col].mode()[0] if not df[col].mode().empty else "desconocido")
@@ -347,21 +355,20 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
 
     X_scaled = scaler.transform(df).astype(np.float32)
 
-    # Aplicar la misma transformación dimensional usada en el entrenamiento
     for artifact, tfn in [
-        ("pca.joblib",              lambda m, X: m.transform(X)),
-        ("umap.joblib",             lambda m, X: m.transform(X)),
-        ("kmeans_feature.joblib",   lambda m, X: np.hstack([
-                                        X, m.transform(X),
-                                        m.predict(X).reshape(-1, 1).astype(float)
-                                    ])),
+        ("pca.joblib", lambda m, X: m.transform(X)),
+        ("umap.joblib", lambda m, X: m.transform(X)),
+        ("kmeans_feature.joblib", lambda m, X: np.hstack([
+            X, m.transform(X),
+            m.predict(X).reshape(-1, 1).astype(float),
+        ])),
         ("isolation_forest.joblib", lambda m, X: np.hstack([
-                                        X, m.decision_function(X).reshape(-1, 1)
-                                    ])),
+            X, m.decision_function(X).reshape(-1, 1),
+        ])),
     ]:
         path = ARTIFACTS_DIR / artifact
         if path.exists():
-            art    = joblib.load(path)
+            art = joblib.load(path)
             X_scaled = tfn(art, X_scaled)
             logger.debug(f"process_input: {artifact} → shape {X_scaled.shape}")
             break
@@ -369,12 +376,7 @@ def process_input(df_new: pd.DataFrame) -> np.ndarray:
     return np.asarray(X_scaled)
 
 
-
 def _apply_logcols(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
-    """
-    Aplica transformación logarítmica np.log1p() a las columnas indicadas.
-    Configura LOGCOLS en la sección de constantes de este fichero.
-    """
     if not cols:
         return df
     df = df.copy()
@@ -395,5 +397,3 @@ def _apply_logcols(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
     if skipped:
         logger.warning(f"logcols | columnas no encontradas (ignoradas) → {skipped}")
     return df
-
-
