@@ -1,0 +1,24 @@
+name: PR gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: Install
+        run: uv sync --all-packages
+      - name: Harness gate
+        run: uv run python -m agents --json run harness gate
+      - name: Lint
+        run: make lint
+      - name: Typecheck
+        run: make typecheck
+      - name: Tests
+        run: make test
+      - name: PR template present
+        run: test -f .github/PULL_REQUEST_TEMPLATE.md

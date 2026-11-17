@@ -638,9 +638,12 @@
         "Un PR externo puede referenciar features del backlog y el arnes las marca y registra sin que el autor toque harness/",
         "Se documenta como revisar un PR que toca el BM en C++ (build y smoke)"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-11-17",
+      "review_rounds": 2,
+      "closed": "2026-11-18"
     },
     {
       "id": "DATA-010",

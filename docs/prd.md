@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-11-17
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-11-18
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 18 done · 23 pending
+**Backlog:** 5 blocked · 19 done · 22 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -193,7 +193,7 @@ sub-píxel, resolución sub-5 km.
 | BM-001 | blocked | Frontera Python <-> C++ del simulador BM |
 | BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
 | BM-003 | pending | Formalizacion del BM para publicacion |
-| PROC-001 | pending | Flujo de rama y PR para el trabajo externo |
+| PROC-001 | done | Flujo de rama y PR para el trabajo externo |
 | DATA-010 | pending | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
 | STAKE-001 | pending | Validacion externa con ONGs y asociaciones de malaria |
 | BM-004 | done | Verificar y documentar el contrato real del ABM existente |
@@ -206,9 +206,10 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** MODEL-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, PROC-001, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** MODEL-001, KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
+- `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde
 

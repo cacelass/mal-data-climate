@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-11-18
+
+### Añadido
+
+- docs(pr): branch and PR workflow policy (PROC-001)
+
 ## [Unreleased] — 2026-11-17
 
 ### Añadido

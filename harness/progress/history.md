@@ -348,3 +348,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## PROC-001 — Flujo de rama y PR para el trabajo externo
+
+- **Cerrada:** 2026-11-18
+- **Verificación:** ./init.sh en verde · 322 passed, 30 skipped, 6 deselected, 16 warnings in 40.81s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** docs/pr-review-policy.md;.github/PULL_REQUEST_TEMPLATE.md;.github/workflows/pr-gate.yml;references/06-pr-workflow.md;tests/test_pr_workflow.py
+- **Decisiones:** Documentacion de flujo PR y plantilla + CI. Sin cambios de codigo de producto.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+========= 322 passed, 30 skipped, 6 deselected, 16 warnings in 40.45s ==========
+```
+
+</details>
