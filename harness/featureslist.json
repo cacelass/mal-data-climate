@@ -516,11 +516,12 @@
         "El muestreo de anos por celda es una opcion explicita y su impacto en el skill esta medido",
         "El numero de peticiones por paquete queda instrumentado y reportado"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Requiere medicion de coste con red real (peticiones Range, cache por celda-mes). Se retoma con acceso a red."
     },
     {
       "id": "GLOBAL-008",
@@ -571,11 +572,12 @@
         "El bucle de exploracion recibe un presupuesto en GB y horas, lo respeta y al agotarlo para y reporta que nodos quedaron sin datos",
         "La tabla decide que datasets no entran en alcance y por que, incluida la decision sobre datos de 30 m con historia (Landsat/Sentinel): coste frente a valor anadido"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GLOBAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Requiere medicion de coste con red real (bytes transferidos por ventana, horas con N workers). Se retoma con acceso a red."
     },
     {
       "id": "GLOBAL-011",
@@ -636,9 +638,12 @@
         "Seccion de falsabilidad: que resultado observado obligaria a cambiar el modelo",
         "Las discrepancias con el feedback de los tutores quedan registradas y resueltas"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-11-18",
+      "review_rounds": 1,
+      "closed": "2026-11-18"
     },
     {
       "id": "PROC-001",

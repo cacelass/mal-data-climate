@@ -416,3 +416,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## BM-003 — Formalizacion del BM para publicacion
+
+- **Cerrada:** 2026-11-18
+- **Verificación:** ./init.sh en verde · 341 passed, 30 skipped, 6 deselected, 22 warnings in 38.63s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** docs/knowledge/bm-formalization.md;tests/test_bm_formalization.py
+- **Decisiones:** Formalizacion BM para publicacion. Discrepancias documentadas.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+3 passed 341 passed 30 skipped
+```
+
+</details>
