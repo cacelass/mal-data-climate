@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 20 done · 21 pending
+**Backlog:** 6 blocked · 21 done · 19 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -166,7 +166,7 @@ sub-píxel, resolución sub-5 km.
 | FEAT-001 | done | Pipeline de features reproducible |
 | MODEL-001 | done | Baseline entrenado y evaluado |
 | QA-001 | done | Batería de calidad en verde |
-| KNOW-001 | pending | Corpus de conocimiento al día |
+| KNOW-001 | blocked | Corpus de conocimiento al día |
 | CLIMATE-001 | done | Coherencia espacial en el Monte Carlo (años-analog) |
 | CLIMATE-002 | blocked | Pooling jerárquico de matrices de transición por bioma |
 | CLIMATE-003 | done | Estudio de techo de predecibilidad (1-2 días) |
@@ -176,7 +176,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-007 | blocked | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
 | CLIMATE-008 | pending | Filtro de partículas: pronóstico auto-correctivo mensual |
 | CLIMATE-009 | pending | Degradación elegante por bioma con kill switch |
-| CLIMATE-010 | pending | Índice de prioridad de depresiones |
+| CLIMATE-010 | done | Índice de prioridad de depresiones |
 | CLIMATE-011 | pending | Escenarios what-if de calentamiento |
 | CLIMATE-012 | pending | GEV en máximos de racha húmeda |
 | GLOBAL-001 | done | Región como entidad de primer clase: catálogo versionado + geometría |
@@ -206,10 +206,11 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** KNOW-001, CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-010, CLIMATE-011, CLIMATE-012, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
+- `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde

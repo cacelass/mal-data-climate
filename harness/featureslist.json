@@ -149,8 +149,10 @@
         "docs/knowledge/sources.json tiene actualizada la fecha de última verificación",
         "./init.sh termina con ENTORNO LISTO"
       ],
-      "status": "pending",
-      "depends_on": []
+      "status": "blocked",
+      "depends_on": [],
+      "blocked_reason": "Requiere extra 'rag' (chromadb) no instalado; instalar con uv sync --extra rag para retomar.",
+      "touched_files": []
     },
     {
       "id": "CLIMATE-001",
@@ -338,7 +340,7 @@
       "group": "D",
       "priority": "low",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-003"
       ],
@@ -348,7 +350,11 @@
         "Ranking 'top-N depresiones hotspot' generado por región",
         "Output: CSV/Parquet con depresión_id, región, índice_prioridad, prob_activación_histórica",
         "Producto usable inmediatamente (sin esperar proyección)"
-      ]
+      ],
+      "started": "2026-11-18",
+      "review_rounds": 1,
+      "touched_files": [],
+      "closed": "2026-11-18"
     },
     {
       "id": "CLIMATE-011",

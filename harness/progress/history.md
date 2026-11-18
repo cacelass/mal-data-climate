@@ -382,3 +382,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-010 — Índice de prioridad de depresiones
+
+- **Cerrada:** 2026-11-18
+- **Verificación:** ./init.sh en verde · 329 passed, 30 skipped, 6 deselected, 22 warnings in 45.52s
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** mal_data_climate/ml/priority_index.py;tests/test_priority_index.py
+- **Decisiones:** priority
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+==== 329 passed, 30 skipped, 6 deselected, 22 warnings in 52.27s (0:00:52) ====
+```
+
+</details>
