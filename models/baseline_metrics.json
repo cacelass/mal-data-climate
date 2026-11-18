@@ -1,0 +1,39 @@
+{
+  "models": [
+    "KNN",
+    "LightGBM",
+    "LogisticRegression",
+    "RandomForest",
+    "SVM_RBF",
+    "XGBoost"
+  ],
+  "n_models": 6,
+  "overfit_gap": {
+    "KNN": 0.0,
+    "LightGBM": -0.0833,
+    "LogisticRegression": 0.5,
+    "RandomForest": 0.5,
+    "SVM_RBF": 0.2083,
+    "XGBoost": -0.0833
+  },
+  "research_001_range": "skill ENSO+tendencia segun literatura (ver references/01-estado-del-arte.md)",
+  "rows": 30,
+  "scope_001_threshold": "S = 1 - CRPS_modelo/CRPS_climatologia (medido en CLIMATE-003)",
+  "source": "synthetic",
+  "test_accuracy": {
+    "KNN": 1.0,
+    "LightGBM": 1.0,
+    "LogisticRegression": 0.16666666666666666,
+    "RandomForest": 0.5,
+    "SVM_RBF": 0.6666666666666666,
+    "XGBoost": 1.0
+  },
+  "train_accuracy": {
+    "KNN": 1.0,
+    "LightGBM": 0.9166666666666666,
+    "LogisticRegression": 0.6666666666666666,
+    "RandomForest": 1.0,
+    "SVM_RBF": 0.875,
+    "XGBoost": 0.9166666666666666
+  }
+}

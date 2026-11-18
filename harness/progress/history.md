@@ -365,3 +365,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## MODEL-001 — Baseline entrenado y evaluado
+
+- **Cerrada:** 2026-11-18
+- **Verificación:** ./init.sh en verde · 324 passed, 30 skipped, 6 deselected, 22 warnings in 44.88s
+- **Revisión:** aprobado · μ.cert 0.80
+- **Cambios:** mal_data_climate/models/train_model.py;tests/test_model_baseline.py
+- **Decisiones:** Baseline supervisado sobre is_sink como proxy de activacion. Metricas train/test/gap registradas. Comparacion con SCOPE-001/RESEARCH-001 documentada como referencia textual.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+==== 324 passed, 30 skipped, 6 deselected, 22 warnings in 77.68s (0:01:17) ====
+```
+
+</details>

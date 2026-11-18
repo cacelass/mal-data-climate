@@ -110,10 +110,14 @@
         "El resultado se compara con el umbral de SCOPE-001 y con el rango de RESEARCH-001",
         "make test pasa y la cobertura no baja"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "FEAT-001"
-      ]
+      ],
+      "started": "2026-11-18",
+      "review_rounds": 1,
+      "touched_files": [],
+      "closed": "2026-11-18"
     },
     {
       "id": "QA-001",

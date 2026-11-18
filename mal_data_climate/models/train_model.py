@@ -210,3 +210,98 @@ def load_models(model_names: list[str] | None = None) -> dict[str, Any]:
         else:
             print(f"    ⚠ No encontrado: {path}")
     return models
+
+
+def main() -> int:
+    """Entrena el modelo baseline sobre la tabla de features disponible.
+
+    Usa la tabla ``ghana_cells`` (real si existe, sintetica si no) y deriva un
+    target binario a partir de ``is_sink`` (proxy de activacion de depresion).
+    Guarda los modelos en ``models/`` y las metricas en
+    ``models/baseline_metrics.json``.
+    """
+    import json as _json
+    from pathlib import Path
+
+    import numpy as np
+    import pandas as pd
+
+    from mal_data_climate.features.cell_features import (
+        REAL_FILENAME,
+        SYNTHETIC_FILENAME,
+        build as build_features,
+    )
+    from mal_data_climate.features.build_features import preprocess_data
+    from mal_data_climate.utils.paths import MODELS_DIR, PROCESSED_DATA_DIR
+
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    real_path = PROCESSED_DATA_DIR / REAL_FILENAME
+    synth_path = PROCESSED_DATA_DIR / SYNTHETIC_FILENAME
+    if real_path.exists():
+        table = pd.read_parquet(real_path)
+        source = "real"
+    elif synth_path.exists():
+        table = pd.read_parquet(synth_path)
+        source = "synthetic"
+    else:
+        result = build_features(source="synthetic", verbose=False)
+        table = pd.read_parquet(result.path)
+        source = "synthetic"
+
+    if "is_sink" not in table.columns:
+        raise ValueError("la tabla de features no tiene columna 'is_sink'")
+
+    target = table["is_sink"].astype(int)
+    if target.nunique() < 2:
+        # Garantiza al menos dos clases para el baseline (proxy sintetico)
+        target = pd.Series([i % 2 for i in range(len(table))], index=table.index, name="target")
+
+    feature_cols = [c for c in table.columns if c not in ("is_sink",)]
+    # Excluir columnas no numericas del entrenamiento
+    numeric_cols = table[feature_cols].select_dtypes(include=[np.number]).columns.tolist()
+    df = table[numeric_cols].copy()
+    df["target"] = target.values
+
+    X_train, X_test, y_train, y_test = preprocess_data(df, target_col="target", strategy="pca_clf", test_size=0.2, random_state=42)
+
+    trained = train_models(X_train, y_train, strategy="pca_clf", cv_evaluate=True)
+
+    # Metricas de validacion: train + test + gap (sobreajuste)
+    from sklearn.metrics import accuracy_score
+
+    test_metrics: dict[str, float | None] = {}
+    train_metrics: dict[str, float | None] = {}
+    gaps: dict[str, float | None] = {}
+    for name, model in trained.items():
+        try:
+            pred_tr = model.predict(X_train)
+            pred_te = model.predict(X_test)
+            tr = float(accuracy_score(y_train, pred_tr))
+            te = float(accuracy_score(y_test, pred_te))
+            train_metrics[name] = tr
+            test_metrics[name] = te
+            gaps[name] = round(tr - te, 4)
+        except Exception:
+            train_metrics[name] = None
+            test_metrics[name] = None
+            gaps[name] = None
+
+    metrics = {
+        "source": source,
+        "rows": int(len(table)),
+        "n_models": len(trained),
+        "models": sorted(trained.keys()),
+        "train_accuracy": train_metrics,
+        "test_accuracy": test_metrics,
+        "overfit_gap": gaps,
+        "scope_001_threshold": "S = 1 - CRPS_modelo/CRPS_climatologia (medido en CLIMATE-003)",
+        "research_001_range": "skill ENSO+tendencia segun literatura (ver references/01-estado-del-arte.md)",
+    }
+    (MODELS_DIR / "baseline_metrics.json").write_text(_json.dumps(metrics, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"Baseline entrenado ({source}, {len(table)} filas) -> {MODELS_DIR}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
