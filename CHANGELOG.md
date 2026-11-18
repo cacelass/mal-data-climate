@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(pool): incremental transition matrix pool by biome (GLOBAL-005)
+
+## [Unreleased] — 2026-11-18
+
+### Añadido
+
 - feat(priority): depression priority index (CLIMATE-010)
 
 ## [Unreleased] — 2026-11-18

@@ -399,3 +399,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## GLOBAL-005 — Pool incremental de la matriz de transicion por bioma
+
+- **Cerrada:** 2026-11-18
+- **Verificación:** ./init.sh en verde · 338 passed, 30 skipped, 6 deselected, 22 warnings in 39.68s
+- **Revisión:** aprobado · μ.cert 0.75
+- **Cambios:** mal_data_climate/ml/transition_pool.py;tests/test_transition_pool.py
+- **Decisiones:** Pool persistente JSON, suavizado Laplace, skill por bioma.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+========= 338 passed, 30 skipped, 6 deselected, 22 warnings in 41.43s =========
+```
+
+</details>

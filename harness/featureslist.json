@@ -478,11 +478,14 @@
         "La estimacion por celda no se intenta (queda constancia del motivo: muestras insuficientes) y se usa el prior de bioma con efecto local",
         "El skill de la matriz se reporta por bioma, no solo en promedio"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-003"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-11-18",
+      "review_rounds": 0,
+      "closed": "2026-11-18"
     },
     {
       "id": "GLOBAL-006",

@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 21 done · 19 pending
+**Backlog:** 6 blocked · 22 done · 18 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -183,7 +183,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-002 | done | Lectura por ventana sobre COG remoto, sin materializar |
 | GLOBAL-003 | done | Paquete de region: build / inspect / status desde un spec declarativo |
 | GLOBAL-004 | blocked | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
-| GLOBAL-005 | pending | Pool incremental de la matriz de transicion por bioma |
+| GLOBAL-005 | done | Pool incremental de la matriz de transicion por bioma |
 | GLOBAL-006 | done | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
 | GLOBAL-007 | pending | Estrategia de coste de la serie diaria (peticiones, no bytes) |
 | GLOBAL-008 | done | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
@@ -206,11 +206,12 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-005, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-007, GLOBAL-010, GLOBAL-011, BM-002, BM-003, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
+- `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde
