@@ -518,3 +518,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-006 — Incorporar modos de teleconexión (ATL3, IOD, AMO)
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 401 passed, 30 skipped, 6 deselected, 22 warnings in 77.56s (0:01:17)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/teleconnections.py;tests/test_teleconnections.py
+- **Decisiones:** Teleconexiones ATL3/IOD/AMO como covariables NHMM. verify_min_samples(n>=30), skill_by_mode CRPS.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+401 passed 30 skipped 22 warnings in 46.58s
+```
+
+</details>

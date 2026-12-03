@@ -271,7 +271,7 @@
       "group": "B",
       "priority": "medium",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-004"
       ],
@@ -281,7 +281,11 @@
         "AMO implementado como covariable de tendencia",
         "n ≥ 30 por régimen verificado para cada modo",
         "Skill reportado por modo (CRPS por ATL3/IOD/AMO)"
-      ]
+      ],
+      "started": "2026-12-03",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-12-03"
     },
     {
       "id": "CLIMATE-007",
