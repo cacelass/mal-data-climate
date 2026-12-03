@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 11 blocked · 27 done · 8 pending
+**Backlog:** 11 blocked · 27 done · 1 in_progress · 7 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -201,7 +201,7 @@ sub-píxel, resolución sub-5 km.
 | INT-002 | blocked | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
 | GLOBAL-012 | blocked | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
-| HAB-001 | pending | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
+| HAB-001 | in_progress | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
@@ -217,6 +217,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-008.feature` — Filtro de partículas: pronóstico auto-correctivo mensual
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
+- `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde
