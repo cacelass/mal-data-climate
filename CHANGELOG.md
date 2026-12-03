@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(habitat): puddle formation query contract (HAB-001)
+
+## [Unreleased] — 2026-12-03
+
+### Añadido
+
 - feat(particle): monthly re-weighting particle filter (CLIMATE-008)
 
 ## [Unreleased] — 2026-12-03
