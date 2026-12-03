@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(skill): biome CRPS gate with kill switch for degraded zones (CLIMATE-009)
+
+## [Unreleased] — 2026-12-03
+
+### Añadido
+
 - feat(teleconn): ATL3/IOD/AMO teleconnection modes as NHMM covariates (CLIMATE-006)
 
 ## [Unreleased] — 2026-12-03

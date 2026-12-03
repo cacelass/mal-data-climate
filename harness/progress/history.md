@@ -535,3 +535,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-009 — Degradación elegante por bioma con kill switch
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 411 passed, 30 skipped, 6 deselected, 22 warnings in 73.08s (0:01:13)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/skill_gate.py;tests/test_skill_gate.py
+- **Decisiones:** Gate CRPS por bioma + kill switch para zonas degradadas.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+411 passed 30 skipped 22 warnings in 46.03s
+```
+
+</details>

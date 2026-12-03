@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 11 blocked · 29 done · 6 pending
+**Backlog:** 11 blocked · 30 done · 5 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -175,7 +175,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-006 | done | Incorporar modos de teleconexión (ATL3, IOD, AMO) |
 | CLIMATE-007 | blocked | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
 | CLIMATE-008 | done | Filtro de partículas: pronóstico auto-correctivo mensual |
-| CLIMATE-009 | pending | Degradación elegante por bioma con kill switch |
+| CLIMATE-009 | done | Degradación elegante por bioma con kill switch |
 | CLIMATE-010 | done | Índice de prioridad de depresiones |
 | CLIMATE-011 | pending | Escenarios what-if de calentamiento |
 | CLIMATE-012 | pending | GEV en máximos de racha húmeda |
@@ -206,7 +206,7 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, NB-001
+**Pendiente de cerrar:** CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -216,6 +216,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-005.feature` — Markov de orden 2 para captura de rachas
 - `CLIMATE-006.feature` — Incorporar modos de teleconexión (ATL3, IOD, AMO)
 - `CLIMATE-008.feature` — Filtro de partículas: pronóstico auto-correctivo mensual
+- `CLIMATE-009.feature` — Degradación elegante por bioma con kill switch
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia

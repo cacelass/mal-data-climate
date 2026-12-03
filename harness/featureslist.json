@@ -339,7 +339,7 @@
       "group": "C",
       "priority": "medium",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-003",
         "CLIMATE-008"
@@ -349,7 +349,11 @@
         "Bioma que falla gate → muestra 'climatología únicamente'",
         "Mapa declara skill real por región (no miente)",
         "Kill switch implementado (patrón edgebet degraded_zones)"
-      ]
+      ],
+      "started": "2026-12-03",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-12-03"
     },
     {
       "id": "CLIMATE-010",

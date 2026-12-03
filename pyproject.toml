@@ -1,6 +1,6 @@
 [project]
 name = "mal_data_climate"
-version = "0.1.36"
+version = "0.1.37"
 description = "Data pipeline para predicción climática interanual de hábitat de malaria — MalariaSentinel"
 authors = [
   { name = "Alejandro Cancelas Chapela" }
