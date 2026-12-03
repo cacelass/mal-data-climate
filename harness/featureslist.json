@@ -226,7 +226,7 @@
       "group": "B",
       "priority": "medium",
       "effort": "medium",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-002",
         "CLIMATE-003"
@@ -236,7 +236,11 @@
         "Estados latentes capturan ciclos activo/break mejor que bins observados",
         "Comparación OOS: HMM vs Markov crudo (CRPS por estado)",
         "Referencia en docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md"
-      ]
+      ],
+      "started": "2026-12-03",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-12-03"
     },
     {
       "id": "CLIMATE-005",

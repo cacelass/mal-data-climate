@@ -467,3 +467,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-004 — HMM con estados latentes (monzón activo/break)
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 368 passed, 30 skipped, 6 deselected, 22 warnings in 56.01s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/hmm.py;tests/test_hmm.py;docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md
+- **Decisiones:** HMM con estados latentes (Hughes-Guttorp 1994): Baum-Welch EM, Viterbi, CRPS OOS vs Markov crudo.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+368 passed 30 skipped 22 warnings in 43.15s
+```
+
+</details>

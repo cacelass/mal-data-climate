@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(hmm): hidden Markov model with latent states for monsoon cycles (CLIMATE-004)
+
+## [Unreleased] — 2026-12-03
+
+### Añadido
+
 - feat(markov2): order-2 Markov chain for wet/dry spell capture (CLIMATE-005)
 
 ## [Unreleased] — 2026-12-03
