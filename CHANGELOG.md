@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(particle): monthly re-weighting particle filter for forecasts (CLIMATE-008)
+
+## [Unreleased] — 2026-12-03
+
+### Añadido
+
 - feat(hmm): hidden Markov model with latent states for monsoon cycles (CLIMATE-004)
 
 ## [Unreleased] — 2026-12-03

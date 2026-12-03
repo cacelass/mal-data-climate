@@ -311,7 +311,7 @@
       "group": "C",
       "priority": "medium",
       "effort": "medium",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-001",
         "CLIMATE-002"
@@ -322,7 +322,11 @@
         "Peso de cada miembro proporcional a log-likelihood del mes observado",
         "Primeros 12-18 meses se corrigen con observación real",
         "Producto dinámico: PDF actualizable mensualmente"
-      ]
+      ],
+      "started": "2026-12-03",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-12-03"
     },
     {
       "id": "CLIMATE-009",

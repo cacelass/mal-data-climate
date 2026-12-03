@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 11 blocked · 26 done · 9 pending
+**Backlog:** 11 blocked · 27 done · 8 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -174,7 +174,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-005 | done | Markov de orden 2 para captura de rachas |
 | CLIMATE-006 | pending | Incorporar modos de teleconexión (ATL3, IOD, AMO) |
 | CLIMATE-007 | blocked | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
-| CLIMATE-008 | pending | Filtro de partículas: pronóstico auto-correctivo mensual |
+| CLIMATE-008 | done | Filtro de partículas: pronóstico auto-correctivo mensual |
 | CLIMATE-009 | pending | Degradación elegante por bioma con kill switch |
 | CLIMATE-010 | done | Índice de prioridad de depresiones |
 | CLIMATE-011 | pending | Escenarios what-if de calentamiento |
@@ -206,7 +206,7 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, HAB-001, NB-001
+**Pendiente de cerrar:** CLIMATE-006, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, HAB-001, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -214,6 +214,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-002.feature` — Pooling jerárquico de matrices de transición por bioma
 - `CLIMATE-004.feature` — HMM con estados latentes (monzón activo/break)
 - `CLIMATE-005.feature` — Markov de orden 2 para captura de rachas
+- `CLIMATE-008.feature` — Filtro de partículas: pronóstico auto-correctivo mensual
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `MODEL-001.feature` — Baseline entrenado y evaluado

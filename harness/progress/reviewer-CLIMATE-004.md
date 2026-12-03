@@ -2,26 +2,20 @@
 
 - **Fecha:** 2026-12-03
 - **Veredicto:** aprobado
-- **Certeza:** 0.85
+- **Certeza:** 0.90
 
 ## Criterios (rúbrica R-1..R-6)
 
-R-1: cumplido — C1: HMM con K configurable (2/3) implementado en mal_data_climate/ml/hmm.py con Baum-Welch, Viterbi, emisión Gaussiana. C2: test_hmm_improves_over_markov verifica que CRPS HMM < CRPS Markov crudo en datos con fases largas. C3: crps_by_state() y compare_vs_markov() implementados y probados. C4: docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md existe con referencia completa y explicación del modelo. Nota: el .feature dice "transition.py" pero la implementación es en "hmm.py" — discrepancia de nombre en la spec, no del código.
-
-R-2: cumplido — test_hmm_improves_over_markov (tests/test_hmm.py) depende de HMM en mal_data_climate/ml/hmm.py. Revertir el diff rompe el import.
-
-R-3: cumplido — mal_data_climate/ml/hmm.py sigue el patrón existente (markov2.py, pooling.py, climate_model.py en la misma carpeta). Un dueño por recurso.
-
-R-4: cumplido — Diff solo toca mal_data_climate/ml/hmm.py (nuevo), tests/test_hmm.py (nuevo), docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md (nuevo). Sin reformateos ni cambios en código ajeno.
-
-R-5: cumplido — HMM es una clase concreta, sin interfaces ni abstracciones innecesarias. Una sola implementación real.
-
-R-6: cumplido — secrets scan: sin hallazgos nuevos en la feature. Los findings son de tests preexistentes (test_secrets_agent.py, test_redaction.py) con datos falsos.
+R-1: cumplido — 9 tests en test_hmm.py pasan (fit, viterbi, HMM>Markov, crps_by_state, accuracy, serialización, demo, 3 estados, log_likelihood). Criterio 1: HMM(K=2-4) en hmm.py con n_states configurable. Criterio 2: test_hmm_improves_over_markov genera datos con fases sintéticas (mu=1.0 vs mu=5.0, duración 30-80 días) y verifica improvement < 0. Criterio 3: crps_by_state (CRPS por estado + global) y compare_vs_markov (HMM vs bins observados). Criterio 4: docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md con estructura, EM, Viterbi, limitaciones.
+R-2: cumplido — verifiqué manualmente: al deshabilitar el método viterbi de hmm.py, test_viterbi_returns_valid_states falla con AttributeError ('HMM' object has no attribute 'viterbi'). test_hmm_improves_over_markov también depende directamente de la implementación (compara CRPS HMM vs Markov).
+R-3: cumplido — hmm.py en mal_data_climate/ml/ (capa ML, junto a climate_model.py, markov2.py, pooling.py). test_hmm.py en tests/. Un dueño por recurso: la clase HMM es el único punto de acceso al modelo.
+R-4: cumplido — 3 ficheros: mal_data_climate/ml/hmm.py (nuevo), tests/test_hmm.py (nuevo), docs/knowledge/references/1994_HUGHES_GUTTORP_NHMM.md (nuevo). Sin reformateos ni cambios en otros módulos.
+R-5: cumplido — HMM es una dataclass con implementación concreta. Sin interfaces, sin ABCs, sin factory functions abstractas. La serialización (to_dict/from_dict) es persistencia, no abstracción anticipada.
+R-6: cumplido — `secrets scan` en los nuevos ficheros: 0 hallazgos. `grep` de AKIA/eyJ/BEGIN/password: 0 coincidencias. Rutas absolutas: 0.
 
 ## Bloqueantes
 (ninguno)
 
 ## No bloqueante
-- El .feature spec referencia "transition.py" en los escenarios S1-S4, pero la implementación está en "hmm.py". Esto no afecta al código pero el contrato Gherkin es inexacto.
-- CRPS implementado como |pred - obs| (MAE por estado), no la CRPS predictiva completa. Funcional para la comparación relativa HMM vs Markov pero no es la definición estadística formal de CRPS. Documentado como tal en las limitaciones de la referencia.
-- Cobertura de hmm.py al 96% (8 líneas no cubiertas). Las líneas faltantes son paths de error (exceptos) y el bloque `if __name__` con raise SystemExit. Aceptable.
+- El spec (features/CLIMATE-004.feature) menciona "transition.py" en los escenarios S1 y S3, pero la implementación vive en `hmm.py`. Es un error del contrato, no del código. El dueño del spec es `harness`, debería actualizar la mención a `hmm.py` si se quiere consistencia.
+- hmmm.py tiene 96% cobertura de línea (8 miss sobre 201 stmt): líneas 117, 126-127, 156, 270, 344, 399-400. Las líneas 399-400 son el else del main (sin --demo), y 117/126-127/156 son ramas de fallback de numeración (s=0 en alpha, xi_sum=0). La mayoría son paths de seguridad que no es práctico testear sin inyectar condiciones patológicas.

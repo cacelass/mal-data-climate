@@ -484,3 +484,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-008 — Filtro de partículas: pronóstico auto-correctivo mensual
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 377 passed, 30 skipped, 6 deselected, 22 warnings in 40.14s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/particle_filter.py;tests/test_particle_filter.py
+- **Decisiones:** Filtro de partículas: ensemble MC, re-weighting mensual con log-likelihood, resampling N_eff, PDF dinámico, drift correction con observación.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+377 passed 30 skipped 22 warnings in 40.12s
+```
+
+</details>
