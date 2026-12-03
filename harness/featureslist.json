@@ -813,14 +813,15 @@
         "Se compara con la logica de habitat del ABM (habitat_engine, pool_hydrology) y se documenta quien manda en cada caso",
         "La cache por (nodo, mes) es idempotente y el total no supera el tope de 10 GB"
       ],
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "GLOBAL-006",
         "CLIMATE-002"
       ],
       "touched_files": [],
       "started": "2026-12-03",
-      "review_rounds": 2
+      "review_rounds": 2,
+      "closed": "2026-12-03"
     },
     {
       "id": "HAB-002",

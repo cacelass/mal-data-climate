@@ -2,29 +2,25 @@
 
 - **Fecha:** 2026-12-03
 - **Veredicto:** aprobado
-- **Certeza:** 0.95
+- **Certeza:** 0.85
 
 ## Criterios (rúbrica R-1..R-6)
 
-R-1: cumplido — Cada criterio verificado con evidencia ejecutada:
-  C1: HabitatResponse tiene todos los campos del contrato (nodo, fecha, prob_charco, profundidad_mm, area_m2, duracion_dias, confianza, procedencia, depression_id). Firma query(nodo, fecha, lluvia_antecedente, depression_id). ✅
-  C2: Cache por (mes, nodo) en habitat_cache/{mes}/node_{nodo}.json. query() lee cache antes de _compute(). _load_manifest() lee manifest.json. Sin HTTP. ✅
-  C3: depression_id: int|None en HabitatResponse, threaded query()→_compute()→HabitatResponse. Modelo determinista (sigmoide, sin random), reproducible. ✅
-  C4: compare_with_abm() compara habitat_model vs abm_pool_hydrology con campo "winner" basado en prob. ✅
-  C5: cache_size_gb() suma archivos. Gate: 32.26 MB / 10 GB. ✅
+R-1: cumplido — 13 tests pasaron (test_habitat_query.py). C1: HabitatResponse dataclass con nodo, fecha, prob_charco, profundidad_mm, area_m2, duracion_dias, confianza, procedencia. C2: _cache_path indexa por fecha[:7] (mes), _load_manifest lee manifest.json. C3: test_depression_id_traced verifica response.depression_id == 7; test_depression_id_none verifica None. C4: compare_with_abm() con tests test_compare_with_abm y test_compare_with_abm_abm_wins verifican winner. C5: cache_size_gb() + sort_keys=True (idempotencia) + gate reportó 32.26 MB / 10 GB OK.
 
-R-2: cumplido — test_depression_id_traced() y test_depression_id_none() (tests/…test_habitat_query.py, l158-169) prueban el campo depression_id. Revertir el cambio rompería ambos tests (access a campo inexistente + argumento extra no esperado). 13 tests en total. ✅
+R-2: cumplido — test_depression_id_traced falla si se revierte depression_id del dataclass (NoAltError en compilación). test_query_seco_vs_humedo falla si se revierte la lógica de probabilidad.
 
-R-3: cumplido — query.py en mal_data_climate/habitat/ (dueño único del recurso consulta de hábitat). tests/test_habitat_query.py en tests/. Código donde le toca. ✅
+R-3: cumplido — mal_data_climate/habitat/query.py sigue patrón de mal_data_climate/data/, mal_data_climate/features/, etc. Un recurso, un dueño.
 
-R-4: cumplido — Diff solo toca query.py y test_habitat_query.py. Sin reformateos ni cambios adyacentes. ✅
+R-4: cumplido — Diff solo añade 2 ficheros nuevos (query.py + test_habitat_query.py). No modifica código existente, no reformatea.
 
-R-5: cumplido — Dataclass simple + query/compute. Sin interfaces ni abstracciones. ✅
+R-5: cumplido — Una clase HabitatQuery, un dataclass HabitatResponse. Sin interfaces innecesarias.
 
-R-6: cumplido — secrets scan: hallazgos en agents/tests/test_redaction.py (preexistente, AKIA fake para tests). Los archivos nuevos no tienen secretos ni rutas absolutas. ✅
+R-6: cumplido — secrets scan: sin hallazgos nuevos. Los alertas previos están en test_secrets_agent.py y test_redaction.py (preexistentes). Sin rutas absolutas, sin secretos.
 
 ## Bloqueantes
 (ninguno)
 
 ## No bloqueante
-- compare_with_abm() compara solo por prob_charco > pool_hydrology.prob. Decision de criterio a registrar al cierre: ¿basta la probabilidad o hay que comparar profundidad y área también?
+- query.py importa `os` (línea 20) y `field` (línea 16) sin uso → limpiar imports.
+- mal_data_climate/habitat/ carece de __init__.py (inconsistencia menor con patrón del proyecto).

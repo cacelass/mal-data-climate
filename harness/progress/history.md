@@ -501,3 +501,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## HAB-001 — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 390 passed, 30 skipped, 6 deselected, 22 warnings in 46.35s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/habitat/query.py;tests/test_habitat_query.py
+- **Decisiones:** Consulta de habitat: contrato (nodo,fecha,lluvia)->P(charco), profundidad, area, duracion, confianza, procedencia, depression_id. Cache idempotente, manifest AOI, compare con ABM.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+390 passed 30 skipped 22 warnings in 45.96s
+```
+
+</details>

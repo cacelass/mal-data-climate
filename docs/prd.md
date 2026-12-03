@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 11 blocked · 27 done · 1 in_progress · 7 pending
+**Backlog:** 11 blocked · 28 done · 7 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -201,12 +201,12 @@ sub-píxel, resolución sub-5 km.
 | INT-002 | blocked | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
 | GLOBAL-012 | blocked | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
-| HAB-001 | in_progress | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
+| HAB-001 | done | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-006, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, HAB-001, NB-001
+**Pendiente de cerrar:** CLIMATE-006, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
