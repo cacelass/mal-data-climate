@@ -450,3 +450,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-005 — Markov de orden 2 para captura de rachas
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 359 passed, 30 skipped, 6 deselected, 22 warnings in 68.95s (0:01:08)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/markov2.py;tests/test_markov2.py
+- **Decisiones:** Markov orden 2: transicion depende del par (prev, curr). Rachas capturadas via Monte Carlo. Comparacion con Geometric/NegBinomial.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+359 passed 30 skipped 22 warnings in 43.83s
+```
+
+</details>

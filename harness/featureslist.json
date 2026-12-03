@@ -245,7 +245,7 @@
       "group": "B",
       "priority": "medium",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-002"
       ],
@@ -254,7 +254,11 @@
         "Captura de rachas húmeda/seca validada OOS",
         "Comparación con distribución de longitudes de racha (Geometric/NegBinomial)",
         "Umbral biológico 7-14 días verificado como output del modelo"
-      ]
+      ],
+      "started": "2026-12-03",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-12-03"
     },
     {
       "id": "CLIMATE-006",
