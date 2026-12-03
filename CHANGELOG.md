@@ -11,6 +11,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 - feat(pooling): hierarchical Maher pooling for transition matrices (CLIMATE-002)
 
+## [Unreleased] — 2026-12-03
+
+### Añadido
+
+- feat(pooling): hierarchical Maher pooling for transition matrices (CLIMATE-002)
+
 ## [Unreleased] — 2026-11-18
 
 ### Añadido
