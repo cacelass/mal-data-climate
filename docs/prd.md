@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-11-18
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-03
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 8 blocked · 23 done · 15 pending
+**Backlog:** 11 blocked · 24 done · 11 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -168,7 +168,7 @@ sub-píxel, resolución sub-5 km.
 | QA-001 | done | Batería de calidad en verde |
 | KNOW-001 | blocked | Corpus de conocimiento al día |
 | CLIMATE-001 | done | Coherencia espacial en el Monte Carlo (años-analog) |
-| CLIMATE-002 | blocked | Pooling jerárquico de matrices de transición por bioma |
+| CLIMATE-002 | done | Pooling jerárquico de matrices de transición por bioma |
 | CLIMATE-003 | done | Estudio de techo de predecibilidad (1-2 días) |
 | CLIMATE-004 | pending | HMM con estados latentes (monzón activo/break) |
 | CLIMATE-005 | pending | Markov de orden 2 para captura de rachas |
@@ -194,23 +194,24 @@ sub-píxel, resolución sub-5 km.
 | BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
 | BM-003 | done | Formalizacion del BM para publicacion |
 | PROC-001 | done | Flujo de rama y PR para el trabajo externo |
-| DATA-010 | pending | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
-| STAKE-001 | pending | Validacion externa con ONGs y asociaciones de malaria |
+| DATA-010 | blocked | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
+| STAKE-001 | blocked | Validacion externa con ONGs y asociaciones de malaria |
 | BM-004 | done | Verificar y documentar el contrato real del ABM existente |
 | INT-001 | done | Mapa del contrato de integracion con mal-core y mal-commonlib |
-| INT-002 | pending | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
-| GLOBAL-012 | pending | Piloto con 2-3 zonas y presupuesto de disco explicito |
+| INT-002 | blocked | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
+| GLOBAL-012 | blocked | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
 | HAB-001 | pending | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, DATA-010, STAKE-001, INT-002, GLOBAL-012, HAB-001, NB-001
+**Pendiente de cerrar:** CLIMATE-004, CLIMATE-005, CLIMATE-006, CLIMATE-008, CLIMATE-009, CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, HAB-001, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
 - `BM-003.feature` — Formalizacion del BM para publicacion
+- `CLIMATE-002.feature` — Pooling jerárquico de matrices de transición por bioma
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `MODEL-001.feature` — Baseline entrenado y evaluado

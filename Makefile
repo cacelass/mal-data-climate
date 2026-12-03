@@ -220,7 +220,7 @@ profile:
 #  Calidad de código
 # ─────────────────────────────────────────────────────────────────────────────
 test:
-	uv run pytest tests/ -v
+	OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest tests/ -v
 
 smoke:
 	@echo "▶  Test de humo — pipeline con datos sintéticos"

@@ -181,7 +181,7 @@
       "group": "A",
       "priority": "high",
       "effort": "medium",
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "CLIMATE-001"
       ],
@@ -191,8 +191,10 @@
         "El pooling usa shrinkage por bioma con efecto celda",
         "Documentación en docs/knowledge/matematicas/1982_MAHES_POISSON_MODEL.md"
       ],
-      "blocked_reason": "superseded por CLIMATE-003: 3 estados optimos (no 10), 4 biomas Köppen, conditioning por ENSO, pooling jerarquico Maher, validacion spatial block CV",
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-03",
+      "review_rounds": 0,
+      "closed": "2026-12-03"
     },
     {
       "id": "CLIMATE-003",
@@ -673,9 +675,10 @@
         "Criterio de no-go explicito: si no bate o iguala al baseline con features propias, se descarta y se documenta por que",
         "Queda documentado que variables no puede sustituir (clima, temperatura) y por que"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Requiere acceso a OLMoEarth v1.3 (API/modelo) no disponible en este entorno."
     },
     {
       "id": "STAKE-001",
@@ -687,9 +690,10 @@
         "Borrador revisable de terminos de comparticion y atribucion",
         "Resultado de las conversaciones registrado en docs/: que cambio en el proyecto o por que no"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Requiere entrevistas con ONGs/asociaciones (trabajo externo, no automatizable)."
     },
     {
       "id": "BM-004",
@@ -739,11 +743,12 @@
         "La cache es idempotente y respeta cache_dir externo",
         "Los tests del contrato de descarga de mal-core (tests/test_download_contract.py) siguen verdes"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "INT-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Requiere comparacion celda-a-celda contra el tif.gz actual (red + datos). El loader por ventana ya existe (load_chirps_daily_window)."
     },
     {
       "id": "GLOBAL-012",
@@ -756,12 +761,13 @@
         "La cache cruda se purga al terminar y el derivado queda por debajo del presupuesto",
         "Veredicto go/no-go documentado sobre si el estudio cabe en 20 GB"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GLOBAL-002",
         "BM-004"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "blocked_reason": "Piloto requiere descarga real de 2-3 zonas (red + disco). Se retoma con acceso a red."
     },
     {
       "id": "GLOBAL-013",

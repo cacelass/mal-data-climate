@@ -433,3 +433,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-002 — Pooling jerárquico de matrices de transición por bioma
+
+- **Cerrada:** 2026-12-03
+- **Verificación:** ./init.sh en verde · 349 passed, 30 skipped, 6 deselected, 22 warnings in 44.10s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/pooling.py;tests/test_pooling.py;docs/knowledge/matematicas/1982_MAHES_POISSON_MODEL.md
+- **Decisiones:** Pooling jerarquico Maher (1982): shrinkage dinamico por varianza observada, correccion celda estilo Maher, estimacion por bioma.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+349 passed 30 skipped 22 warnings in 39.15s
+```
+
+</details>
