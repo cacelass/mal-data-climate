@@ -405,7 +405,7 @@
       "group": "D",
       "priority": "low",
       "effort": "medium",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-005",
         "CLIMATE-001"
@@ -416,7 +416,11 @@
         "'Peor mes de los próximos 2 años' calculable por celda",
         "P(racha ≥ 14 días) calculable vía GPD (peaks-over-threshold)",
         "Extremos reportados por bioma × estación"
-      ]
+      ],
+      "started": "2026-12-03",
+      "review_rounds": 1,
+      "touched_files": [],
+      "closed": "2026-12-04"
     },
     {
       "id": "GLOBAL-001",

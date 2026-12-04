@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-03
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-04
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 11 blocked · 30 done · 5 pending
+**Backlog:** 11 blocked · 31 done · 4 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -178,7 +178,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-009 | done | Degradación elegante por bioma con kill switch |
 | CLIMATE-010 | done | Índice de prioridad de depresiones |
 | CLIMATE-011 | pending | Escenarios what-if de calentamiento |
-| CLIMATE-012 | pending | GEV en máximos de racha húmeda |
+| CLIMATE-012 | done | GEV en máximos de racha húmeda |
 | GLOBAL-001 | done | Región como entidad de primer clase: catálogo versionado + geometría |
 | GLOBAL-002 | done | Lectura por ventana sobre COG remoto, sin materializar |
 | GLOBAL-003 | done | Paquete de region: build / inspect / status desde un spec declarativo |
@@ -206,7 +206,7 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-011, CLIMATE-012, GLOBAL-011, BM-002, NB-001
+**Pendiente de cerrar:** CLIMATE-011, GLOBAL-011, BM-002, NB-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -218,6 +218,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-008.feature` — Filtro de partículas: pronóstico auto-correctivo mensual
 - `CLIMATE-009.feature` — Degradación elegante por bioma con kill switch
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
+- `CLIMATE-012.feature` — GEV en máximos de racha húmeda
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `MODEL-001.feature` — Baseline entrenado y evaluado

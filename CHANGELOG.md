@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-12-04
+
+### Añadido
+
+- feat(extremes): GEV/GPD for wet spell maxima with worst-month forecasting (CLIMATE-012)
+
 ## [Unreleased] — 2026-12-03
 
 ### Añadido

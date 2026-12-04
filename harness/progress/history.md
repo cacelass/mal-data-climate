@@ -552,3 +552,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-012 — GEV en máximos de racha húmeda
+
+- **Cerrada:** 2026-12-04
+- **Verificación:** ./init.sh en verde · 422 passed, 30 skipped, 6 deselected, 27 warnings in 44.82s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/extremes.py;tests/test_extremes.py
+- **Decisiones:** GEV/GPD para máximos de racha: MLE con L-BFGS-B, CI 95%, worst_month_2yr, prob_spell_14d.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+422 passed 30 skipped 27 warnings in 40.47s
+```
+
+</details>
