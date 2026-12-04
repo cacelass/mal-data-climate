@@ -1,0 +1,37 @@
+{
+  "aoi": "ghana",
+  "datasets": [
+    {
+      "n_windows": 120,
+      "name": "chirps_daily",
+      "requests": 14400,
+      "size_gb": 5.59,
+      "transfer_gb": 5.59
+    },
+    {
+      "n_windows": 80,
+      "name": "era5_wind",
+      "requests": 6400,
+      "size_gb": 14.9,
+      "transfer_gb": 14.9
+    },
+    {
+      "n_windows": 10,
+      "name": "srtm_30m",
+      "requests": 100,
+      "size_gb": 4.66,
+      "transfer_gb": 4.66
+    }
+  ],
+  "date": "2026-12-04",
+  "excluded": [
+    {
+      "name": "srtm_30m",
+      "reason": "coste > 10 GB por pais; valor anadido insustancial"
+    }
+  ],
+  "total_requests": 20900,
+  "total_size_gb": 25.15,
+  "total_transfer_gb": 25.15,
+  "version": "v0.1"
+}

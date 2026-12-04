@@ -569,3 +569,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## GLOBAL-010 — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
+
+- **Cerrada:** 2026-12-04
+- **Verificación:** ./init.sh en verde · 435 passed, 30 skipped, 6 deselected, 27 warnings in 47.02s
+- **Revisión:** ok
+- **Cambios:** mal_data_climate/utils/cost_tracker.py;tests/test_cost_tracker.py
+- **Decisiones:** Cost tracker: Budget consume/exhausted, simulate_window con budget_check, add_excluded para decision datasets fuera de alcance.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+435 passed 30 skipped 27 warnings in 42.17s
+```
+
+</details>

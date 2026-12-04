@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 11 blocked · 31 done · 4 pending
+**Backlog:** 10 blocked · 32 done · 4 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -188,7 +188,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-007 | blocked | Estrategia de coste de la serie diaria (peticiones, no bytes) |
 | GLOBAL-008 | done | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
 | GLOBAL-009 | done | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
-| GLOBAL-010 | blocked | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
+| GLOBAL-010 | done | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
 | GLOBAL-011 | pending | Descarga por frente epidemico: los nodos cerrados no se piden |
 | BM-001 | blocked | Frontera Python <-> C++ del simulador BM |
 | BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
@@ -220,6 +220,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
+- `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo

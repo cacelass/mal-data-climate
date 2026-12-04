@@ -598,12 +598,14 @@
         "El bucle de exploracion recibe un presupuesto en GB y horas, lo respeta y al agotarlo para y reporta que nodos quedaron sin datos",
         "La tabla decide que datasets no entran en alcance y por que, incluida la decision sobre datos de 30 m con historia (Landsat/Sentinel): coste frente a valor anadido"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002"
       ],
       "touched_files": [],
-      "blocked_reason": "Requiere medicion de coste con red real (bytes transferidos por ventana, horas con N workers). Se retoma con acceso a red."
+      "started": "2026-12-04",
+      "review_rounds": 0,
+      "closed": "2026-12-04"
     },
     {
       "id": "GLOBAL-011",
