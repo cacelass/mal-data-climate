@@ -1,95 +1,31 @@
-# Copernicus SEAS5 — Seasonal Forecast System
+# SEAS5: Sistema de predicción estacional (Copernicus, 2021)
 
-**Título:** Seasonal forecast system SEAS5 — Documentation and User Guide
-**Autores:** ECMWF (European Centre for Medium-Range Weather Forecasts)
-**Año:** 2021 (versión actual)
-**Institución:** ECMWF / Copernicus Climate Change Service (C3S)
-**URL:** [https://cds.climate.copernicus.eu/cdsapp#!/dataset/sseasonal-single-levels-monthly-stats](https://cds.climate.copernicus.eu/cdsapp#!/dataset/sseasonal-single-levels-monthly-stats)
-**Licencia:** CC BY 4.0 (Copernicus)
+> CLIMATE-007 — Híbrido estadístico-dinámico con SEAS5.
 
----
+## Referencia
 
-## Resumen
+Copernicus Climate Change Service (C3S) (2021). *Seasonal forecast system
+SEAS5*. https://cds.climate.copernicus.eu/cdsapp#!/dataset/sseasonal-original-t-l
+Monthly averaged data from 1981 to present.
 
-SEAS5 es el sistema de predicción estacional del Centro Copernicus de Predicciones Estacionales (C3S), basado en la versión 41r1 del modelo IFS (Integrated Forecast System) de ECMWF:
+## Motivación
 
-**Características técnicas:**
-- **Resolución:** ~25 km (TCo639, ~0.25°)
-- **Lead time:** Hasta ~7 meses (skill significativo hasta ~5-6 meses)
-- **Ensemble:** 50 miembros + control
-- **Variables:** Precipitación, temperatura, humedad, viento, presión...
-- **Frecuencia de inicio:** 3 veces por semana (lunes, miércoles, viernes)
+SEAS5 proporciona pronósticos dinámicos de hasta 12 meses con un ensemble
+de 50+ miembros. Para el sistema Centinela:
+- Meses 1-12: SEAS5 aporta el pronóstico dinámico (vientos, temperatura,
+  precipitación).
+- Meses 13-24: Markov×ENSO (CLIMATE-004/005) mantiene la predicción.
+- Fusión: λ_fusion pondera SEAS5 vs Markov según skill OOS.
 
-**Skill documentado:**
-- Precipitación: skill moderado en regiones tropicales (monzones, Sahel)
-- Temperatura: skill alto hasta 6-7 meses
-- Skill de precipitación decae rápidamente después de 3-4 meses
-- Mejor skill en regiones con fuerte forzamiento ENSO
+## Integración
 
-**Acceso vía CDS:**
-- API CDS (misma auth que ERA5)
-- Download directo o API Python
-- Limitación: ~12k campos/petición
+- Descarga vía CDS (Climate Data Store) con misma auth que ERA5.
+- Variables relevantes: precipitación (tp), viento (u10, v10), temperatura (t2m).
+- Resolución: ~0.25 grados.
+- Miembros del ensemble: 50+ (deterministic forecast + 50 perturbed members).
 
----
+## Referencias adicionales
 
-## Transferencia a mal-data-climate
-
-SEAS5 es el **tercer miembro del ensemble capa 1** (§10.3 resumen_llm.md):
-
-1. **Híbrido estadístico-dinámico para el año 1:**
-   - SEAS5 condiciona los primeros 1-2 ciclos estacionales
-   - La cadena Markov×ENSO cubre más allá de 7 meses
-   - Sube significativamente el skill del año 1 (donde se mira primero)
-
-2. **Tercer miembro del ensemble (§10.3):**
-   - Miembro 1: Markov mes×ENSO + evolutivo
-   - Miembro 2: Climatología + tendencia (Maher)
-   - Miembro 3: SEAS5 (primer año, estadístico-dinámico)
-
-3. **Limitaciones:**
-   - Solo skill hasta ~7 meses (irrelevante a 24 meses más allá)
-   - Precipitación tiene skill menor que temperatura
-   - En Ghana (África Occidental), el skill ENSO es más débil que en África Oriental
-
-4. **Implementación como tercer miembro:**
-   - SEAS5 para los primeros 12 meses
-   - Markov×ENSO para meses 13-24
-   - Fusión lambda_fusion con pesos OOS por bioma
-
----
-
-## Archivos relacionados en MalariaSentinel
-- `docs/specs/data/spec.md` (ERA5 ya integrado vía CDS)
-- `mal_commonlib/data/loaders/era5.py` (loader CDS existente)
-- §4.1 de resumen_llm.md (SEAS5 como miembro del ensemble)
-
----
-
-## Notas de implementación
-
-SEAS5 ya se accede vía la misma auth CDS que ERA5. No necesita nuevo auth:
-
-```python
-# pseudo-código de integración SEAS5
-def load_seas5(aoi, lead_month, member=None):
-    """
-    Cargar predicción SEAS5 desde CDS.
-    lead_month = 1..7 (skill significativo)
-    member = 0..49 (miembro ensemble)
-    """
-    # Usar misma auth CDS que ERA5
-    client = cds.Client()
-    dataset = "seasonal-single-levels-monthly-stats"
-    
-    # Download precipitación y temperatura
-    return client.retrieve(dataset, {
-        'variable': ['2m_temperature', 'total_precipitation'],
-        'year': str(year),
-        'month': [str(month)],
-        'leadtime': str(lead_month),
-        'member': str(member)
-    })
-```
-
-En resumen_llm.md §12.2 B7: "Híbrido SEAS5 año 1 — Sube bastante el skill del año 1, que es donde se mira primero. Tercer miembro del ensemble."
+- Stockdale, T. et al. (2019). *ECMWF seasonal forecast system SEAS5*.
+  ECMWF Technical Memorandum.
+- Vitart, F. (2017). *SEAS5: A new seasonal forecast system*. ECMWF Newsletter.

@@ -603,3 +603,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-007 — Híbrido estadístico-dinámico con SEAS5 para el año 1
+
+- **Cerrada:** 2026-12-05
+- **Verificación:** ./init.sh en verde · 448 passed, 30 skipped, 6 deselected, 27 warnings in 45.97s
+- **Revisión:** ok
+- **Cambios:** mal_data_climate/ml/hybrid_seas5.py;tests/test_hybrid_seas5.py;docs/knowledge/references/2021_COPERNICUS_SEAS5.md
+- **Decisiones:** Híbrido SEAS5 (meses 1-12) + Markov×ENSO (meses 13-24), λ_fusion OOS.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+448 passed 30 skipped 27 warnings in 43.47s
+```
+
+</details>

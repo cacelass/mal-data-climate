@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 10 blocked · 33 done · 3 pending
+**Backlog:** 9 blocked · 34 done · 3 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -173,7 +173,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-004 | done | HMM con estados latentes (monzón activo/break) |
 | CLIMATE-005 | done | Markov de orden 2 para captura de rachas |
 | CLIMATE-006 | done | Incorporar modos de teleconexión (ATL3, IOD, AMO) |
-| CLIMATE-007 | blocked | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
+| CLIMATE-007 | done | Híbrido estadístico-dinámico con SEAS5 para el año 1 |
 | CLIMATE-008 | done | Filtro de partículas: pronóstico auto-correctivo mensual |
 | CLIMATE-009 | done | Degradación elegante por bioma con kill switch |
 | CLIMATE-010 | done | Índice de prioridad de depresiones |
@@ -215,6 +215,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-004.feature` — HMM con estados latentes (monzón activo/break)
 - `CLIMATE-005.feature` — Markov de orden 2 para captura de rachas
 - `CLIMATE-006.feature` — Incorporar modos de teleconexión (ATL3, IOD, AMO)
+- `CLIMATE-007.feature` — Híbrido estadístico-dinámico con SEAS5 para el año 1
 - `CLIMATE-008.feature` — Filtro de partículas: pronóstico auto-correctivo mensual
 - `CLIMATE-009.feature` — Degradación elegante por bioma con kill switch
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones

@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(hybrid): SEAS5 statistical-dynamic hybrid with Markov-ENSO fusion (CLIMATE-007)
+
+## [Unreleased] — 2026-12-05
+
+### Añadido
+
 - fix(notebooks): rutas relativas en vez de absolutas (NB-001)
 
 ## [Unreleased] — 2026-12-05

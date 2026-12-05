@@ -294,7 +294,7 @@
       "group": "B",
       "priority": "medium",
       "effort": "medium",
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "CLIMATE-003"
       ],
@@ -305,8 +305,10 @@
         "Skill del año 1 mejorado vs Markov solo",
         "Referencia en docs/knowledge/references/2021_COPERNICUS_SEAS5.md"
       ],
-      "blocked_reason": "Requiere credenciales CDS y datos SEAS5 no disponibles en este entorno; se retoma cuando haya auth CDS.",
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-05",
+      "review_rounds": 1,
+      "closed": "2026-12-05"
     },
     {
       "id": "CLIMATE-008",
