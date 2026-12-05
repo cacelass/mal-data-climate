@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-04
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-05
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 10 blocked · 32 done · 4 pending
+**Backlog:** 10 blocked · 33 done · 3 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -203,10 +203,10 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
 | HAB-001 | done | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
-| NB-001 | pending | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
+| NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-011, GLOBAL-011, BM-002, NB-001
+**Pendiente de cerrar:** CLIMATE-011, GLOBAL-011, BM-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -223,6 +223,7 @@ sub-píxel, resolución sub-5 km.
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `MODEL-001.feature` — Baseline entrenado y evaluado
+- `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde
 

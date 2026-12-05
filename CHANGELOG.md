@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-12-05
+
+### Añadido
+
+- feat(notebooks): complete system notebooks with data, puddles, ABM loop (NB-001)
+
 ## [Unreleased] — 2026-12-04
 
 ### Añadido

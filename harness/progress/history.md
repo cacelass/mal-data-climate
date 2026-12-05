@@ -586,3 +586,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## NB-001 — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
+
+- **Cerrada:** 2026-12-05
+- **Verificación:** ./init.sh en verde · 440 passed, 30 skipped, 6 deselected, 27 warnings in 45.15s
+- **Revisión:** ok
+- **Cambios:** notebooks/00_datos.py;notebooks/01_charcos.py;notebooks/02_abm_loop.py;docs/references/00-notebook-datos.md;docs/references/01-notebook-charcos.md;docs/references/02-notebook-abm.md;tests/test_notebooks.py
+- **Decisiones:** Notebooks como scripts Python ejecutables, conclusion escrita en cada uno, referencias numeradas en docs/references/.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+440 passed 30 skipped 27 warnings in 49.06s
+```
+
+</details>

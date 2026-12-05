@@ -866,7 +866,7 @@
         "Las salidas quedan guardadas en el notebook y son verificables sin reejecutar lo ya cacheado",
         "El hallazgo de cada notebook queda referenciado en references/ con su numero"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-008",
         "GLOBAL-013",
@@ -874,7 +874,10 @@
         "BM-004",
         "HAB-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-04",
+      "review_rounds": 0,
+      "closed": "2026-12-05"
     },
     {
       "id": "CLIMATE-013",
