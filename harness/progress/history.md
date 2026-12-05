@@ -620,3 +620,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## CLIMATE-011 — Escenarios what-if de calentamiento
+
+- **Cerrada:** 2026-12-06
+- **Verificación:** ./init.sh en verde · 458 passed, 30 skipped, 6 deselected, 27 warnings in 41.71s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/scenarios.py;tests/test_scenarios.py
+- **Decisiones:** Ganchos ScenarioHook + WarmingScenario/ENSODoubledScenario, Manager con simulate/compare, estadisticas MC.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+458 passed 30 skipped 27 warnings in 41.52s
+```
+
+</details>

@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-12-06
+
+### Añadido
+
+- feat(scenarios): what-if warming and ENSO doubled frequency scenarios (CLIMATE-011)
+
 ## [Unreleased] — 2026-12-05
 
 ### Añadido

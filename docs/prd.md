@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-05
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-06
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 9 blocked · 34 done · 3 pending
+**Backlog:** 9 blocked · 35 done · 2 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -177,7 +177,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-008 | done | Filtro de partículas: pronóstico auto-correctivo mensual |
 | CLIMATE-009 | done | Degradación elegante por bioma con kill switch |
 | CLIMATE-010 | done | Índice de prioridad de depresiones |
-| CLIMATE-011 | pending | Escenarios what-if de calentamiento |
+| CLIMATE-011 | done | Escenarios what-if de calentamiento |
 | CLIMATE-012 | done | GEV en máximos de racha húmeda |
 | GLOBAL-001 | done | Región como entidad de primer clase: catálogo versionado + geometría |
 | GLOBAL-002 | done | Lectura por ventana sobre COG remoto, sin materializar |
@@ -206,7 +206,7 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** CLIMATE-011, GLOBAL-011, BM-002
+**Pendiente de cerrar:** GLOBAL-011, BM-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -219,6 +219,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-008.feature` — Filtro de partículas: pronóstico auto-correctivo mensual
 - `CLIMATE-009.feature` — Degradación elegante por bioma con kill switch
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
+- `CLIMATE-011.feature` — Escenarios what-if de calentamiento
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais

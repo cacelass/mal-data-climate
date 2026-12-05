@@ -387,7 +387,7 @@
       "group": "D",
       "priority": "low",
       "effort": "low",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-003",
         "CLIMATE-005",
@@ -398,7 +398,11 @@
         "Escenario '+0.5°C adicional' genera trayectorias MC consistentes",
         "Escenario 'año Niño con doble frecuencia' implementado",
         "Output: comparativa de escenarios (trayectorias + estadísticas)"
-      ]
+      ],
+      "started": "2026-12-05",
+      "review_rounds": 0,
+      "touched_files": [],
+      "closed": "2026-12-06"
     },
     {
       "id": "CLIMATE-012",
