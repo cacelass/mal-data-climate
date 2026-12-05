@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 9 blocked · 35 done · 2 pending
+**Backlog:** 8 blocked · 36 done · 2 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -182,7 +182,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-001 | done | Región como entidad de primer clase: catálogo versionado + geometría |
 | GLOBAL-002 | done | Lectura por ventana sobre COG remoto, sin materializar |
 | GLOBAL-003 | done | Paquete de region: build / inspect / status desde un spec declarativo |
-| GLOBAL-004 | blocked | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
+| GLOBAL-004 | done | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
 | GLOBAL-005 | done | Pool incremental de la matriz de transicion por bioma |
 | GLOBAL-006 | done | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
 | GLOBAL-007 | blocked | Estrategia de coste de la serie diaria (peticiones, no bytes) |
@@ -221,6 +221,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `CLIMATE-011.feature` — Escenarios what-if de calentamiento
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
+- `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia

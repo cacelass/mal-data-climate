@@ -637,3 +637,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## GLOBAL-004 — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
+
+- **Cerrada:** 2026-12-06
+- **Verificación:** ./init.sh en verde · 471 passed, 30 skipped, 6 deselected, 27 warnings in 45.50s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/exploration.py;tests/test_exploration.py
+- **Decisiones:** ExplorationLoop con explore_step(), is_done(), persist()/resume(), presupuesto bytes/tiempo, 3 modos expansion.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+471 passed 30 skipped 27 warnings in 45.20s
+```
+
+</details>

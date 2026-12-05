@@ -1,0 +1,1855 @@
+{
+  "seed_point": {
+    "lat": 8.5,
+    "lon": -3.0,
+    "radius_km": 50.0,
+    "visited": true
+  },
+  "radius_km": 50.0,
+  "pool": [
+    {
+      "lat": 8.499999999999998,
+      "lon": -2.8000000000000003,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.45,
+      "lon": -2.95,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.499999999999998,
+      "lon": -2.8000000000000003,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.45,
+      "lon": -2.95,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.349999999999998,
+      "lon": -2.8500000000000005,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.85,
+      "lon": -2.7499999999999996,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.8,
+      "lon": -2.8999999999999995,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.7,
+      "lon": -2.8,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.8,
+      "lon": -2.8999999999999995,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.750000000000002,
+      "lon": -3.0499999999999994,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.7,
+      "lon": -2.8,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.549999999999999,
+      "lon": -2.85,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.8,
+      "lon": -2.8999999999999995,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.750000000000002,
+      "lon": -3.0499999999999994,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.750000000000002,
+      "lon": -3.0499999999999994,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.700000000000003,
+      "lon": -3.1999999999999993,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.600000000000001,
+      "lon": -3.0999999999999996,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.600000000000001,
+      "lon": -3.0999999999999996,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.7,
+      "lon": -2.8,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.549999999999999,
+      "lon": -2.85,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.600000000000001,
+      "lon": -3.0999999999999996,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.549999999999999,
+      "lon": -2.85,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.399999999999999,
+      "lon": -2.9000000000000004,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.749999999999998,
+      "lon": -2.65,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.7,
+      "lon": -2.8,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.599999999999998,
+      "lon": -2.7,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.7,
+      "lon": -2.8,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": false
+    },
+    {
+      "lat": 8.549999999999999,
+      "lon": -2.85,
+      "radius_km": 50.0,
+      "visited": false
+    }
+  ],
+  "visited_points": [
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.45,
+      "lon": -2.95,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.600000000000001,
+      "lon": -3.0999999999999996,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.549999999999999,
+      "lon": -2.85,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.399999999999999,
+      "lon": -2.9000000000000004,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.75,
+      "lon": -2.8499999999999996,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.700000000000001,
+      "lon": -2.9999999999999996,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.700000000000001,
+      "lon": -2.9999999999999996,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.650000000000002,
+      "lon": -3.1499999999999995,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.45,
+      "lon": -2.95,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.649999999999999,
+      "lon": -2.75,
+      "radius_km": 50.0,
+      "visited": true
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "radius_km": 50.0,
+      "visited": true
+    }
+  ],
+  "depressions": [
+    {
+      "id": "dep_0",
+      "lat": 8.563336638338248,
+      "lon": -3.158637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_1",
+      "lat": 8.282304124593555,
+      "lon": -2.5654476344468553,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_2",
+      "lat": 8.693598014538347,
+      "lon": -2.613396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_3",
+      "lat": 8.944386041057118,
+      "lon": -2.5452525671888693,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_4",
+      "lat": 8.613336638338248,
+      "lon": -3.208637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_5",
+      "lat": 8.332304124593556,
+      "lon": -2.615447634446855,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_6",
+      "lat": 8.743598014538348,
+      "lon": -2.663396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_7",
+      "lat": 8.994386041057119,
+      "lon": -2.595252567188869,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_8",
+      "lat": 8.513336638338247,
+      "lon": -3.108637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_9",
+      "lat": 8.232304124593554,
+      "lon": -2.5154476344468555,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_10",
+      "lat": 8.643598014538346,
+      "lon": -2.563396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_11",
+      "lat": 8.894386041057118,
+      "lon": -2.4952525671888695,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_12",
+      "lat": 8.476585593663627,
+      "lon": -3.011404050368284,
+      "area_km2": 0.6042934195574249,
+      "depth_m": 2.481415436476108
+    },
+    {
+      "id": "dep_13",
+      "lat": 8.419368156395208,
+      "lon": -2.679312335455461,
+      "area_km2": 1.5047353126625704,
+      "depth_m": 1.9003719355910047
+    },
+    {
+      "id": "dep_14",
+      "lat": 8.728591273984586,
+      "lon": -2.732979217131765,
+      "area_km2": 0.8357197156970676,
+      "depth_m": 4.267691874534947
+    },
+    {
+      "id": "dep_15",
+      "lat": 8.579723130855612,
+      "lon": -2.6760175846788767,
+      "area_km2": 8.719338532478549,
+      "depth_m": 0.4995057882353897
+    },
+    {
+      "id": "dep_16",
+      "lat": 8.663336638338249,
+      "lon": -3.2586375011994546,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_17",
+      "lat": 8.382304124593556,
+      "lon": -2.665447634446855,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_18",
+      "lat": 8.793598014538349,
+      "lon": -2.7133960534192476,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_19",
+      "lat": 9.04438604105712,
+      "lon": -2.645252567188869,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_20",
+      "lat": 8.563336638338248,
+      "lon": -3.158637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_21",
+      "lat": 8.282304124593555,
+      "lon": -2.5654476344468553,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_22",
+      "lat": 8.693598014538347,
+      "lon": -2.613396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_23",
+      "lat": 8.944386041057118,
+      "lon": -2.5452525671888693,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_24",
+      "lat": 8.395771996945534,
+      "lon": -3.2603517576061862,
+      "area_km2": 2.589341842333917,
+      "depth_m": 1.4440852888725961
+    },
+    {
+      "id": "dep_25",
+      "lat": 8.563336638338248,
+      "lon": -3.158637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_26",
+      "lat": 8.282304124593555,
+      "lon": -2.5654476344468553,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_27",
+      "lat": 8.693598014538347,
+      "lon": -2.613396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_28",
+      "lat": 8.944386041057118,
+      "lon": -2.5452525671888693,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_29",
+      "lat": 7.946036366886115,
+      "lon": -2.9606630946271015,
+      "area_km2": 2.4033592845450036,
+      "depth_m": 0.27553459360210175
+    },
+    {
+      "id": "dep_30",
+      "lat": 8.836702390170199,
+      "lon": -2.7695357740900057,
+      "area_km2": 6.102968193997919,
+      "depth_m": 2.6775203636466824
+    },
+    {
+      "id": "dep_31",
+      "lat": 7.93289479241829,
+      "lon": -2.783042477997606,
+      "area_km2": 6.289219921787259,
+      "depth_m": 4.574893099281371
+    },
+    {
+      "id": "dep_32",
+      "lat": 8.541141768198393,
+      "lon": -2.4169778717660755,
+      "area_km2": 4.845429094729404,
+      "depth_m": 0.41178743128585626
+    },
+    {
+      "id": "dep_33",
+      "lat": 8.998356078497139,
+      "lon": -2.8985265217128386,
+      "area_km2": 2.3512838440877157,
+      "depth_m": 1.3386912875881982
+    },
+    {
+      "id": "dep_34",
+      "lat": 8.692722665802432,
+      "lon": -3.1756698419457625,
+      "area_km2": 7.120661476929425,
+      "depth_m": 4.506805884640798
+    },
+    {
+      "id": "dep_35",
+      "lat": 8.819509319471564,
+      "lon": -2.8441448096363287,
+      "area_km2": 9.148352135523307,
+      "depth_m": 0.8024271972514717
+    },
+    {
+      "id": "dep_36",
+      "lat": 8.526585593663627,
+      "lon": -3.061404050368284,
+      "area_km2": 0.6042934195574249,
+      "depth_m": 2.481415436476108
+    },
+    {
+      "id": "dep_37",
+      "lat": 8.469368156395209,
+      "lon": -2.729312335455461,
+      "area_km2": 1.5047353126625704,
+      "depth_m": 1.9003719355910047
+    },
+    {
+      "id": "dep_38",
+      "lat": 8.778591273984587,
+      "lon": -2.7829792171317647,
+      "area_km2": 0.8357197156970676,
+      "depth_m": 4.267691874534947
+    },
+    {
+      "id": "dep_39",
+      "lat": 8.629723130855613,
+      "lon": -2.7260175846788766,
+      "area_km2": 8.719338532478549,
+      "depth_m": 0.4995057882353897
+    },
+    {
+      "id": "dep_40",
+      "lat": 8.426585593663626,
+      "lon": -2.961404050368284,
+      "area_km2": 0.6042934195574249,
+      "depth_m": 2.481415436476108
+    },
+    {
+      "id": "dep_41",
+      "lat": 8.369368156395208,
+      "lon": -2.6293123354554613,
+      "area_km2": 1.5047353126625704,
+      "depth_m": 1.9003719355910047
+    },
+    {
+      "id": "dep_42",
+      "lat": 8.678591273984585,
+      "lon": -2.682979217131765,
+      "area_km2": 0.8357197156970676,
+      "depth_m": 4.267691874534947
+    },
+    {
+      "id": "dep_43",
+      "lat": 8.529723130855611,
+      "lon": -2.626017584678877,
+      "area_km2": 8.719338532478549,
+      "depth_m": 0.4995057882353897
+    },
+    {
+      "id": "dep_44",
+      "lat": 8.526585593663627,
+      "lon": -3.061404050368284,
+      "area_km2": 0.6042934195574249,
+      "depth_m": 2.481415436476108
+    },
+    {
+      "id": "dep_45",
+      "lat": 8.469368156395209,
+      "lon": -2.729312335455461,
+      "area_km2": 1.5047353126625704,
+      "depth_m": 1.9003719355910047
+    },
+    {
+      "id": "dep_46",
+      "lat": 8.778591273984587,
+      "lon": -2.7829792171317647,
+      "area_km2": 0.8357197156970676,
+      "depth_m": 4.267691874534947
+    },
+    {
+      "id": "dep_47",
+      "lat": 8.629723130855613,
+      "lon": -2.7260175846788766,
+      "area_km2": 8.719338532478549,
+      "depth_m": 0.4995057882353897
+    },
+    {
+      "id": "dep_48",
+      "lat": 8.71333663833825,
+      "lon": -3.3086375011994544,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_49",
+      "lat": 8.432304124593557,
+      "lon": -2.7154476344468548,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_50",
+      "lat": 8.84359801453835,
+      "lon": -2.7633960534192474,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_51",
+      "lat": 9.09438604105712,
+      "lon": -2.6952525671888687,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_52",
+      "lat": 8.613336638338248,
+      "lon": -3.208637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_53",
+      "lat": 8.332304124593556,
+      "lon": -2.615447634446855,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_54",
+      "lat": 8.743598014538348,
+      "lon": -2.663396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_55",
+      "lat": 8.994386041057119,
+      "lon": -2.595252567188869,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_56",
+      "lat": 8.426585593663626,
+      "lon": -2.961404050368284,
+      "area_km2": 0.6042934195574249,
+      "depth_m": 2.481415436476108
+    },
+    {
+      "id": "dep_57",
+      "lat": 8.369368156395208,
+      "lon": -2.6293123354554613,
+      "area_km2": 1.5047353126625704,
+      "depth_m": 1.9003719355910047
+    },
+    {
+      "id": "dep_58",
+      "lat": 8.678591273984585,
+      "lon": -2.682979217131765,
+      "area_km2": 0.8357197156970676,
+      "depth_m": 4.267691874534947
+    },
+    {
+      "id": "dep_59",
+      "lat": 8.529723130855611,
+      "lon": -2.626017584678877,
+      "area_km2": 8.719338532478549,
+      "depth_m": 0.4995057882353897
+    },
+    {
+      "id": "dep_60",
+      "lat": 8.613336638338248,
+      "lon": -3.208637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_61",
+      "lat": 8.332304124593556,
+      "lon": -2.615447634446855,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_62",
+      "lat": 8.743598014538348,
+      "lon": -2.663396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_63",
+      "lat": 8.994386041057119,
+      "lon": -2.595252567188869,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_64",
+      "lat": 8.513336638338247,
+      "lon": -3.108637501199455,
+      "area_km2": 4.941108203688079,
+      "depth_m": 2.960730696799694
+    },
+    {
+      "id": "dep_65",
+      "lat": 8.232304124593554,
+      "lon": -2.5154476344468555,
+      "area_km2": 7.316763998842808,
+      "depth_m": 3.3937301606571553
+    },
+    {
+      "id": "dep_66",
+      "lat": 8.643598014538346,
+      "lon": -2.563396053419248,
+      "area_km2": 6.986934182306227,
+      "depth_m": 4.167806721711864
+    },
+    {
+      "id": "dep_67",
+      "lat": 8.894386041057118,
+      "lon": -2.4952525671888695,
+      "area_km2": 8.086056468935555,
+      "depth_m": 3.0823601041627615
+    },
+    {
+      "id": "dep_68",
+      "lat": 8.868982386196304,
+      "lon": -2.435074865999281,
+      "area_km2": 2.3449078997003325,
+      "depth_m": 4.6869953589364
+    },
+    {
+      "id": "dep_69",
+      "lat": 9.046718039210614,
+      "lon": -3.242500242801632,
+      "area_km2": 1.439983020139463,
+      "depth_m": 0.7031766766842305
+    },
+    {
+      "id": "dep_70",
+      "lat": 8.426585593663626,
+      "lon": -2.961404050368284,
+      "area_km2": 0.6042934195574249,
+      "depth_m": 2.481415436476108
+    },
+    {
+      "id": "dep_71",
+      "lat": 8.369368156395208,
+      "lon": -2.6293123354554613,
+      "area_km2": 1.5047353126625704,
+      "depth_m": 1.9003719355910047
+    },
+    {
+      "id": "dep_72",
+      "lat": 8.678591273984585,
+      "lon": -2.682979217131765,
+      "area_km2": 0.8357197156970676,
+      "depth_m": 4.267691874534947
+    },
+    {
+      "id": "dep_73",
+      "lat": 8.529723130855611,
+      "lon": -2.626017584678877,
+      "area_km2": 8.719338532478549,
+      "depth_m": 0.4995057882353897
+    }
+  ],
+  "evaluations": [
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.45,
+        "lon": -2.95,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.600000000000001,
+        "lon": -3.0999999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.549999999999999,
+        "lon": -2.85,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.5586836412897227,
+      "brier": 0.12964926468443824,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.399999999999999,
+        "lon": -2.9000000000000004,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.7062041058439292,
+      "brier": 0.18672027934757765,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.75,
+        "lon": -2.8499999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.8580113935511631,
+      "brier": 0.23805108961233776,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.700000000000001,
+        "lon": -2.9999999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.700000000000001,
+        "lon": -2.9999999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.650000000000002,
+        "lon": -3.1499999999999995,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.45,
+        "lon": -2.95,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.649999999999999,
+        "lon": -2.75,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 1.1488514012352535,
+      "brier": 0.40529345115203885,
+      "n_samples": 100
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "n_samples": 100
+    }
+  ],
+  "expansion_proposals": [
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.45,
+        "lon": -2.95,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.600000000000001,
+        "lon": -3.0999999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.549999999999999,
+        "lon": -2.85,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.399999999999999,
+        "lon": -2.9000000000000004,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.75,
+        "lon": -2.8499999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.700000000000001,
+        "lon": -2.9999999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.700000000000001,
+        "lon": -2.9999999999999996,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.650000000000002,
+        "lon": -3.1499999999999995,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.45,
+        "lon": -2.95,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.649999999999999,
+        "lon": -2.75,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": true
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.499999999999998,
+        "lon": -2.8000000000000003,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.6,
+        "lon": -2.9,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.55,
+        "lon": -3.05,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.45,
+        "lon": -2.95,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.499999999999998,
+        "lon": -2.8000000000000003,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.45,
+        "lon": -2.95,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.349999999999998,
+        "lon": -2.8500000000000005,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.85,
+        "lon": -2.7499999999999996,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.8,
+        "lon": -2.8999999999999995,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.7,
+        "lon": -2.8,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.8,
+        "lon": -2.8999999999999995,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.750000000000002,
+        "lon": -3.0499999999999994,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.7,
+        "lon": -2.8,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.549999999999999,
+        "lon": -2.85,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.8,
+        "lon": -2.8999999999999995,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.750000000000002,
+        "lon": -3.0499999999999994,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.750000000000002,
+        "lon": -3.0499999999999994,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.700000000000003,
+        "lon": -3.1999999999999993,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.600000000000001,
+        "lon": -3.0999999999999996,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.600000000000001,
+        "lon": -3.0999999999999996,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.7,
+        "lon": -2.8,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.549999999999999,
+        "lon": -2.85,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.600000000000001,
+        "lon": -3.0999999999999996,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.549999999999999,
+        "lon": -2.85,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.5,
+        "lon": -3.0,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.399999999999999,
+        "lon": -2.9000000000000004,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.749999999999998,
+        "lon": -2.65,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.7,
+        "lon": -2.8,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.599999999999998,
+        "lon": -2.7,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    },
+    {
+      "point": {
+        "lat": 8.7,
+        "lon": -2.8,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "neighbors",
+      "reason": "vecino ya en la ventana"
+    },
+    {
+      "point": {
+        "lat": 8.65,
+        "lon": -2.9499999999999997,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "abm",
+      "reason": "nodo senalado por ABM"
+    },
+    {
+      "point": {
+        "lat": 8.549999999999999,
+        "lon": -2.85,
+        "radius_km": 50.0,
+        "visited": false
+      },
+      "mode": "uncertainty",
+      "reason": "mayor incertidumbre del modelo"
+    }
+  ],
+  "skill_history": [
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.45,
+      "lon": -2.95,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.65,
+      "lon": -2.9499999999999997,
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.600000000000001,
+      "lon": -3.0999999999999996,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.549999999999999,
+      "lon": -2.85,
+      "crps": 0.5586836412897227,
+      "brier": 0.12964926468443824,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.5,
+      "lon": -3.0,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.399999999999999,
+      "lon": -2.9000000000000004,
+      "crps": 0.7062041058439292,
+      "brier": 0.18672027934757765,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.75,
+      "lon": -2.8499999999999996,
+      "crps": 0.8580113935511631,
+      "brier": 0.23805108961233776,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.700000000000001,
+      "lon": -2.9999999999999996,
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.700000000000001,
+      "lon": -2.9999999999999996,
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.650000000000002,
+      "lon": -3.1499999999999995,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "is_above_gate": true
+    },
+    {
+      "lat": 8.55,
+      "lon": -3.05,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.45,
+      "lon": -2.95,
+      "crps": 1.3736090350156585,
+      "brier": 0.2702652995724154,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.649999999999999,
+      "lon": -2.75,
+      "crps": 1.1488514012352535,
+      "brier": 0.40529345115203885,
+      "is_above_gate": false
+    },
+    {
+      "lat": 8.6,
+      "lon": -2.9,
+      "crps": 0.6118273903365852,
+      "brier": 0.2096329231584749,
+      "is_above_gate": true
+    }
+  ],
+  "budget": {
+    "max_bytes": 100000000,
+    "max_seconds": 3600.0,
+    "used_bytes": 157060,
+    "start_time": 1796514404.9590132
+  }
+}

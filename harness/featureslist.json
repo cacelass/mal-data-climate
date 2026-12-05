@@ -492,13 +492,14 @@
         "El bucle respeta un presupuesto de bytes y de tiempo y se detiene cuando se agota o cuando el skill deja de mejorar",
         "El estado de la exploracion (pool, puntos visitados, skill) es persistente y reanudable"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002",
         "GLOBAL-003"
       ],
       "touched_files": [],
-      "blocked_reason": "Bucle de exploracion por punto requiere diseno detallado (persistencia reanudable, presupuesto bytes/tiempo, integracion ABM). Se aborda en sesion dedicada."
+      "blocked_reason": "Bucle de exploracion por punto requiere diseno detallado (persistencia reanudable, presupuesto bytes/tiempo, integracion ABM). Se aborda en sesion dedicada.",
+      "closed": "2026-12-06"
     },
     {
       "id": "GLOBAL-005",
