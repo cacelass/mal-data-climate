@@ -51,7 +51,7 @@ def abm_step(
 
 def simulate_abm_loop(n_nodes: int = 10, n_days: int = 30, base_rain: float = 20.0) -> list[dict]:
     """Simula un bucle ABM completo."""
-    data_dir = Path("/tmp/nb02_test")
+    data_dir = Path(__file__).parent / "cache"
     habitat = HabitatQuery(data_dir, version="v0.1")
 
     all_steps = []

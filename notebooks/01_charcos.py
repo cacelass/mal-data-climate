@@ -22,7 +22,7 @@ from mal_data_climate.habitat.query import HabitatQuery
 
 def simulate_puddle_query(nodos: list[int], lluvia: list[float]) -> list[dict]:
     """Simula consultas de charco para múltiples nodos."""
-    data_dir = Path("/tmp/nb01_test")
+    data_dir = Path(__file__).parent / "cache"
     hq = HabitatQuery(data_dir, version="v0.1")
 
     results = []
