@@ -654,3 +654,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## GLOBAL-011 — Descarga por frente epidemico: los nodos cerrados no se piden
+
+- **Cerrada:** 2026-12-06
+- **Verificación:** ./init.sh en verde · 483 passed, 30 skipped, 6 deselected, 27 warnings in 45.54s
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** mal_data_climate/ml/epidemic_frontier.py;tests/test_epidemic_frontier.py
+- **Decisiones:** EpidemicFrontierDownloader con BFS desde seeds, filtra cerrados (cases==0 y sin conectividad), umbral de prioridad, max_requests, ahorro vs bbox, manifest con orden.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+483 passed 30 skipped 27 warnings in 44.32s
+```
+
+</details>

@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ### Añadido
 
+- feat(epidemic): frontier-based downloading with closed-node filtering (GLOBAL-011)
+
+## [Unreleased] — 2026-12-06
+
+### Añadido
+
 - feat(exploration): point-based exploration loop with budget and persistence (GLOBAL-004)
 
 ## [Unreleased] — 2026-12-06

@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 8 blocked · 36 done · 2 pending
+**Backlog:** 8 blocked · 37 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -189,7 +189,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-008 | done | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
 | GLOBAL-009 | done | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 | GLOBAL-010 | done | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
-| GLOBAL-011 | pending | Descarga por frente epidemico: los nodos cerrados no se piden |
+| GLOBAL-011 | done | Descarga por frente epidemico: los nodos cerrados no se piden |
 | BM-001 | blocked | Frontera Python <-> C++ del simulador BM |
 | BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
 | BM-003 | done | Formalizacion del BM para publicacion |
@@ -206,7 +206,7 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 
-**Pendiente de cerrar:** GLOBAL-011, BM-002
+**Pendiente de cerrar:** BM-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -224,6 +224,7 @@ sub-píxel, resolución sub-5 km.
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
+- `GLOBAL-011.feature` — Descarga por frente epidemico: los nodos cerrados no se piden
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada

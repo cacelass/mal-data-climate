@@ -624,11 +624,14 @@
         "Se mide el ahorro frente a descargar el bbox completo en un caso sintetico con frente conocido y se reporta el numero",
         "El orden de expansion es reproducible y queda en el manifest: que nodo, por que y cuando"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-004"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-06",
+      "review_rounds": 0,
+      "closed": "2026-12-06"
     },
     {
       "id": "BM-001",
