@@ -671,3 +671,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## GLOBAL-007 — Estrategia de coste de la serie diaria (peticiones, no bytes)
+
+- **Cerrada:** 2026-12-07
+- **Verificación:** ./init.sh en verde · 495 passed, 30 skipped, 6 deselected, 27 warnings in 47.55s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/daily_cost_strategy.py;tests/test_daily_cost_strategy.py
+- **Decisiones:** DailyReader con cache workers acotados, PentadalSource con doc resolucion 7-14 dias, YearSamplingConfig, SkillImpact delta, report peticiones por paquete.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+495 passed 30 skipped 27 warnings in 44.62s
+```
+
+</details>

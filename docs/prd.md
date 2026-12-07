@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-06
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-07
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 8 blocked · 37 done · 1 pending
+**Backlog:** 7 blocked · 38 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -185,7 +185,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-004 | done | Bucle de exploracion por punto: semilla, pull, piso, evalua, expande |
 | GLOBAL-005 | done | Pool incremental de la matriz de transicion por bioma |
 | GLOBAL-006 | done | Depresiones a 30 m dentro de la ventana, no DEM agregado a 0,05 grados |
-| GLOBAL-007 | blocked | Estrategia de coste de la serie diaria (peticiones, no bytes) |
+| GLOBAL-007 | done | Estrategia de coste de la serie diaria (peticiones, no bytes) |
 | GLOBAL-008 | done | Presupuesto de almacenamiento: Parquet, cache con tope y estado empaquetado en bits |
 | GLOBAL-009 | done | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 | GLOBAL-010 | done | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
@@ -223,6 +223,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
+- `GLOBAL-007.feature` — Estrategia de coste de la serie diaria (peticiones, no bytes)
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `GLOBAL-011.feature` — Descarga por frente epidemico: los nodos cerrados no se piden
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia

@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-12-07
+
+### Añadido
+
+- feat(cost): daily data cost strategy with pentadal fallback and year sampling (GLOBAL-007)
+
 ## [Unreleased] — 2026-12-06
 
 ### Añadido

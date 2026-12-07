@@ -549,12 +549,14 @@
         "El muestreo de anos por celda es una opcion explicita y su impacto en el skill esta medido",
         "El numero de peticiones por paquete queda instrumentado y reportado"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002"
       ],
       "touched_files": [],
-      "blocked_reason": "Requiere medicion de coste con red real (peticiones Range, cache por celda-mes). Se retoma con acceso a red."
+      "started": "2026-12-06",
+      "review_rounds": 0,
+      "closed": "2026-12-07"
     },
     {
       "id": "GLOBAL-008",
