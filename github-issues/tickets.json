@@ -1,0 +1,242 @@
+[
+  {
+    "id": "P0-01",
+    "title": "Validación Científica Real — Hindcast con Datos Reales",
+    "priority": "P0",
+    "labels": ["P0", "validación", "ciencia", "hindcast"],
+    "problem": "El archivo models/baseline_metrics.json contiene resultados sintéticos (source: synthetic, rows: 30). No demuestran capacidad predictiva sobre datos climáticos reales de Ghana. Tampoco está demostrado el rendimiento de matrices de transición ni modelos probabilísticos.",
+    "actions": [
+      "Construir dataset histórico real (CHIRPS + ERA5 + ENSO + DEM + GSW para Ghana, 2000-2024)",
+      "Separar estricta temporalmente: entrenamiento (2000-2018) / evaluación (2019-2024)",
+      "Generar predicciones históricas usando solo información disponible en cada fecha de origen",
+      "Evaluar horizontes: 1 mes, 3 meses, 6 meses, 12 meses, 24 meses",
+      "Comparar contra: climatología histórica, modelos estadísticos sencillos, modelos ENSO",
+      "Evaluar por bioma y por estación (seca/lluviosa)",
+      "Evaluar calibración probabilística (reliability diagrams, sharpness)",
+      "Calcular intervalos de confianza mediante bootstrap por bloques temporales",
+      "Registrar: datasets, versiones, configuración, hashes de cada experimento"
+    ],
+    "metric": "S = 1 - (CRPS_modelo / CRPS_climatología)",
+    "acceptance_criteria": [
+      "Hindcast completo 2000-2024 con walk-forward validation",
+      "CRPS calculado por horizonte, bioma, estación",
+      "Skill S > 0 demostrado en al menos 2 de 3 horizontes principales",
+      "Calibración probabilística verificada (PIT histograms)",
+      "Intervalos de confianza al 95% via block bootstrap",
+      "Informe reproducible con hashes de datos, código, config",
+      "Resultados en models/baseline_metrics_real.json con source: real"
+    ],
+    "references": ["Auditoría técnica §4.P0", "Roadmap Fase 1"]
+  },
+  {
+    "id": "P0-02",
+    "title": "Resolución Espacial y Falsa Precisión",
+    "priority": "P0",
+    "labels": ["P0", "geoespacial", "resolución", "hidrología"],
+    "problem": "Las fuentes tienen resoluciones muy diferentes: CHIRPS ~5 km, ERA5 ~10-25 km, Copernicus DEM 30 m, JRC GSW 30 m. Tener DEM a 30m NO significa que la precipitación o hidrología se conozcan a esa resolución. Una celda meteorológica contiene cientos de depresiones topográficas con hidrología diferente.",
+    "actions": [
+      "Incorporar y evaluar variables topográficas derivadas del DEM: pendiente, curvatura, TWI, área de captación, distancia hidrológica, conectividad, permeabilidad (SoilGrids), capacidad de infiltración, evapotranspiración, persistencia de humedad",
+      "Diferenciar explícitamente en el modelo: depresión topográfica, depresión con capacidad potencial, depresión que efectivamente acumula agua, hábitat potencialmente adecuado para Anopheles",
+      "No asumir que todas las depresiones topográficas son criaderos"
+    ],
+    "acceptance_criteria": [
+      "Variables topográficas calculadas y validadas contra literatura",
+      "Modelo de activación usa variables derivadas, no solo DEM raw",
+      "Documentación clara de limitaciones de resolución",
+      "Tests que validen que predicciones a 30m degradan grácilmente a resolución climática"
+    ],
+    "references": ["Auditoría técnica §4.P0", "Roadmap Fase 2"]
+  },
+  {
+    "id": "P0-03",
+    "title": "Calibración Hidrológica — Balance Hídrico y Persistencia",
+    "priority": "P0",
+    "labels": ["P0", "hidrología", "calibración", "físico-estadístico"],
+    "problem": "La arquitectura pretende predecir activación de depresiones y persistencia de agua 7-14 días, pero faltan componentes de calibración física: SoilGrids no integrado, evapotranspiración no modelada, balance hídrico no calibrado con observaciones reales.",
+    "water_balance": "ΔW = P - ET - I - Q (P=precipitación, ET=evapotranspiración, I=infiltración, Q=escorrentía)",
+    "actions": [
+      "Integrar SoilGrids (textura, densidad aparente, materia orgánica, pH, profundidad)",
+      "Investigar productos ET: MOD16A2, ERA5-Land, GLEAM, SSEBop",
+      "Estimar propiedades hidráulicas del suelo (pedotransfer functions: Saxton & Rawls, Rosetta)",
+      "Modelar infiltración (Green-Ampt, Philip, o curva SCS-CN adaptada)",
+      "Modelar escorrentía (curva número SCS, kinematic wave, o ML calibrado)",
+      "Estimar almacenamiento de agua en depresión (geometría DEM + balance hídrico)",
+      "Modelar evaporación de agua libre (Penman-Monteith, Priestley-Taylor)",
+      "Estimar persistencia: días hasta que ΔW ≤ 0",
+      "Calibrar parámetros usando observaciones reales (GSW, sondas, literatura)",
+      "Cuantificar incertidumbre (Monte Carlo en parámetros + forcing)"
+    ],
+    "approach": "Híbrido físico-estadístico: física para estructura y restricciones, ML para parámetros difíciles solo donde haya datos de calibración. Conservar interpretabilidad física.",
+    "acceptance_criteria": [
+      "SoilGrids descargado, procesado, alineado a grid CHIRPS",
+      "ET integrado y validado contra torres de flujo (FLUXNET) si disponibles",
+      "Balance hídrico calibrado con observaciones de agua superficial (GSW, altimetría, in-situ)",
+      "Persistencia predicha vs observada: RMSE < 3 días, bias < 1 día",
+      "Incertidumbre propagada y reportada",
+      "Documentación de assumptions y limitaciones"
+    ],
+    "references": ["Auditoría técnica §4.P0", "Roadmap Fase 2", "Saxton & Rawls (2006) Soil Water Characteristics", "Allen et al. (1998) FAO-56 Penman-Monteith"]
+  },
+  {
+    "id": "P1-01",
+    "title": "Unificación del Pipeline Principal",
+    "priority": "P1",
+    "labels": ["P1", "arquitectura", "pipeline", "refactor"],
+    "problem": "El main.py actual conserva un pipeline genérico de clasificación (PCA, UMAP, KNN, RF, XGBoost, LightGBM) que NO representa el objetivo científico del repositorio. Hay código experimental mezclado con arquitectura de producción.",
+    "target_architecture": "mal-data-climate/\\n├── download/ (chirps, era5, enso, dem, gsw, soilgrids)\\n├── ingest/ (validation, harmonization, spatial_alignment)\\n├── features/ (climate, terrain, hydrological, temporal)\\n├── models/ (markov, hmm, hybrid, monte_carlo)\\n├── evaluation/ (walk_forward, spatial_cv, calibration, skill_gate)\\n├── export/ (forcing_interannual)\\n└── tests/",
+    "actions": [
+      "Inventariar todos los módulos existentes",
+      "Clasificar cada módulo: PRODUCCIÓN / EXPERIMENTAL / DEPRECADO / TEST",
+      "Identificar código experimental que ya no se usa (pipeline genérico en main.py)",
+      "Separar experimentos genéricos de arquitectura de producción",
+      "Crear un único pipeline principal (mal_data_climate/pipeline.py)",
+      "Evitar duplicación de lógica",
+      "Mantener compatibilidad con módulos existentes",
+      "Añadir tests de regresión para cada componente crítico",
+      "Documentar API pública de cada módulo"
+    ],
+    "migration_plan": "Incremental: 1) Inventario + clasificación, 2) Crear estructura objetivo vacía, 3) Migrar módulos uno a uno con tests, 4) Deprecar main.py genérico, 5) Pipeline único con CLI clara",
+    "acceptance_criteria": [
+      "Inventario completo en docs/inventory_modules.md",
+      "Estructura objetivo creada",
+      "Pipeline único funcional: python -m mal_data_climate.pipeline --help",
+      "main.py genérico deprecado (movido a examples/ o eliminado)",
+      "Tests de regresión pasando",
+      "Documentación de API actualizada"
+    ],
+    "references": ["Auditoría técnica §4.P1", "Roadmap Fase 4"]
+  },
+  {
+    "id": "P1-02",
+    "title": "Empaquetado y Dependencias — pyproject.toml y Wheel",
+    "priority": "P1",
+    "labels": ["P1", "packaging", "dependencias", "setuptools"],
+    "problem": "En pyproject.toml: packages = [\"mal_data_climate\"] no descubre automáticamente subpaquetes. Los módulos en mal_data_climate/download/, mal_data_climate/ml/, etc. no se incluyen en el wheel.",
+    "actions": [
+      "Usar descubrimiento automático de setuptools: [tool.setuptools.packages.find] where = [\".\"] include = [\"mal_data_climate*\"]",
+      "Comprobar distribución wheel: pip wheel . -w dist/ && unzip -l dist/*.whl",
+      "Verificar que se incluyen TODOS los módulos necesarios",
+      "Revisar dependencias obligatorias vs opcionales ([project.optional-dependencies])",
+      "Verificar instalaciones limpias en entornos aislados",
+      "Ejecutar tests usando el paquete instalado, NO desde el directorio del repo"
+    ],
+    "dependencies_to_review": [
+      {"package": "duckdb", "required": false, "modules": [], "notes": ""},
+      {"package": "requests", "required": true, "modules": ["download/"], "notes": ""},
+      {"package": "pyarrow", "required": true, "modules": ["export/"], "notes": ""},
+      {"package": "rasterio", "required": true, "modules": ["ingest/", "features/"], "notes": ""},
+      {"package": "xarray", "required": true, "modules": ["ingest/", "features/"], "notes": ""},
+      {"package": "rioxarray", "required": true, "modules": ["ingest/"], "notes": ""},
+      {"package": "geopandas", "required": true, "modules": ["features/"], "notes": ""},
+      {"package": "scipy", "required": true, "modules": ["models/", "features/"], "notes": ""},
+      {"package": "scikit-learn", "required": true, "modules": ["models/"], "notes": ""}
+    ],
+    "acceptance_criteria": [
+      "pip wheel . genera wheel con todos los submódulos",
+      "pip install dist/*.whl instala limpio en venv aislado",
+      "Tests pasan ejecutando desde paquete instalado",
+      "Dependencias opcionales bien definidas (ej. [dev], [ml], [geo])",
+      "pyproject.toml validado con pip check"
+    ],
+    "references": ["Auditoría técnica §4.P1", "Roadmap Fase 4"]
+  },
+  {
+    "id": "P1-03",
+    "title": "Catálogo Único de Datasets — Contrato Centralizado",
+    "priority": "P1",
+    "labels": ["P1", "datos", "catálogo", "contratos", "trazabilidad"],
+    "problem": "Discrepancias documentales entre README, objetivos y estado de integración: CHIRPS diario con coberturas temporales distintas, ERA5 requiere credenciales, DEM con estrategias distintas, GSW calibración pendiente.",
+    "solution": "Catálogo centralizado en config/datasets.yaml con esquema por dataset: nombre, proveedor, producto, versión, resolución espacial/temporal, cobertura geo/temporal, unidades, CRS, nodata, licencia, URL oficial, método adquisición, estado descarga/validación, fecha actualización, hash, consumidores internos.",
+    "actions": [
+      "Crear config/datasets.yaml con todos los datasets",
+      "Implementar validador de contratos (mal_data_climate/validation/dataset_contracts.py)",
+      "Sistema debe comprobar contratos antes de iniciar entrenamiento",
+      "Integrar con manifiestos de descarga existentes",
+      "Añadir metadatos de procedencia a cada archivo descargado",
+      "Versionar catálogo con el código (git)"
+    ],
+    "acceptance_criteria": [
+      "config/datasets.yaml completo y versionado",
+      "Validador de contratos implementado y testeado",
+      "Pipeline falla temprano si contrato no se cumple",
+      "Documentación auto-generada desde catálogo",
+      "Hashes verificables para reproducibilidad"
+    ],
+    "references": ["Auditoría técnica §4.P1", "Roadmap Fase 4"]
+  },
+  {
+    "id": "INT-01",
+    "title": "Contrato de Integración con MalariaSentinel — Forcing Interanual",
+    "priority": "P1",
+    "labels": ["integración", "malariasentinel", "contrato", "export"],
+    "problem": "Mantener mal-data-climate como productor independiente. No dependencias circulares. No duplicar lógica epidemiológica (pertenece a mal-core).",
+    "artifact": "forcing_interannual.parquet",
+    "fields": [
+      {"field": "member_id", "type": "int", "description": "Identificador de trayectoria Monte Carlo"},
+      {"field": "cell_id", "type": "string", "description": "Identificador espacial (H3, quadkey, o lat/lon hash)"},
+      {"field": "month", "type": "int (YYYYMM)", "description": "Periodo temporal"},
+      {"field": "precip_mm", "type": "float32", "description": "Precipitación"},
+      {"field": "temperature_c", "type": "float32", "description": "Temperatura"},
+      {"field": "soil_moisture", "type": "float32", "description": "Humedad del suelo (m³/m³)"},
+      {"field": "water_persistence_days", "type": "int16", "description": "Persistencia estimada del agua"},
+      {"field": "activation_pred", "type": "float32", "description": "Probabilidad de activación (0-1)"},
+      {"field": "uncertainty", "type": "float32", "description": "Incertidumbre (std o intervalo)"},
+      {"field": "source_quality", "type": "float32", "description": "Calidad de las fuentes (0-1)"}
+    ],
+    "metadata": [
+      "schema_version, dataset_version, model_version, run_id, timestamp",
+      "spatial_reference, units, provenance, input_hashes, config_hash",
+      "forecast_origin, forecast_horizon_months"
+    ],
+    "responsibilities": {
+      "mal-data-climate": ["Adquisición", "Limpieza", "Armonización", "Variables climáticas", "Variables hidrológicas", "Modelos climáticos", "Simulación probabilística", "Incertidumbre", "Exportación"],
+      "mal-core": ["Simulación epidemiológica", "Motor ABM", "Dinámica de transmisión", "Modelado de poblaciones", "Integración ambiental", "Evaluación epidemiológica"]
+    },
+    "actions": [
+      "Revisar contratos existentes en MalariaSentinel (mal-core/schemas/)",
+      "Alinear nombres y tipos de campos",
+      "Implementar exportador mal_data_climate/export/forcing.py",
+      "Tests de compatibilidad: leer parquet generado desde mal-core",
+      "Versionar contrato (semver)",
+      "Documentar breaking changes"
+    ],
+    "acceptance_criteria": [
+      "Contrato revisado y acordado con equipo MalariaSentinel",
+      "Exportador genera parquet válido con todos los metadatos",
+      "mal-core puede leer el parquet sin errores",
+      "Tests de integración pasando en CI",
+      "Documentación de contrato en docs/integration_contract.md"
+    ],
+    "references": ["Auditoría técnica §5", "MalariaSentinel/mal-core/schemas/"]
+  },
+  {
+    "id": "ARCH-01",
+    "title": "Problema Especial: Predicciones a 24 Meses — Incertidumbre ENSO",
+    "priority": "P1",
+    "labels": ["predicción", "ENSO", "incertidumbre", "horizonte-largo"],
+    "problem": "La arquitectura contempla predicciones hasta 24 meses condicionadas por ENSO, pero la fase ENSO futura no es conocida. No se puede usar una fase ENSO conocida y propagar matrices de transición como si se conociese su evolución durante 2 años.",
+    "actions": [
+      "Incorporar incertidumbre sobre ENSO: modelar distribución de probabilidad de fases futuras",
+      "Modelar probabilidades de transición entre fases ENSO (matriz histórica Niño→Niña→Neutral)",
+      "Generar escenarios explícitos: El Niño, La Niña, Neutral con probabilidades",
+      "Incorporar incertidumbre de predicciones ENSO (modelos dinámicos: NMME, Copernicus, IRI)",
+      "Propagar incertidumbre hacia variables climáticas (ensemble de ensembles)",
+      "Mantener coherencia espacial entre miembros del ensemble",
+      "Evaluar rendimiento por horizonte: 1-3m meteorológico, 3-12m estacional, 12-24m proyección",
+      "Comparar contra climatología en cada horizonte"
+    ],
+    "horizons": [
+      {"name": "Meteorológico", "range": "Días-semanas", "predictibilidad": "Alta", "evaluacion": "RMSE, ACC"},
+      {"name": "Estacional", "range": "1-12 meses", "predictibilidad": "Media (ENSO)", "evaluacion": "CRPS, Skill S"},
+      {"name": "Proyección climática", "range": "12-24 meses", "predictibilidad": "Baja (tendencia + ENSO)", "evaluacion": "Skill vs climatología"}
+    ],
+    "acceptance_criteria": [
+      "Modelo de transición de fases ENSO implementado y validado históricamente",
+      "Generación de N escenarios ENSO con probabilidades",
+      "Propagación a variables climáticas con coherencia espacial",
+      "Evaluación por horizonte con skill vs climatología",
+      "Documentación clara: horizonte > 12m = proyección condicional, no predicción"
+    ],
+    "references": ["Auditoría técnica §6", "Roadmap Fase 3", "Barnston et al. (2012) Real-time ENSO predictions", "Kirtman et al. (2014) NMME"]
+  }
+]
