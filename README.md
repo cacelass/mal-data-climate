@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python&logoColor=white)
 ![ML Type](https://img.shields.io/badge/ML-Hybrid-orange)
-![Version](https://img.shields.io/badge/Version-0.1.46-green)
+![Version](https://img.shields.io/badge/Version-0.1.47-green)
 ![Author](https://img.shields.io/badge/Author-Alejandro%20Cancelas%20Chapela-blueviolet)
 ![Template](https://img.shields.io/badge/Generado%20con-dskit-58a6ff?logo=github)
 
@@ -12,7 +12,7 @@
 
 **Tipo de ML:** `hibrido`
 **Autor:** Alejandro Cancelas Chapela
-**Versión:** 0.1.46 · XGBoost ✓ · LightGBM ✓
+**Versión:** 0.1.47 · XGBoost ✓ · LightGBM ✓
 
 ---
 

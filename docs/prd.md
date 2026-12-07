@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 7 blocked · 38 done · 1 pending
+**Backlog:** 6 blocked · 39 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -198,7 +198,7 @@ sub-píxel, resolución sub-5 km.
 | STAKE-001 | blocked | Validacion externa con ONGs y asociaciones de malaria |
 | BM-004 | done | Verificar y documentar el contrato real del ABM existente |
 | INT-001 | done | Mapa del contrato de integracion con mal-core y mal-commonlib |
-| INT-002 | blocked | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
+| INT-002 | done | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
 | GLOBAL-012 | blocked | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
 | HAB-001 | done | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
@@ -227,6 +227,7 @@ sub-píxel, resolución sub-5 km.
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `GLOBAL-011.feature` — Descarga por frente epidemico: los nodos cerrados no se piden
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
+- `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo

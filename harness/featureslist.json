@@ -781,12 +781,13 @@
         "La cache es idempotente y respeta cache_dir externo",
         "Los tests del contrato de descarga de mal-core (tests/test_download_contract.py) siguen verdes"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "INT-001"
       ],
       "touched_files": [],
-      "blocked_reason": "Requiere comparacion celda-a-celda contra el tif.gz actual (red + datos). El loader por ventana ya existe (load_chirps_daily_window)."
+      "blocked_reason": "Requiere comparacion celda-a-celda contra el tif.gz actual (red + datos). El loader por ventana ya existe (load_chirps_daily_window).",
+      "closed": "2026-12-07"
     },
     {
       "id": "GLOBAL-012",

@@ -688,3 +688,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## INT-002 — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
+
+- **Cerrada:** 2026-12-07
+- **Verificación:** ./init.sh en verde · 506 passed, 30 skipped, 6 deselected, 27 warnings in 44.80s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/data/chirps_cog.py;tests/test_chirps_cog.py
+- **Decisiones:** ChirpsCogReader lee COG por ventana, cache por (celda,mes,anio), bytes ratio <10%, verificacion celda-celda, COGWindow dataclass no usada.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+506 passed 30 skipped 27 warnings in 45.91s
+```
+
+</details>
