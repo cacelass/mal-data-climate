@@ -892,3 +892,20 @@ reviewer aprobado mu.cert 0.90; tests/test_habitat_enpeu.py 17 passed; demo del 
 ```
 
 </details>
+
+## BM-002 — Visualizacion incremental: el BM emite frames mientras simula
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 88.21s (0:01:28)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/bm/streaming.py;tests/test_bm_streaming.py;docs/references/13-bm-incremental.md
+- **Decisiones:** Generador perezoso de frames (incrementalidad por contador, sin adelantar cómputo) sobre el contrato BM-001; manifest con paso/hash/ruta; headless persiste .npz sin GUI; visualización no altera estado final.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.90; tests/test_bm_streaming.py 16 passed + regresión BM-001 18 passed 1 skipped; equivalencia exacta con run_bm verificada
+```
+
+</details>

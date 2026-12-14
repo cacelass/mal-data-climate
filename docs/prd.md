@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 50 done · 1 pending
+**Backlog:** 5 blocked · 51 done
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -191,7 +191,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-010 | done | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
 | GLOBAL-011 | done | Descarga por frente epidemico: los nodos cerrados no se piden |
 | BM-001 | done | Frontera Python <-> C++ del simulador BM |
-| BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
+| BM-002 | done | Visualizacion incremental: el BM emite frames mientras simula |
 | BM-003 | done | Formalizacion del BM para publicacion |
 | PROC-001 | done | Flujo de rama y PR para el trabajo externo |
 | DATA-010 | blocked | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
@@ -216,11 +216,10 @@ sub-píxel, resolución sub-5 km.
 | VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002
-
 ## Contratos de aceptación (Gherkin)
 
 - `BM-001.feature` — Frontera Python <-> C++ del simulador BM
+- `BM-002.feature` — Visualizacion incremental: el BM emite frames mientras simula
 - `BM-003.feature` — Formalizacion del BM para publicacion
 - `CAT-001.feature` — Catálogo único de datasets: config/datasets.yaml + validador contratos
 - `CLIMATE-002.feature` — Pooling jerárquico de matrices de transición por bioma

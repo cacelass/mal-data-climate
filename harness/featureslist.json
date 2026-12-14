@@ -663,11 +663,14 @@
         "Existe un modo headless sin ventana que produce los frames para CI y servidor",
         "La visualizacion no altera el resultado: mismo estado final con y sin frames"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "BM-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "BM-003",
