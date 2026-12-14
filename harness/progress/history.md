@@ -926,3 +926,20 @@ reviewer aprobado como spike de pipeline mu.cert 0.75; tests/test_olmoearth_spik
 ```
 
 </details>
+
+## KNOW-001 — Corpus de conocimiento al día
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 108.75s (0:01:48)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** docs/knowledge/sources.json
+- **Decisiones:** Fix warnings=None en base_agent (normaliza) + rag_agent (sin or None) + knowledge_tool persiste estado/motivo y captura PDF roto como KnowledgeError; topics del objetivo añadidos a sources.json (53 topics, 0 candidatos en 6m para los nuevos). Código de agentes ya commiteado aparte (fix(rag): ...).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+refresh real success=true (8 papers descargados, 1 error PDF reportado); 19/19 fuentes con estado+motivo; rag index 6500 chunks; 2 búsquedas knowledge verificadas; updated 2026-12-14
+```
+
+</details>

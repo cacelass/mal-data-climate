@@ -149,10 +149,12 @@
         "docs/knowledge/sources.json tiene actualizada la fecha de última verificación",
         "./init.sh termina con ENTORNO LISTO"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [],
-      "blocked_reason": "Requiere extra 'rag' (chromadb) no instalado; instalar con uv sync --extra rag para retomar.",
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "CLIMATE-001",

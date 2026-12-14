@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 4 blocked · 52 done
+**Backlog:** 3 blocked · 53 done
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -166,7 +166,7 @@ sub-píxel, resolución sub-5 km.
 | FEAT-001 | done | Pipeline de features reproducible |
 | MODEL-001 | done | Baseline entrenado y evaluado |
 | QA-001 | done | Batería de calidad en verde |
-| KNOW-001 | blocked | Corpus de conocimiento al día |
+| KNOW-001 | done | Corpus de conocimiento al día |
 | CLIMATE-001 | done | Coherencia espacial en el Monte Carlo (años-analog) |
 | CLIMATE-002 | done | Pooling jerárquico de matrices de transición por bioma |
 | CLIMATE-003 | done | Estudio de techo de predecibilidad (1-2 días) |
@@ -245,6 +245,7 @@ sub-píxel, resolución sub-5 km.
 - `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
+- `KNOW-001.feature` — Corpus de conocimiento al día
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
 - `PACK-001.feature` — Empaquetado correcto: setuptools find_packages y wheel verificable
