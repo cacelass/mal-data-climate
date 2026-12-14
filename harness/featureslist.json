@@ -1019,12 +1019,15 @@
         "Documentación clara de limitaciones de resolución (5km CHIRPS vs 30m DEM)",
         "Tests validan degradación grácil de predicciones 30m a resolución climática"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-006",
         "CLIMATE-010"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "CAT-001",

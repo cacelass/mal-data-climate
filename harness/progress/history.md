@@ -756,3 +756,20 @@ reviewer aprobado ronda 2 mu.cert 0.90; tests/test_pipeline.py 10 passed; -m pip
 ```
 
 </details>
+
+## RES-001 — Resolución espacial honesta: variables topográficas derivadas vs DEM raw
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 171.30s (0:02:51)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/features/__init__.py;mal_data_climate/features/terrain_derived.py;tests/test_terrain_derived.py;docs/references/08-resolucion-espacial.md
+- **Decisiones:** Derivadas puras sobre DEM (Horn, curvaturas Evans, D8, TWI, distancia/conectividad); clasificador 4 niveles con guarda cellsize<=90m para hábitat potencial; umbrales heurísticos sin calibrar declarados.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_terrain_derived.py 40 passed; signos curvatura y guarda 90m verificados independientemente; degradación x8 sin HABITAT_POTENTIAL
+```
+
+</details>
