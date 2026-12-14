@@ -971,11 +971,14 @@
         "Dependencias opcionales definidas ([dev], [ml], [geo])",
         "pip check sin errores"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "FEAT-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "VAL-001",

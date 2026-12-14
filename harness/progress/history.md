@@ -722,3 +722,20 @@ harness gate success=true; tests/test_bm_contract.py: 18 passed, 1 skipped (smok
 ```
 
 </details>
+
+## PACK-001 — Empaquetado correcto: setuptools find_packages y wheel verificable
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 200.43s (0:03:20)
+- **Revisión:** aprobado · μ.cert 0.80
+- **Cambios:** pyproject.toml;uv.lock;tests/test_packaging.py
+- **Decisiones:** find_packages con namespaces=true (habitat/integration sin __init__); extras ml/geo/dev segun imports reales; pyyaml declarada directa por validation; seguir el bump de version desde el arbol (0.1.47).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.80; tests/test_packaging.py 4 passed; wheel real 81 entradas todos los submódulos y venv limpio verificados en revisión; pip check sin errores
+```
+
+</details>
