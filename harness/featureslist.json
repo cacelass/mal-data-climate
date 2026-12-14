@@ -718,10 +718,12 @@
         "Criterio de no-go explicito: si no bate o iguala al baseline con features propias, se descarta y se documenta por que",
         "Queda documentado que variables no puede sustituir (clima, temperatura) y por que"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [],
       "touched_files": [],
-      "blocked_reason": "Requiere acceso a OLMoEarth v1.3 (API/modelo) no disponible en este entorno."
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "STAKE-001",

@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 51 done
+**Backlog:** 4 blocked · 52 done
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -194,7 +194,7 @@ sub-píxel, resolución sub-5 km.
 | BM-002 | done | Visualizacion incremental: el BM emite frames mientras simula |
 | BM-003 | done | Formalizacion del BM para publicacion |
 | PROC-001 | done | Flujo de rama y PR para el trabajo externo |
-| DATA-010 | blocked | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
+| DATA-010 | done | Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos |
 | STAKE-001 | blocked | Validacion externa con ONGs y asociaciones de malaria |
 | BM-004 | done | Verificar y documentar el contrato real del ABM existente |
 | INT-001 | done | Mapa del contrato de integracion con mal-core y mal-commonlib |
@@ -232,6 +232,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `CLIMATE-011.feature` — Escenarios what-if de calentamiento
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
+- `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma

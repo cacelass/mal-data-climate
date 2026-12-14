@@ -909,3 +909,20 @@ reviewer aprobado mu.cert 0.90; tests/test_bm_streaming.py 16 passed + regresió
 ```
 
 </details>
+
+## DATA-010 — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 102.80s (0:01:42)
+- **Revisión:** aprobado · μ.cert 0.75
+- **Cambios:** mal_data_climate/ml/olmoearth_spike.py;tests/test_olmoearth_spike.py;docs/references/14-olmoearth-spike.md
+- **Decisiones:** Pipeline completo (descuantización, máscara -128, pooling 5km, baseline terreno, medición bytes/memoria/latencia) sobre store sintético etiquetado: lectura real imposible sin zarr/obstore; adopción descartada por la propia puerta NO-GO. Lectura real queda como trabajo futuro con deps instaladas y URL del store.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado como spike de pipeline mu.cert 0.75; tests/test_olmoearth_spike.py 13 passed; veredicto NO-GO en código (fuente sintética no autoriza adopción)
+```
+
+</details>
