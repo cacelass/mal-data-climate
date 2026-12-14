@@ -278,3 +278,92 @@ def test_refresh_from_objective_sin_objetivo_avisa(context, monkeypatch):
 
     resultado = RagAgent(context=context).refresh(dry_run=True, from_objective=True)
     assert any("SCOPE-001" in w for w in resultado.warnings)
+
+
+def test_run_refresh_dry_run_limpio_no_crashea_por_warnings(context, monkeypatch):
+    """`run()` es el camino de la CLI: refresh limpio ⇒ avisos=[].
+
+    Antes RagAgent devolvía `warnings=None` en ese camino feliz y
+    `BaseAgent.run()` reventaba en `len(result.warnings)`.
+    """
+    _registro_sin_fuentes(context.root)
+    monkeypatch.setattr(KnowledgeTool, "arxiv_search", lambda *a, **kw: [])
+
+    from agents.agents.rag_agent import RagAgent
+
+    resultado = RagAgent(context=context).run("refresh", dry_run=True)
+    assert resultado.success
+    assert resultado.warnings == []
+
+
+def test_refresh_real_persiste_estado_y_motivo(tmp_path, monkeypatch):
+    """El refresh sin dry-run escribe `estado`/`motivo` por fuente en el JSON.
+
+    Antes solo persistía `last_checked`: la clasificación vigente/superada
+    vivía solo en el informe y se perdía al guardar el registro.
+    """
+    _fuentes(tmp_path, version=3)
+    ruta = tmp_path / "docs" / "knowledge" / "sources.json"
+    data = json.loads(ruta.read_text(encoding="utf-8"))
+    data["topics"][0]["sources"].append(
+        {"arxiv_id": "9999.0002", "title": "Otra", "version": 1, "status": "activa", "last_checked": "2026-01-01"}
+    )
+    ruta.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(
+        KnowledgeTool,
+        "paper_status",
+        lambda arxiv_id, **kw: _paper(arxiv_id, version=9) if arxiv_id == "1412.6980" else _paper(arxiv_id, version=1),
+    )
+    monkeypatch.setattr(KnowledgeTool, "arxiv_search", lambda *a, **kw: [])
+    monkeypatch.setattr(
+        "agents.tools.knowledge_tool.RagTool.index_project",
+        lambda root: {"total_chunks": 5, "new_chunks": 1},
+    )
+
+    KnowledgeTool.refresh(tmp_path, dry_run=False)
+
+    guardado = json.loads(ruta.read_text(encoding="utf-8"))
+    por_id = {s["arxiv_id"]: s for s in guardado["topics"][0]["sources"]}
+    assert por_id["1412.6980"]["estado"] == "superada"
+    assert "v9" in por_id["1412.6980"]["motivo"]
+    assert por_id["9999.0002"]["estado"] == "vigente"
+    assert "sin versión más reciente" in por_id["9999.0002"]["motivo"]
+    assert guardado["updated"] == por_id["1412.6980"]["last_checked"]
+
+
+def test_pdf_binario_sin_html_falla_como_knowledgeerror(monkeypatch):
+    """RestTool decodifica UTF-8 estricto: un PDF binario no debe propagar
+    `UnicodeDecodeError` crudo, sino el `KnowledgeError` del contrato."""
+    from agents.tools.knowledge_tool import KnowledgeError
+
+    monkeypatch.setattr(KnowledgeTool, "_html_disponible", lambda arxiv_id: False)
+    monkeypatch.setattr(
+        KnowledgeTool,
+        "_fetch",
+        lambda arxiv_id, base: (_ for _ in ()).throw(UnicodeDecodeError("utf-8", b"\xb5", 11, 12, "invalid start byte")),
+    )
+    with pytest.raises(KnowledgeError):
+        KnowledgeTool.fetch_paper_markdown("9999.0001")
+
+
+def test_refresh_real_una_descarga_rota_no_tumba_el_refresh(tmp_path, monkeypatch):
+    """Si un paper falla al descargar, el error va al informe y el resto
+    del refresh (persistencia incluida) sigue."""
+    _fuentes(tmp_path)
+    monkeypatch.setattr(KnowledgeTool, "paper_status", lambda *a, **kw: _paper("1412.6980", version=3))
+    monkeypatch.setattr(KnowledgeTool, "arxiv_search", lambda *a, **kw: [_paper("9999.0001")])
+    monkeypatch.setattr(
+        KnowledgeTool,
+        "fetch_paper_markdown",
+        lambda arxiv_id: (_ for _ in ()).throw(RuntimeError("boom")),
+    )
+    monkeypatch.setattr(
+        "agents.tools.knowledge_tool.RagTool.index_project",
+        lambda root: {"total_chunks": 5, "new_chunks": 1},
+    )
+
+    informe = KnowledgeTool.refresh(tmp_path, dry_run=False)
+
+    assert any("descarga 9999.0001" in e for e in informe["errors"])
+    guardado = json.loads((tmp_path / "docs" / "knowledge" / "sources.json").read_text(encoding="utf-8"))
+    assert guardado["topics"][0]["sources"][0]["estado"] == "vigente"

@@ -169,7 +169,12 @@ class KnowledgeTool:
         if KnowledgeTool._html_disponible(arxiv_id):
             cuerpo = KnowledgeTool._fetch(arxiv_id, ARXIV_HTML).decode("utf-8", errors="replace")
             return _html_a_texto(cuerpo) or cuerpo
-        pdf = KnowledgeTool._fetch(arxiv_id, ARXIV_PDF)
+        try:
+            pdf = KnowledgeTool._fetch(arxiv_id, ARXIV_PDF)
+        except UnicodeDecodeError as exc:
+            # RestTool decodifica UTF-8 estricto: un PDF binario sin HTML de
+            # arXiv no llega como bytes; se reporta como fallo de descarga.
+            raise KnowledgeError(f"PDF de {arxiv_id} no descargable (sin HTML de arXiv y PDF binario): {exc}") from exc
         return KnowledgeTool._pdf_a_markdown(pdf)
 
     @staticmethod
@@ -236,15 +241,21 @@ class KnowledgeTool:
                 except Exception as exc:  # noqa: BLE001 — sin red, controlado
                     informe["errors"].append(f"{tema.get('topic')}/{src.get('arxiv_id')}: {exc}")
                     estado["error"] = "no se pudo consultar arXiv (¿sin red?)"
+                    src["estado"] = "no_verificada"
+                    src["motivo"] = f"no se pudo consultar arXiv en la verificación de {hoy.isoformat()}: {str(exc)[:200]}"
                     bloque["sources"].append(estado)
                     continue
                 if actual is None:
                     estado["status"] = "no_encontrado"
                     estado["nota"] = "el ID ya no devuelve resultados en arXiv"
+                    src["estado"] = "superada"
+                    src["motivo"] = f"el ID {src['arxiv_id']} ya no devuelve resultados en arXiv (no_encontrado, verificado {hoy.isoformat()})"
                     bloque["sources"].append(estado)
                     continue
                 if actual["version"] > int(src.get("version", 0)):
                     estado["status"] = "superada"
+                    src["estado"] = "superada"
+                    src["motivo"] = f"arXiv devuelve v{actual['version']} frente a v{src.get('version')} registrada (verificado {hoy.isoformat()})"
                     estado["version_actual"] = src.get("version")
                     estado["version_nueva"] = actual["version"]
                     estado["titulo"] = actual["title"]
@@ -257,6 +268,11 @@ class KnowledgeTool:
                     )
                 else:
                     estado["status"] = "al_dia"
+                    src["estado"] = "vigente"
+                    src["motivo"] = (
+                        f"arXiv devuelve v{actual['version']}, sin versión más reciente que la registrada "
+                        f"v{src.get('version')} (verificado {hoy.isoformat()})"
+                    )
                 bloque["sources"].append(estado)
 
             # 2. papers nuevos relevantes (primera query del topic)
@@ -293,7 +309,7 @@ class KnowledgeTool:
                 for paper in tema["new_candidates"]:
                     try:
                         md = KnowledgeTool.fetch_paper_markdown(paper["arxiv_id"])
-                    except KnowledgeError as exc:
+                    except Exception as exc:  # noqa: BLE001 — una descarga rota no tumba el refresh
                         informe["errors"].append(f"descarga {paper['arxiv_id']}: {exc}")
                         continue
                     ruta = destino / tema["topic"] / KnowledgeTool._nombre_fichero(paper["arxiv_id"])
@@ -312,6 +328,8 @@ class KnowledgeTool:
                             "title": paper["title"],
                             "version": paper["version"],
                             "status": "nueva",
+                            "estado": "vigente",
+                            "motivo": f"descargada de arXiv en el refresh de {hoy.isoformat()} (v{paper['version']})",
                             "last_checked": hoy.isoformat(),
                         }
                     )

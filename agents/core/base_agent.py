@@ -238,6 +238,11 @@ class BaseAgent(ABC):
             )
             raise
 
+        # Normaliza warnings=None (algunos agentes lo usaban para «sin
+        # avisos»): el resto del pipeline asume lista (len() al auditar,
+        # iteración en la CLI en modo no-JSON).
+        result.warnings = result.warnings or []
+
         # Se redacta ANTES de auditar y de devolver: el `message` va a la
         # ventana del modelo y a un fichero en disco, y ninguno de los dos es
         # sitio para una credencial (ver agents/redaction.py).

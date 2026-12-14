@@ -134,7 +134,7 @@ class RagAgent(BaseAgent):
             "index_urls",
             msg,
             data={"indexed": indexed, "errors": errors},
-            warnings=[f"{e['url']}: {e['error']}" for e in errors] if errors else None,
+            warnings=[f"{e['url']}: {e['error']}" for e in errors],
         )
 
     def search(
@@ -233,7 +233,7 @@ class RagAgent(BaseAgent):
             "search",
             f"{len(results)} resultado(s).\n" + "\n\n".join(bloques),
             data=results,
-            warnings=avisos or None,
+            warnings=avisos,
         )
 
     def status(self) -> AgentResult:
@@ -257,7 +257,7 @@ class RagAgent(BaseAgent):
             desfase = f"{len(info['stale_files'])} fichero(s) modificado(s), {len(info['new_files'])} nuevo(s), {len(info['deleted_files'])} borrado(s)"
             mensaje += f" ÍNDICE DESFASADO: {desfase}. Ejecuta 'make index-rag'."
             avisos.append("El índice no refleja el estado actual del proyecto: " + desfase + ". Buscar ahora devuelve contenido viejo sin avisar.")
-        return AgentResult(True, self.name, "status", mensaje, data=info, warnings=avisos or None)
+        return AgentResult(True, self.name, "status", mensaje, data=info, warnings=avisos)
 
     def evaluate(self, *, top_k: int = 5) -> AgentResult:
         """
@@ -290,7 +290,7 @@ class RagAgent(BaseAgent):
             f"Solo vector: hit_rate {v['hit_rate']}, MRR {v['mrr']}. "
             f"Aporte léxico: {h['lexical_share']}.",
             data=informe,
-            warnings=[f"sin acierto: {q}" for q in fallos] or None,
+            warnings=[f"sin acierto: {q}" for q in fallos],
         )
 
     def refresh(
@@ -380,5 +380,5 @@ class RagAgent(BaseAgent):
             "refresh",
             mensaje,
             data=informe,
-            warnings=avisos or None,
+            warnings=avisos,
         )
