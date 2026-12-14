@@ -790,3 +790,20 @@ reviewer aprobado mu.cert 0.85; tests/test_dataset_contracts.py 6 passed; hashes
 ```
 
 </details>
+
+## HYDRO-002 — Modelo hidrológico ejecutable listo para calibrar con datos reales
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 1031 warnings in 164.09s (0:02:44)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/hydrology.py;tests/test_hydrology.py;docs/references/07-hidrologia.md
+- **Decisiones:** Modelo completo ΔW=P-ET-I-Q (Green-Ampt, SCS-CN, PM/Hargreaves) calibrable con observaciones del llamador; fixture sintética etiquetada, nada validado contra realidad; HYDRO-001 queda blocked por falta de datos reales.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado (re-scope) mu.cert 0.85; tests/test_hydrology.py 24 passed; cierre de balance exacto 5.77e-15 m3 verificado
+```
+
+</details>

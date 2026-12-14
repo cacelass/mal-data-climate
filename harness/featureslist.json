@@ -930,14 +930,15 @@
         "Incertidumbre propagada (Monte Carlo parámetros + forcing) y reportada",
         "Documentación de assumptions y limitaciones en docs/references/07-hidrologia.md"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "GLOBAL-006",
         "GLOBAL-007",
         "INT-002"
       ],
       "touched_files": [],
-      "review_rounds": 1
+      "review_rounds": 1,
+      "blocked_reason": "Datos reales no disponibles en el repo: sin SoilGrids descargado, sin ET de producto (MOD16/ERA5/GLEAM) ni persistencia observada (GSW declarado en manifest pero fichero ausente). El código queda en HYDRO-002 listo para caliibrar cuando lleguen. Revisión ronda 1: rechazada por literalidad de datos, no por calidad."
     },
     {
       "id": "PIPE-001",
@@ -1127,13 +1128,16 @@
         "Fixture sintética etiquetada como tal en código, demo y docs/references/07-hidrologia.md (nunca presentada como validación real)",
         "Checklist honesto de datos reales pendientes (SoilGrids, ET producto, persistencia observada)"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-006",
         "GLOBAL-007",
         "INT-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     }
   ]
 }

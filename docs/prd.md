@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 44 done · 7 pending
+**Backlog:** 6 blocked · 45 done · 5 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -205,7 +205,7 @@ sub-píxel, resolución sub-5 km.
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
-| HYDRO-001 | pending | Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET |
+| HYDRO-001 | blocked | Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET |
 | PIPE-001 | done | Unificación del pipeline principal: deprecando main.py genérico |
 | PACK-001 | done | Empaquetado correcto: setuptools find_packages y wheel verificable |
 | VAL-001 | pending | Hindcast real 2000-2024: walk-forward validation con métricas reales |
@@ -214,9 +214,9 @@ sub-píxel, resolución sub-5 km.
 | INT-003 | pending | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
 | ENS-001 | pending | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
 | VAL-002 | pending | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
-| HYDRO-002 | pending | Modelo hidrológico ejecutable listo para calibrar con datos reales |
+| HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002, HYDRO-001, VAL-001, INT-003, ENS-001, VAL-002, HYDRO-002
+**Pendiente de cerrar:** BM-002, VAL-001, INT-003, ENS-001, VAL-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -239,6 +239,7 @@ sub-píxel, resolución sub-5 km.
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `GLOBAL-011.feature` — Descarga por frente epidemico: los nodos cerrados no se piden
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
+- `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
