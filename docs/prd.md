@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 49 done · 1 pending
+**Backlog:** 5 blocked · 50 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -202,7 +202,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-012 | done | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
 | HAB-001 | done | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
-| HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
+| HAB-002 | done | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 | HYDRO-001 | blocked | Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET |
@@ -241,6 +241,7 @@ sub-píxel, resolución sub-5 km.
 - `GLOBAL-011.feature` — Descarga por frente epidemico: los nodos cerrados no se piden
 - `GLOBAL-012.feature` — Piloto con 2-3 zonas y presupuesto de disco explicito
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
+- `HAB-002.feature` — Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana
 - `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core

@@ -875,3 +875,20 @@ reviewer aprobado mu.cert 0.85; tests/test_pilot.py 16 passed; purga real de cac
 ```
 
 </details>
+
+## HAB-002 — Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 113.17s (0:01:53)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/habitat/enpeu.py;tests/test_habitat_enpeu.py;docs/references/12-enpeu-charcas.md
+- **Decisiones:** Inventario En-Peu clasificado con atribución y licencia (método sí, código/datos no); fixture sintética etiquetada NOT_real_data; veredicto: ML no aporta frente a regla física en la fixture; repetir con targets observados.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.90; tests/test_habitat_enpeu.py 17 passed; demo del reviewer con tabla idéntica a la del doc (RF no bate a la regla física)
+```
+
+</details>

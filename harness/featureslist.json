@@ -865,12 +865,14 @@
         "Importancia de variables y PDP sobre el modelo adaptado, con veredicto explicito sobre si aporta frente a la regla fisica de la depresion",
         "Atribucion a ANFAIA/En-Peu y decision de licencia registradas en references/, dejando claro que se reutiliza el metodo y no el codigo"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "GLOBAL-006"
       ],
       "touched_files": [],
-      "blocked_reason": "superseded por CLIMATE-003: XGBoost (no RF/GBM/SVR), spatial block CV (no random), 3 estados (no 10), validacion por bioma"
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "NB-001",
