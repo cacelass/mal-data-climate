@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 7 blocked · 48 done · 1 pending
+**Backlog:** 6 blocked · 49 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -199,7 +199,7 @@ sub-píxel, resolución sub-5 km.
 | BM-004 | done | Verificar y documentar el contrato real del ABM existente |
 | INT-001 | done | Mapa del contrato de integracion con mal-core y mal-commonlib |
 | INT-002 | done | CHIRPS diario: leer el COG por ventana en vez del tif.gz completo |
-| GLOBAL-012 | blocked | Piloto con 2-3 zonas y presupuesto de disco explicito |
+| GLOBAL-012 | done | Piloto con 2-3 zonas y presupuesto de disco explicito |
 | GLOBAL-013 | done | Tope duro de 10 GB y data/ fuera de git |
 | HAB-001 | done | El ABM pregunta si en un nodo se forma charco; respondemos con evidencia |
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
@@ -239,6 +239,7 @@ sub-píxel, resolución sub-5 km.
 - `GLOBAL-007.feature` — Estrategia de coste de la serie diaria (peticiones, no bytes)
 - `GLOBAL-010.feature` — Techo de ejecucion medido: cuantos GB y horas cuesta un pais
 - `GLOBAL-011.feature` — Descarga por frente epidemico: los nodos cerrados no se piden
+- `GLOBAL-012.feature` — Piloto con 2-3 zonas y presupuesto de disco explicito
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo

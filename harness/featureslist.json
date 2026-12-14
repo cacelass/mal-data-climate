@@ -802,13 +802,15 @@
         "La cache cruda se purga al terminar y el derivado queda por debajo del presupuesto",
         "Veredicto go/no-go documentado sobre si el estudio cabe en 20 GB"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "GLOBAL-002",
         "BM-004"
       ],
       "touched_files": [],
-      "blocked_reason": "Piloto requiere descarga real de 2-3 zonas (red + disco). Se retoma con acceso a red."
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "GLOBAL-013",

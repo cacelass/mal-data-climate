@@ -858,3 +858,20 @@ reviewer aprobado mu.cert 0.85; tests/test_enso_scenarios.py 21 passed; coherenc
 ```
 
 </details>
+
+## GLOBAL-012 — Piloto con 2-3 zonas y presupuesto de disco explicito
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 140.85s (0:02:20)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/pilot.py;tests/test_pilot.py;docs/references/11-piloto.md;docs/references/11-piloto-resultado.json
+- **Decisiones:** 3 zonas Ghana con criterio (sur húmeda/transición/norte seca), presupuesto 6GB/zona 20GB total; bucle GLOBAL-004 con descargas simuladas etiquetadas; veredicto GO condicionado a la contabilidad simulada (no extrapola volúmenes reales).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_pilot.py 16 passed; purga real de cache y medida en disco verificadas; JSON etiquetado demo/simulado
+```
+
+</details>

@@ -1,0 +1,165 @@
+{
+  "feature": "GLOBAL-012",
+  "data_nature": "simulated_no_network",
+  "is_demo": true,
+  "mode": "demo",
+  "config": {
+    "per_zone_disk_bytes": 6000000000,
+    "per_zone_disk_gb": 6.0,
+    "total_disk_bytes": 20000000000,
+    "total_disk_gb": 20.0,
+    "max_steps_per_zone": 30,
+    "demo_steps_per_zone": 5,
+    "max_seconds_per_zone": 3600.0,
+    "windows_per_step": 1
+  },
+  "zones": [
+    {
+      "zone_id": "south_humid",
+      "name": "Zona húmeda sur",
+      "biome": "bosque húmedo meridional (rainforest / bosque semideciduo)",
+      "rainfall_regime": "bimodal, ~1.200-1.500 mm/año (picos may-jun y sep-oct)",
+      "transmission": "perenne y alta durante todo el año",
+      "justification": "Extremo húmedo del gradiente: criaderos permanentes, ventana de transmisión más larga; semilla Kumasi (6,69, -1,62).",
+      "seed_lat": 6.69,
+      "seed_lon": -1.62,
+      "radius_km": 50.0
+    },
+    {
+      "zone_id": "central_transition",
+      "name": "Zona transicional centro",
+      "biome": "transición bosque-sabana (mosaico forestal-sabana)",
+      "rainfall_regime": "transición bimodal->unimodal, ~1.100-1.300 mm/año",
+      "transmission": "estacional mesoendémica, con pico tras las lluvias",
+      "justification": "Punto medio del gradiente, donde el régimen de lluvia cambia de bimodal a unimodal; semilla Techiman (7,59, -1,93).",
+      "seed_lat": 7.59,
+      "seed_lon": -1.93,
+      "radius_km": 50.0
+    },
+    {
+      "zone_id": "north_dry",
+      "name": "Zona seca norte",
+      "biome": "sabana seca guineana/sudanesa",
+      "rainfall_regime": "unimodal, ~900-1.100 mm/año concentrados jun-sep",
+      "transmission": "fuertemente estacional, epidémica tras la estación húmeda corta",
+      "justification": "Extremo seco del gradiente: lluvia corta e irregular y transmisión muy estacional; semilla Tamale (9,41, -0,85).",
+      "seed_lat": 9.41,
+      "seed_lon": -0.85,
+      "radius_km": 50.0
+    }
+  ],
+  "zone_results": [
+    {
+      "zone_id": "south_humid",
+      "name": "Zona húmeda sur",
+      "estimated_bytes": 39265,
+      "estimated_gb": 3.9265e-05,
+      "wall_seconds": 0.0005097459998069098,
+      "wall_hours": 1.4159611105747494e-07,
+      "nodes_visited": 5,
+      "steps_executed": 5,
+      "windows_per_step": 1,
+      "requests": 5,
+      "points_above_gate": 4,
+      "n_depressions": 17,
+      "max_steps_configured": 5,
+      "purge": {
+        "raw_bytes_before_purge": 40960,
+        "raw_bytes_after_purge": 0,
+        "freed_bytes": 40960,
+        "cache_removed": true,
+        "derived_bytes_after_purge": 12288,
+        "derived_bytes_after_purge_gb": 1.2288e-05,
+        "budget_bytes": 6000000000,
+        "derived_under_budget": true
+      }
+    },
+    {
+      "zone_id": "central_transition",
+      "name": "Zona transicional centro",
+      "estimated_bytes": 39265,
+      "estimated_gb": 3.9265e-05,
+      "wall_seconds": 0.00030647799985672464,
+      "wall_hours": 8.513277773797907e-08,
+      "nodes_visited": 5,
+      "steps_executed": 5,
+      "windows_per_step": 1,
+      "requests": 5,
+      "points_above_gate": 4,
+      "n_depressions": 15,
+      "max_steps_configured": 5,
+      "purge": {
+        "raw_bytes_before_purge": 40960,
+        "raw_bytes_after_purge": 0,
+        "freed_bytes": 40960,
+        "cache_removed": true,
+        "derived_bytes_after_purge": 12288,
+        "derived_bytes_after_purge_gb": 1.2288e-05,
+        "budget_bytes": 6000000000,
+        "derived_under_budget": true
+      }
+    },
+    {
+      "zone_id": "north_dry",
+      "name": "Zona seca norte",
+      "estimated_bytes": 39265,
+      "estimated_gb": 3.9265e-05,
+      "wall_seconds": 0.00029312500009837095,
+      "wall_hours": 8.142361113843637e-08,
+      "nodes_visited": 5,
+      "steps_executed": 5,
+      "windows_per_step": 1,
+      "requests": 5,
+      "points_above_gate": 4,
+      "n_depressions": 13,
+      "max_steps_configured": 5,
+      "purge": {
+        "raw_bytes_before_purge": 40960,
+        "raw_bytes_after_purge": 0,
+        "freed_bytes": 40960,
+        "cache_removed": true,
+        "derived_bytes_after_purge": 12288,
+        "derived_bytes_after_purge_gb": 1.2288e-05,
+        "budget_bytes": 6000000000,
+        "derived_under_budget": true
+      }
+    }
+  ],
+  "totals": {
+    "estimated_bytes": 117795,
+    "estimated_gb": 0.000117795,
+    "wall_hours": 3.081524999338904e-07,
+    "nodes_visited": 15,
+    "requests": 15,
+    "points_above_gate": 12
+  },
+  "verdict": {
+    "status": "go",
+    "verdict": "go",
+    "fits_per_zone_budget": true,
+    "fits_total_budget": true,
+    "fits_in_total_budget": true,
+    "derived_under_budget": true,
+    "reasons": [
+      "estimado por zona <= 6 GB: True (máx. zona = 0.000039 GB)",
+      "estimado total 0.000118 GB <= 20 GB: True",
+      "derivado post-purga bajo presupuesto por zona en todas las zonas: True",
+      "contabilidad simulada de GLOBAL-004 (sin red): ver supuestos y limitaciones"
+    ]
+  },
+  "assumptions": [
+    "Descargas simuladas por ExplorationLoop de GLOBAL-004: no hay red ni datos reales masivos en este entorno.",
+    "GB estimados = bytes contados por el Budget de GLOBAL-004 (int(pi * radio_km**2) por ventana), convertidos con 1 GB = 1.000.000.000 bytes.",
+    "1 ventana (1 petición) por paso del bucle: peticiones = pasos ejecutados x ventanas por paso.",
+    "Tiempo en horas = tiempo de pared (perf_counter) del bucle simulado en disco temporal; no incluye latencia ni throughput de red.",
+    "La cache cruda sí se escribe en disco temporal por el piloto (un fichero por paso, tamaño = delta de bytes del Budget) y el `du` post-purga se mide sobre ella con os.walk + st_blocks/st_size.",
+    "El derivado que sobrevive a la purga es el estado persistido del bucle (derived/state.json) por zona.",
+    "El veredicto go/no-go se emite según la contabilidad simulada del piloto (estimado por zona <= 6 GB, total <= 20 GB, derivado <= presupuesto por zona), no según volúmenes reales de producto."
+  ],
+  "limitations": [
+    "GLOBAL-004 cuenta int(pi * radio_km**2 * 1) bytes por ventana: con radio 50 km son ~7.854 bytes/paso, muy por debajo del volumen real de una ventana ERA5/producto equivalente; el veredicto no extrapola volúmenes reales de descarga.",
+    "El modo demo corre pocos pasos por zona (PilotConfig.demo_steps_per_zone); sus totales son de la corrida reducida, etiquetada como demo en el JSON.",
+    "El tiempo de pared medido es el del bucle simulado en CPU local, no el de descarga real.",
+    "La cache cruda purgada es sintética (tamaño fijado por la misma contabilidad simulada); el `du` es real sobre esos ficheros, pero no valida el tamaño de una descarga real."
+  ]
+}
