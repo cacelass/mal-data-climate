@@ -1,0 +1,601 @@
+{
+  "biomes": [
+    "coastal",
+    "forest",
+    "savanna"
+  ],
+  "by_biome_horizon": [
+    {
+      "biome": "coastal",
+      "ci_high": 0.24365927550705574,
+      "ci_low": -0.058686749803282486,
+      "crps_clim": 18.59640936088503,
+      "crps_model": 16.85691308918639,
+      "horizon": 1,
+      "n": 53,
+      "season": null,
+      "skill": 0.09353936224685555
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.1618477990868017,
+      "ci_low": -0.11116815390388059,
+      "crps_clim": 18.550925178855053,
+      "crps_model": 18.010297423025822,
+      "horizon": 3,
+      "n": 53,
+      "season": null,
+      "skill": 0.029142899915604037
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.05832917215669604,
+      "ci_low": -0.2415600742591485,
+      "crps_clim": 18.654680573535448,
+      "crps_model": 20.02358497500085,
+      "horizon": 6,
+      "n": 53,
+      "season": null,
+      "skill": -0.07338128337653793
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.015104127366235532,
+      "ci_low": -0.09814268168906291,
+      "crps_clim": 18.326747872404177,
+      "crps_model": 18.85307458874633,
+      "horizon": 12,
+      "n": 53,
+      "season": null,
+      "skill": -0.02871904606352338
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.09385539199446842,
+      "ci_low": -0.08318513694987892,
+      "crps_clim": 18.827285810380364,
+      "crps_model": 18.564653948106603,
+      "horizon": 24,
+      "n": 53,
+      "season": null,
+      "skill": 0.013949533932764768
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.07313299074486394,
+      "ci_low": -0.05134418659470735,
+      "crps_clim": 29.698322158955044,
+      "crps_model": 29.42953333795389,
+      "horizon": 1,
+      "n": 53,
+      "season": null,
+      "skill": 0.009050639950718642
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.07651438544230024,
+      "ci_low": 0.026136068755214587,
+      "crps_clim": 26.63891265713583,
+      "crps_model": 25.304134803311147,
+      "horizon": 3,
+      "n": 53,
+      "season": null,
+      "skill": 0.05010631894042916
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.061238652951196,
+      "ci_low": 0.01783610327846947,
+      "crps_clim": 26.94939929692947,
+      "crps_model": 25.858404749457144,
+      "horizon": 6,
+      "n": 53,
+      "season": null,
+      "skill": 0.04048307479701896
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.044524137480799884,
+      "ci_low": -0.013333928135218947,
+      "crps_clim": 24.671764041432922,
+      "crps_model": 24.232709860171056,
+      "horizon": 12,
+      "n": 53,
+      "season": null,
+      "skill": 0.01779581632365379
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.07317920389841585,
+      "ci_low": 0.0024683022458104613,
+      "crps_clim": 25.14736320217768,
+      "crps_model": 24.174453689266315,
+      "horizon": 24,
+      "n": 53,
+      "season": null,
+      "skill": 0.038688331062364134
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.25570258972242654,
+      "ci_low": 0.07204327539228436,
+      "crps_clim": 17.428034704255243,
+      "crps_model": 14.957758608727993,
+      "horizon": 1,
+      "n": 53,
+      "season": null,
+      "skill": 0.14174151804529667
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.2868880518743396,
+      "ci_low": 0.045845609242723774,
+      "crps_clim": 17.050995334101554,
+      "crps_model": 14.705497439243672,
+      "horizon": 3,
+      "n": 53,
+      "season": null,
+      "skill": 0.13755782867214483
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.19977746551266978,
+      "ci_low": 0.002359938494325199,
+      "crps_clim": 17.334377904898002,
+      "crps_model": 15.728484442394503,
+      "horizon": 6,
+      "n": 53,
+      "season": null,
+      "skill": 0.09264211679899614
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.037376998647503275,
+      "ci_low": -0.031118723346164577,
+      "crps_clim": 17.20852246339552,
+      "crps_model": 17.16817483583087,
+      "horizon": 12,
+      "n": 53,
+      "season": null,
+      "skill": 0.0023446305544518875
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.23087535131106907,
+      "ci_low": -0.009278504922540719,
+      "crps_clim": 16.91891548777669,
+      "crps_model": 15.078399251924672,
+      "horizon": 24,
+      "n": 53,
+      "season": null,
+      "skill": 0.1087845280143237
+    }
+  ],
+  "by_biome_horizon_season": [
+    {
+      "biome": "coastal",
+      "ci_high": 0.4157164906118171,
+      "ci_low": -0.047842059238166944,
+      "crps_clim": 13.320155595749863,
+      "crps_model": 10.133410101102946,
+      "horizon": 1,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.23924236257898746
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.21733161847868154,
+      "ci_low": -0.1833747943811325,
+      "crps_clim": 24.07559596314078,
+      "crps_model": 23.839012346042264,
+      "horizon": 1,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.00982669826577598
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.20511214615919762,
+      "ci_low": -0.26847437350805153,
+      "crps_clim": 14.482576682078014,
+      "crps_model": 13.816717181552848,
+      "horizon": 3,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.045976590709107534
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.19624740308249822,
+      "ci_low": -0.14171449440122058,
+      "crps_clim": 22.775748617815818,
+      "crps_model": 22.365169212247757,
+      "horizon": 3,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.018027043258059816
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.1082399028641076,
+      "ci_low": -0.2849341730282179,
+      "crps_clim": 14.871403680186335,
+      "crps_model": 15.8304322256931,
+      "horizon": 6,
+      "n": 26,
+      "season": "dry",
+      "skill": -0.06448809850979376
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.09753814788494133,
+      "ci_low": -0.2870821199237238,
+      "crps_clim": 22.297836100464224,
+      "crps_model": 24.06143577063053,
+      "horizon": 6,
+      "n": 27,
+      "season": "wet",
+      "skill": -0.07909286184633801
+    },
+    {
+      "biome": "coastal",
+      "ci_high": -0.030113595680093214,
+      "ci_low": -0.1736382161507367,
+      "crps_clim": 14.79882224601782,
+      "crps_model": 15.996662401976991,
+      "horizon": 12,
+      "n": 27,
+      "season": "dry",
+      "skill": -0.08094158684022945
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.06794131313845209,
+      "ci_low": -0.07273651260193138,
+      "crps_clim": 21.990362945959234,
+      "crps_model": 21.819348782699116,
+      "horizon": 12,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.007776777658485279
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.17579981711280362,
+      "ci_low": -0.10132505171589398,
+      "crps_clim": 16.13879374121682,
+      "crps_model": 15.323075329782274,
+      "horizon": 24,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.050543951705094625
+    },
+    {
+      "biome": "coastal",
+      "ci_high": 0.06512563513634845,
+      "ci_low": -0.1578492534635071,
+      "crps_clim": 21.619181420665573,
+      "crps_model": 21.930908667135718,
+      "horizon": 24,
+      "n": 26,
+      "season": "wet",
+      "skill": -0.014419012468814829
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.11770556224124912,
+      "ci_low": -0.09773830784496197,
+      "crps_clim": 19.780692945116808,
+      "crps_model": 18.850207712028123,
+      "horizon": 1,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.047040072644087605
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.07703916124511931,
+      "ci_low": -0.08384656268813408,
+      "crps_clim": 39.997398650248606,
+      "crps_model": 40.41575610333834,
+      "horizon": 1,
+      "n": 26,
+      "season": "wet",
+      "skill": -0.010459616555266393
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.15642075520993973,
+      "ci_low": -0.05132173377886378,
+      "crps_clim": 21.520626865848087,
+      "crps_model": 20.518851183607413,
+      "horizon": 3,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.04654955863903898
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.10313506765058382,
+      "ci_low": -0.0038256197273116663,
+      "crps_clim": 31.954055594242337,
+      "crps_model": 30.273467793003473,
+      "horizon": 3,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.05259388112041974
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.09456154743652498,
+      "ci_low": -0.05089496095603084,
+      "crps_clim": 21.13762547186332,
+      "crps_model": 20.379788811605145,
+      "horizon": 6,
+      "n": 26,
+      "season": "dry",
+      "skill": 0.03585249730472062
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.08789481438448982,
+      "ci_low": 0.008472987419283217,
+      "crps_clim": 32.545922239585764,
+      "crps_model": 31.13410898590722,
+      "horizon": 6,
+      "n": 27,
+      "season": "wet",
+      "skill": 0.043379113465752406
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.0487778948761168,
+      "ci_low": -0.1029735506898805,
+      "crps_clim": 20.610696870413594,
+      "crps_model": 20.78085056849147,
+      "horizon": 12,
+      "n": 27,
+      "season": "dry",
+      "skill": -0.008255601406768953
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.07417047338755846,
+      "ci_low": 0.005976740073999523,
+      "crps_clim": 28.889026103645303,
+      "crps_model": 27.817332970761406,
+      "horizon": 12,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.03709689378378411
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.08895491065622023,
+      "ci_low": -0.05150102772442003,
+      "crps_clim": 21.786954319986187,
+      "crps_model": 21.133420661607644,
+      "horizon": 24,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.029996558893916836
+    },
+    {
+      "biome": "forest",
+      "ci_high": 0.08463738099727605,
+      "ci_low": 0.01607392059364084,
+      "crps_clim": 28.637018579838074,
+      "crps_model": 27.332449525681106,
+      "horizon": 24,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.04555533777093157
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.3834821113718834,
+      "ci_low": 0.05513441247332491,
+      "crps_clim": 11.33443202350508,
+      "crps_model": 8.639487798944515,
+      "horizon": 1,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.23776614646167116
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.22711495565949275,
+      "ci_low": -0.007880354585933088,
+      "crps_clim": 23.756006718880407,
+      "crps_model": 21.51903983427238,
+      "horizon": 1,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.09416426384616938
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.3928451145176987,
+      "ci_low": 0.026646634526817665,
+      "crps_clim": 12.951662073333791,
+      "crps_model": 10.353313051825593,
+      "horizon": 3,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.2006189635581943
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.24211862539270504,
+      "ci_low": -0.06117675311657888,
+      "crps_clim": 21.307995258745002,
+      "crps_model": 19.225073533870134,
+      "horizon": 3,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.09775305933673029
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.1892091955371096,
+      "ci_low": -0.09682292878805032,
+      "crps_clim": 12.645866018547546,
+      "crps_model": 12.068175097468222,
+      "horizon": 6,
+      "n": 26,
+      "season": "dry",
+      "skill": 0.04568219529070061
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.23461605636649988,
+      "ci_low": 0.022943279840517014,
+      "crps_clim": 21.849241202865105,
+      "crps_model": 19.253226774545734,
+      "horizon": 6,
+      "n": 27,
+      "season": "wet",
+      "skill": 0.11881485513460088
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.04813873305255354,
+      "ci_low": -0.0723032404688699,
+      "crps_clim": 12.392038579735836,
+      "crps_model": 12.466047515686856,
+      "horizon": 12,
+      "n": 27,
+      "season": "dry",
+      "skill": -0.005972297090169221
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.03879593291144015,
+      "ci_low": -0.029368475261515307,
+      "crps_clim": 22.210255727195975,
+      "crps_model": 22.051153206749657,
+      "horizon": 12,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.007163470893831292
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.3090631462266901,
+      "ci_low": 0.010866988503825096,
+      "crps_clim": 12.751539664695496,
+      "crps_model": 10.57812151925376,
+      "horizon": 24,
+      "n": 27,
+      "season": "dry",
+      "skill": 0.17044358584078778
+    },
+    {
+      "biome": "savanna",
+      "ci_high": 0.19721722865469946,
+      "ci_low": -0.04011847735538574,
+      "crps_clim": 21.24657499636101,
+      "crps_model": 19.75176458969832,
+      "horizon": 24,
+      "n": 26,
+      "season": "wet",
+      "skill": 0.07035535877753063
+    }
+  ],
+  "calibration_pit_histogram_10bins": {
+    "bin_edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "counts": [
+      51,
+      93,
+      87,
+      93,
+      95,
+      86,
+      66,
+      56,
+      63,
+      105
+    ],
+    "fractions": [
+      0.06415094339622641,
+      0.1169811320754717,
+      0.10943396226415095,
+      0.1169811320754717,
+      0.11949685534591195,
+      0.10817610062893082,
+      0.0830188679245283,
+      0.07044025157232704,
+      0.07924528301886792,
+      0.1320754716981132
+    ],
+    "interpretation": "PIT uniforme = calibracion perfecta; se espera U para infra-dispersion y campana para sobre-dispersion"
+  },
+  "config": {
+    "biomes": [
+      "coastal",
+      "forest",
+      "savanna"
+    ],
+    "boot_seed": 20240101,
+    "end": "2024-12-31",
+    "horizons": [
+      1,
+      3,
+      6,
+      12,
+      24
+    ],
+    "min_train_months": 120,
+    "n_boot": 200,
+    "origin_step_months": 3,
+    "seed": 42,
+    "sigma_floor_mm": 1.0,
+    "start": "2000-01-01"
+  },
+  "config_sha256": "1f9ecea5a4caebd45b7f1e8efe0294cf5e3595b06f61c26acbe710ad3ef510b1",
+  "date_end": "2024-12-01",
+  "date_start": "2000-01-01",
+  "fixture_sha256": "0230982ef76f7f838a10cc5ded9f525164913cb100f734cd21487b7c8bef6d2e",
+  "horizons_months": [
+    1,
+    3,
+    6,
+    12,
+    24
+  ],
+  "n_fechas": 300,
+  "note": "Fixture sintetica determinista (estacionalidad + ENSO simulado, seed en config). NO son datos reales CHIRPS/ERA5/ENSO/DEM/GSW: el manifest declara esas fuentes pero los ficheros .nc/.tif/.csv no estan presentes en el repo en el momento de generar este JSON (solo cache parcial CHIRPS y parquet sintetico previo). El nombre baseline_metrics_real.json viene del contrato VAL-001 y no implica fuente real. Para datos reales: run_hindcast(fechas, precip_por_bioma, enso) sin cambiar el pipeline.",
+  "overall": {
+    "ci_high": 0.08360909916132621,
+    "ci_low": 0.002850775586299881,
+    "crps_clim": 20.80017706980787,
+    "crps_model": 19.929738336156486,
+    "n": 795,
+    "skill": 0.04184765979299543
+  },
+  "skill_definition": "S = 1 - CRPS_model / CRPS_clim",
+  "source": "synthetic_fixture",
+  "train_eval": {
+    "first_origin_date": "2010-01-01",
+    "first_target_date": "2010-01-01",
+    "last_origin_date": "2023-01-01",
+    "last_target_date": "2024-12-01",
+    "min_train_months": 120,
+    "n_cases": 795,
+    "n_origins": 53,
+    "rule": "train = fechas < origin; eval = fechas >= origin (estricto, sin fuga)"
+  }
+}

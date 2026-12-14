@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 45 done · 5 pending
+**Backlog:** 7 blocked · 46 done · 3 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -208,15 +208,15 @@ sub-píxel, resolución sub-5 km.
 | HYDRO-001 | blocked | Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET |
 | PIPE-001 | done | Unificación del pipeline principal: deprecando main.py genérico |
 | PACK-001 | done | Empaquetado correcto: setuptools find_packages y wheel verificable |
-| VAL-001 | pending | Hindcast real 2000-2024: walk-forward validation con métricas reales |
+| VAL-001 | blocked | Hindcast real 2000-2024: walk-forward validation con métricas reales |
 | RES-001 | done | Resolución espacial honesta: variables topográficas derivadas vs DEM raw |
 | CAT-001 | done | Catálogo único de datasets: config/datasets.yaml + validador contratos |
 | INT-003 | pending | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
 | ENS-001 | pending | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
-| VAL-002 | pending | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
+| VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002, VAL-001, INT-003, ENS-001, VAL-002
+**Pendiente de cerrar:** BM-002, INT-003, ENS-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -248,4 +248,5 @@ sub-píxel, resolución sub-5 km.
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde
 - `RES-001.feature` — Resolución espacial honesta: variables topográficas derivadas vs DEM raw
+- `VAL-002.feature` — Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada
 

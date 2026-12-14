@@ -998,7 +998,7 @@
         "Intervalos confianza 95% via block bootstrap temporal",
         "Resultados en models/baseline_metrics_real.json con source: real"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "MODEL-001",
         "CLIMATE-003",
@@ -1007,7 +1007,8 @@
         "CLIMATE-006"
       ],
       "touched_files": [],
-      "review_rounds": 1
+      "review_rounds": 1,
+      "blocked_reason": "Dataset real 2000-2024 no disponible: los 6 ficheros declarados en data/raw/manifest.json faltan en disco (solo caché CHIRPS parcial 1981-2018 con huecos). El pipeline ejecutable queda en VAL-002; la corrida real exige descargar/completar series y regenerar JSON con source real."
     },
     {
       "id": "RES-001",
@@ -1105,7 +1106,7 @@
         "run_hindcast acepta arrays reales (fechas, precip por bioma, ENSO) sin cambios de código",
         "Limitaciones escritas: skill sobre fixture no demuestra skill real"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "MODEL-001",
         "CLIMATE-003",
@@ -1113,7 +1114,10 @@
         "CLIMATE-005",
         "CLIMATE-006"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "HYDRO-002",

@@ -807,3 +807,20 @@ reviewer aprobado (re-scope) mu.cert 0.85; tests/test_hydrology.py 24 passed; ci
 ```
 
 </details>
+
+## VAL-002 — Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 224.08s (0:03:44)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/evaluation/__init__.py;mal_data_climate/evaluation/walk_forward.py;mal_data_climate/evaluation/hindcast.py;tests/test_walk_forward.py;models/baseline_metrics_real.json
+- **Decisiones:** Pipeline walk-forward completo con fixture sintética etiquetada (source synthetic_fixture, nunca real sin serlo); VAL-001 blocked: faltan los 6 ficheros del manifest en disco. run_hindcast acepta arrays reales sin cambios.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado (re-scope) mu.cert 0.85; tests/test_walk_forward.py 15 passed; hashes del JSON recalculados en revisión coinciden; source literal synthetic_fixture
+```
+
+</details>
