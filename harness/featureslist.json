@@ -1041,12 +1041,15 @@
         "Documentación auto-generada desde catálogo",
         "Hashes verificables para reproducibilidad"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-001",
         "INT-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "INT-003",

@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 43 done · 8 pending
+**Backlog:** 5 blocked · 44 done · 7 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -210,18 +210,19 @@ sub-píxel, resolución sub-5 km.
 | PACK-001 | done | Empaquetado correcto: setuptools find_packages y wheel verificable |
 | VAL-001 | pending | Hindcast real 2000-2024: walk-forward validation con métricas reales |
 | RES-001 | done | Resolución espacial honesta: variables topográficas derivadas vs DEM raw |
-| CAT-001 | pending | Catálogo único de datasets: config/datasets.yaml + validador contratos |
+| CAT-001 | done | Catálogo único de datasets: config/datasets.yaml + validador contratos |
 | INT-003 | pending | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
 | ENS-001 | pending | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
 | VAL-002 | pending | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | pending | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002, HYDRO-001, VAL-001, CAT-001, INT-003, ENS-001, VAL-002, HYDRO-002
+**Pendiente de cerrar:** BM-002, HYDRO-001, VAL-001, INT-003, ENS-001, VAL-002, HYDRO-002
 
 ## Contratos de aceptación (Gherkin)
 
 - `BM-001.feature` — Frontera Python <-> C++ del simulador BM
 - `BM-003.feature` — Formalizacion del BM para publicacion
+- `CAT-001.feature` — Catálogo único de datasets: config/datasets.yaml + validador contratos
 - `CLIMATE-002.feature` — Pooling jerárquico de matrices de transición por bioma
 - `CLIMATE-004.feature` — HMM con estados latentes (monzón activo/break)
 - `CLIMATE-005.feature` — Markov de orden 2 para captura de rachas

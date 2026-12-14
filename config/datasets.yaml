@@ -1,0 +1,175 @@
+# Catalogo centralizado de datasets (CAT-001).
+#
+# Este fichero es la fuente unica de metadatos de los datasets del proyecto.
+# Lo consume mal_data_climate/validation/dataset_contracts.py: si un campo
+# obligatorio falta, tiene el tipo incorrecto, la URL no es http(s) o un
+# estado no esta en el conjunto permitido, la validacion falla.
+#
+# Estados honestos (verificados contra el repo 2026-12-14):
+# - estado_descarga: implementado | parcial | pendiente
+# - estado_validacion: validado | parcial | pendiente
+# "pendiente" = solo contemplado en issues/features, sin loader en el repo.
+# Los hashes son los de data/raw/manifest.json cuando la descarga existe;
+# null cuando nunca se ha descargado.
+version_catalogo: "1.0"
+descripcion: "Metadatos por dataset: proveedor, producto, resolucion, cobertura, unidades, CRS, licencia, estados y consumidores internos reales."
+
+datasets:
+  - nombre: "CHIRPS v2.0 mensual"
+    proveedor: "Climate Hazards Center, UC Santa Barbara (CHC/UCSB)"
+    producto: "CHIRPS v2.0 global_monthly (COG)"
+    version: "v2.0"
+    resolucion_espacial: "0.05 grados (~5 km)"
+    resolucion_temporal: "1 mes"
+    cobertura_geografica: "global; descarga del AOI de Ghana, bbox [-3.5, 4.5, 1.5, 11.5]"
+    cobertura_temporal: "1981-2024 en la descarga del manifest; producto 1981-presente"
+    unidades: "mm (acumulacion mensual, total del mes)"
+    crs: "EPSG:4326"
+    nodata: -9999.0
+    licencia: "CC-BY-4.0"
+    url_oficial: "https://data.chc.ucsb.edu/products/CHIRPS-2.0/"
+    metodo_adquisicion: "Lectura por ventana de COG publicos sin autenticacion (download_chirps_monthly / load_chirps_monthly_window en mal_data_climate/data/download/chirps.py); NetCDF materializado en data/raw/chirps/ con --materialize"
+    estado_descarga: "implementado"
+    estado_validacion: "validado"
+    consumidores_internos:
+      - "mal_data_climate/data/download/cli.py"
+      - "mal_data_climate/data/download/chirps.py"
+      - "mal_data_climate/data/window.py"
+      - "mal_data_climate/integration/contract_map.py"
+    hash_sha256: "0919eb3177dac695ad8b8104a49017c66f76adcb2be7a0df11c3b9ba1394b8c0"
+    notas: "El COG mensual guarda el total del mes en mm, no mm/dia (ver chirps_monthly_mm_per_day)."
+
+  - nombre: "CHIRPS v2.0 diario"
+    proveedor: "Climate Hazards Center, UC Santa Barbara (CHC/UCSB)"
+    producto: "CHIRPS v2.0 global_daily (COG p05)"
+    version: "v2.0"
+    resolucion_espacial: "0.05 grados (~5 km)"
+    resolucion_temporal: "1 dia"
+    cobertura_geografica: "global; descarga del AOI de Ghana, bbox [-3.5, 4.5, 1.5, 11.5]"
+    cobertura_temporal: "producto 1981-presente; descarga por defecto de la CLI 2023-2024 (DEFAULT_DAILY_YEARS)"
+    unidades: "mm/day"
+    crs: "EPSG:4326"
+    nodata: -9999.0
+    licencia: "CC-BY-4.0"
+    url_oficial: "https://data.chc.ucsb.edu/products/CHIRPS-2.0/"
+    metodo_adquisicion: "Lectura por ventana de COGs diarios sin autenticacion (download_chirps_daily / load_chirps_daily_window); no entra en --dataset all, se pide con --dataset chirps_daily"
+    estado_descarga: "implementado"
+    estado_validacion: "validado"
+    consumidores_internos:
+      - "mal_data_climate/data/download/cli.py"
+      - "mal_data_climate/data/download/chirps.py"
+      - "mal_data_climate/data/window.py"
+      - "mal_data_climate/integration/contract_map.py"
+    hash_sha256: "f1e187b3673a854efa1be2ac99f27651dd964f6fa5c1404ca03edd848a13f827"
+    notas: "Son ~16000 ficheros COG para el historico completo; la descarga masiva no es el comportamiento por defecto."
+
+  - nombre: "ERA5"
+    proveedor: "Copernicus Climate Change Service (C3S) / ECMWF"
+    producto: "reanalysis-era5-single-levels"
+    version: "ERA5 (version del CDS no fijada en el loader)"
+    resolucion_espacial: "0.25 grados lat/lon (~31 km, rejilla nativa ERA5)"
+    resolucion_temporal: "1 hora en el producto; la peticion actual en era5.py pide solo las 00:00"
+    cobertura_geografica: "global; sin descarga del AOI en este repo"
+    cobertura_temporal: "1940-presente en el producto; sin descarga en este repo"
+    unidades: "total_precipitation (m) y temperature_2m (K), variables pedidas en era5.py"
+    crs: "EPSG:4326"
+    nodata: null
+    licencia: "Copernicus licence (ERA5) - free, full and open"
+    url_oficial: "https://cds.climate.copernicus.eu/"
+    metodo_adquisicion: "Descarga prevista via CDS con cdsapi (download_era5 en mal_data_climate/data/download/era5.py); bloqueada sin credenciales en ~/.cdsapirc y sin el cliente cdsapi instalado"
+    estado_descarga: "parcial"
+    estado_validacion: "pendiente"
+    consumidores_internos: []
+    hash_sha256: null
+    notas: "download_era5 existe y falla de forma explicita sin credenciales (EnvironmentError); integration/contract_map.py lo declara como hueco (missing) para mal-core. Ningun consumidor interno lee ERA5 porque nunca se ha descargado."
+
+  - nombre: "ENSO (ONI)"
+    proveedor: "NOAA Physical Sciences Laboratory (PSL)"
+    producto: "Oceanic Nino Index (ONI) y Nino 3.4 (SST absoluta y anomalia 1991-2020)"
+    version: "serie en continuo (sin version de producto)"
+    resolucion_espacial: "sin resolucion espacial (serie temporal del indice Nino 3.4)"
+    resolucion_temporal: "1 mes"
+    cobertura_geografica: "global (indice Nino 3.4); ficheros oni.csv y nina34.csv sin bbox"
+    cobertura_temporal: "1950-2026 segun la cabecera del fichero NOAA parseada en enso.py"
+    unidades: "grados C (anomalia ONI; SST y anomalia Nino 3.4 en nina34.csv)"
+    crs: null
+    nodata: -99.9
+    licencia: "Public domain (NOAA PSL)"
+    url_oficial: "https://psl.noaa.gov/data/correlation/oni.data"
+    metodo_adquisicion: "Descarga de texto plano oni.data / nina34.data sin autenticacion y parseo a CSV (download_enso / download_oni / download_nina34 en mal_data_climate/data/download/enso.py)"
+    estado_descarga: "implementado"
+    estado_validacion: "validado"
+    consumidores_internos:
+      - "mal_data_climate/data/download/cli.py"
+      - "mal_data_climate/data/download/enso.py"
+      - "mal_data_climate/features/cell_features.py"
+      - "mal_data_climate/data/analog.py"
+    hash_sha256: "2bcc6b73b8297edf4dbd844795d1e86fe4b762ae3d5bbd8af571fbaeb28528e5"
+    notas: "El hash es el de la entrada enso en data/raw/manifest.json (oni.csv); nina34.csv tiene su propio sha256 en el manifest. El centinela -99.9 del fichero origen se convierte en NaN al parsear."
+
+  - nombre: "Copernicus DEM GLO-30"
+    proveedor: "Copernicus (ESA/DLR), servido via Microsoft Planetary Computer"
+    producto: "Copernicus DEM GLO-30 (coleccion STAC cop-dem-glo-30)"
+    version: "Copernicus DEM 2021 (GLO-30)"
+    resolucion_espacial: "1 arcsec (~30 m)"
+    resolucion_temporal: "no aplica (producto estatico)"
+    cobertura_geografica: "global; descarga del AOI de Ghana, bbox [-3.5, 4.5, 1.5, 11.5]"
+    cobertura_temporal: "no aplica (DEM unico, sin serie temporal en este repo)"
+    unidades: "m (elevacion sobre el nivel del mar)"
+    crs: "EPSG:4326"
+    nodata: -32768
+    licencia: "Copernicus DEM License (EU) - free, full and open"
+    url_oficial: "https://planetarycomputer.microsoft.com/api/stac/v1/collections/cop-dem-glo-30"
+    metodo_adquisicion: "STAC de Planetary Computer con firma SAS y mosaico GeoTIFF int16 (download_dem en mal_data_climate/data/download/dem.py); lectura por ventana con load_dem_window / load_dem_grid"
+    estado_descarga: "implementado"
+    estado_validacion: "validado"
+    consumidores_internos:
+      - "mal_data_climate/data/download/cli.py"
+      - "mal_data_climate/data/download/dem.py"
+      - "mal_data_climate/features/cell_features.py"
+      - "mal_data_climate/data/depressions.py"
+    hash_sha256: "dea1d7a5b6d364336cdaec85e7129d30d7f267c6dd5796ed67639365d93a64be"
+    notas: "Ojo: integration/contract_map.py declara el DEM de mal-commonlib (MERIT, nodata -9999); el nodata de este repo es -32768 segun download/dem.py."
+
+  - nombre: "JRC Global Surface Water"
+    proveedor: "European Commission Joint Research Centre (JRC), servido via Microsoft Planetary Computer"
+    producto: "JRC Global Surface Water v1.3 (coleccion STAC jrc-gsw; uso principal occurrence)"
+    version: "v1.3"
+    resolucion_espacial: "~30 m (tiles STAC de 10 grados, 40000 px)"
+    resolucion_temporal: "no aplica serie temporal en este repo (compuesto occurrence)"
+    cobertura_geografica: "global; descarga del AOI de Ghana, bbox [-3.5, 4.5, 1.5, 11.5]"
+    cobertura_temporal: "compuesto temporal del producto v1.3 (occurrence); el loader no fija un rango de anos"
+    unidades: "% (0-100) de tiempo con agua en occurrence"
+    crs: "EPSG:4326"
+    nodata: 255
+    licencia: "CC-BY-4.0"
+    url_oficial: "https://planetarycomputer.microsoft.com/api/stac/v1/collections/jrc-gsw"
+    metodo_adquisicion: "STAC de Planetary Computer con firma SAS y mosaico GeoTIFF uint8 por producto (download_jrc_gsw en mal_data_climate/data/download/jrc_gsw.py); lectura por ventana con load_gsw_window / load_gsw_grid"
+    estado_descarga: "implementado"
+    estado_validacion: "parcial"
+    consumidores_internos:
+      - "mal_data_climate/data/download/cli.py"
+      - "mal_data_climate/data/download/jrc_gsw.py"
+      - "mal_data_climate/features/cell_features.py"
+    hash_sha256: "3342852114bea6b5937033727d117950f85bf69404ac22c1dc411c5b14dfc2cb"
+    notas: "El hash y la descarga del manifest corresponden solo a occurrence; el resto de productos de GSW_PRODUCTS esta implementado en codigo pero no materializado. contract_map.py declara unidades fraccion 0-1 y nodata -1 para el loader de mal-commonlib, distinto de este repo (255)."
+
+  - nombre: "SoilGrids"
+    proveedor: "ISRIC (International Soil Reference Centre)"
+    producto: "SoilGrids250m (propiedades concretas pendientes de fijar)"
+    version: "no fijada (pendiente)"
+    resolucion_espacial: "250 m (SoilGrids250m; sin loader en este repo)"
+    resolucion_temporal: "no aplica (producto estatico, sin implementar)"
+    cobertura_geografica: "global en el producto; sin descarga en este repo"
+    cobertura_temporal: "no aplica (producto estatico, sin implementar)"
+    unidades: "segun la propiedad del suelo (no fijada sin loader)"
+    crs: "EPSG:4326"
+    nodata: null
+    licencia: "CC-BY 4.0 (ISRIC) - confirmar al implementar el loader"
+    url_oficial: "https://soilgrids.org/"
+    metodo_adquisicion: "Sin metodo implementado: no hay loader de SoilGrids en mal_data_climate/ (solo aparece mencionado en planificacion y en un texto de test)"
+    estado_descarga: "pendiente"
+    estado_validacion: "pendiente"
+    consumidores_internos: []
+    hash_sha256: null
+    notas: "Solo contemplado (p. ej. calibracion hidrologica); ningun consumidor interno lo lee. No inventar descarga: grep en mal_data_climate/ no devuelve loader alguno."

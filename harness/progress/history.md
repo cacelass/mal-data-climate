@@ -773,3 +773,20 @@ reviewer aprobado mu.cert 0.85; tests/test_terrain_derived.py 40 passed; signos 
 ```
 
 </details>
+
+## CAT-001 — Catálogo único de datasets: config/datasets.yaml + validador contratos
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 181 warnings in 170.53s (0:02:50)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** config/datasets.yaml;mal_data_climate/validation/__init__.py;mal_data_climate/validation/dataset_contracts.py;tests/test_dataset_contracts.py
+- **Decisiones:** Catálogo YAML con estado real por dataset (ERA5 parcial, SoilGrids pendiente, sin loader); assert_valid enumera todos los problemas; pyyaml declarada directa en PACK-001.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_dataset_contracts.py 6 passed; hashes del catálogo coinciden con manifest (verificado en revisión); estados honestos ERA5/SoilGrids
+```
+
+</details>
