@@ -824,3 +824,20 @@ reviewer aprobado (re-scope) mu.cert 0.85; tests/test_walk_forward.py 15 passed;
 ```
 
 </details>
+
+## INT-003 — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 177.46s (0:02:57)
+- **Revisión:** aprobado · μ.cert 0.82
+- **Cambios:** mal_data_climate/export/__init__.py;mal_data_climate/export/forcing.py;tests/test_forcing_export.py;docs/integration_contract.md
+- **Decisiones:** Contrato v1.0 fijado desde spec+INT-001 (mal-core/schemas no existe aún en el repo hermano: alineación en vivo pendiente y documentada); nodata=None explícito, escritura atómica, config_hash sha256.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.82; tests/test_forcing_export.py 35 passed; roundtrip y metadatos verificados con probe independiente en revisión
+```
+
+</details>

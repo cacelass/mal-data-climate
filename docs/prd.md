@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 7 blocked · 46 done · 3 pending
+**Backlog:** 7 blocked · 47 done · 2 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -211,12 +211,12 @@ sub-píxel, resolución sub-5 km.
 | VAL-001 | blocked | Hindcast real 2000-2024: walk-forward validation con métricas reales |
 | RES-001 | done | Resolución espacial honesta: variables topográficas derivadas vs DEM raw |
 | CAT-001 | done | Catálogo único de datasets: config/datasets.yaml + validador contratos |
-| INT-003 | pending | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
+| INT-003 | done | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
 | ENS-001 | pending | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
 | VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002, INT-003, ENS-001
+**Pendiente de cerrar:** BM-002, ENS-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -241,6 +241,7 @@ sub-píxel, resolución sub-5 km.
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
+- `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
 - `PACK-001.feature` — Empaquetado correcto: setuptools find_packages y wheel verificable

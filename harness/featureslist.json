@@ -1065,14 +1065,17 @@
         "Tests de integración: el parquet generado se relee y valida sin errores",
         "Documentación en docs/integration_contract.md"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "INT-001",
         "INT-002",
         "GLOBAL-008",
         "GLOBAL-009"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "ENS-001",
