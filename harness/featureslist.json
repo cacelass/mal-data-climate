@@ -915,6 +915,166 @@
       "started": "2026-10-25",
       "review_rounds": 1,
       "closed": "2026-10-29"
+    },
+    {
+      "id": "HYDRO-001",
+      "title": "Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET",
+      "description": "La arquitectura predice activación de depresiones y persistencia 7-14 días, pero faltan SoilGrids, ET y calibración física con observaciones reales. Se implementa balance hídrico simplificado ΔW=P-ET-I-Q calibrado, con incertidumbre Monte Carlo, sin valores físicos arbitrarios.",
+      "acceptance_criteria": [
+        "SoilGrids descargado, procesado y alineado a grid CHIRPS",
+        "ET integrado (MOD16/ERA5-Land/GLEAM) y validado contra FLUXNET si disponible",
+        "Balance hídrico calibrado con observaciones reales (GSW, altimetría, in-situ)",
+        "Persistencia predicha vs observada: RMSE < 3 días y bias < 1 día en el caso de validación",
+        "Incertidumbre propagada (Monte Carlo parámetros + forcing) y reportada",
+        "Documentación de assumptions y limitaciones en docs/references/07-hidrologia.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-006",
+        "GLOBAL-007",
+        "INT-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "PIPE-001",
+      "title": "Unificación del pipeline principal: deprecando main.py genérico",
+      "description": "El main.py actual conserva un pipeline genérico de clasificación (PCA/UMAP/KNN/RF/XGB/LGBM) que no representa el objetivo científico. Se inventarían los módulos, se separa lo experimental de producción y se crea un único pipeline principal sin reorganización destructiva.",
+      "acceptance_criteria": [
+        "Inventario completo de módulos en docs/inventory_modules.md",
+        "Estructura objetivo creada (download/, ingest/, features/, models/, evaluation/, export/)",
+        "Pipeline único funcional: python -m mal_data_climate.pipeline --help",
+        "main.py genérico deprecado (movido a examples/ o eliminado)",
+        "Tests de regresión pasando para cada componente migrado",
+        "Documentación de API pública actualizada"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "FEAT-001",
+        "MODEL-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "PACK-001",
+      "title": "Empaquetado correcto: setuptools find_packages y wheel verificable",
+      "description": "pyproject.toml declara packages=[mal_data_climate] sin descubrimiento de subpaquetes: el wheel no incluye download/, ml/, data/, utils/. Se corrige con setuptools find y se verifica instalación limpia en venv aislado ejecutando tests desde el paquete instalado.",
+      "acceptance_criteria": [
+        "pyproject.toml usa [tool.setuptools.packages.find] con include=[mal_data_climate*]",
+        "pip wheel . genera wheel con TODOS los submódulos (download, ml, data, utils, etc.)",
+        "pip install dist/*.whl instala limpio en venv aislado",
+        "Tests pasan ejecutando desde paquete instalado (no desde repo)",
+        "Dependencias opcionales definidas ([dev], [ml], [geo])",
+        "pip check sin errores"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "FEAT-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "VAL-001",
+      "title": "Hindcast real 2000-2024: walk-forward validation con métricas reales",
+      "description": "models/baseline_metrics.json es sintético (source: synthetic, rows: 30): no demuestra capacidad predictiva. Se construye dataset histórico real de Ghana 2000-2024, separación temporal estricta, walk-forward con solo información disponible en cada origen, CRPS y skill S=1-CRPS_model/CRPS_clim por horizonte, bioma y estación, con block bootstrap.",
+      "acceptance_criteria": [
+        "Dataset histórico real construido (CHIRPS+ERA5+ENSO+DEM+GSW Ghana 2000-2024)",
+        "Separación estricta temporal: train 2000-2018 / eval 2019-2024",
+        "Predicciones históricas usando solo info disponible en cada fecha origen",
+        "Evaluación horizontes: 1m, 3m, 6m, 12m, 24m",
+        "CRPS calculado por horizonte, bioma, estación",
+        "Skill S = 1 - CRPS_model/CRPS_clim > 0 en al menos 2 horizontes principales",
+        "Calibración probabilística verificada (PIT histograms)",
+        "Intervalos confianza 95% via block bootstrap temporal",
+        "Resultados en models/baseline_metrics_real.json con source: real"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "MODEL-001",
+        "CLIMATE-003",
+        "CLIMATE-004",
+        "CLIMATE-005",
+        "CLIMATE-006"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "RES-001",
+      "title": "Resolución espacial honesta: variables topográficas derivadas vs DEM raw",
+      "description": "CHIRPS ~5km y ERA5 ~10-25km frente a DEM/GSW 30m: tener DEM 30m no implica conocer precipitación o hidrología a 30m. Se derivan pendiente, curvatura, TWI, área de captación y conectividad, y se diferencia depresión topográfica de capacidad potencial, acumulación real y hábitat Anopheles.",
+      "acceptance_criteria": [
+        "Variables derivadas calculadas: pendiente, curvatura, TWI, área captación, distancia hidrológica, conectividad",
+        "Modelo de activación usa variables derivadas, no solo DEM raw",
+        "Diferenciación explícita: depresión topográfica vs capacidad potencial vs acumulación real vs hábitat Anopheles",
+        "Documentación clara de limitaciones de resolución (5km CHIRPS vs 30m DEM)",
+        "Tests validan degradación grácil de predicciones 30m a resolución climática"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-006",
+        "CLIMATE-010"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CAT-001",
+      "title": "Catálogo único de datasets: config/datasets.yaml + validador contratos",
+      "description": "Hay discrepancias documentales entre README, objetivos y estado de integración (CHIRPS, ERA5, DEM, GSW). Se crea catálogo centralizado config/datasets.yaml con metadatos completos por dataset y un validador que comprueba contratos antes de entrenar.",
+      "acceptance_criteria": [
+        "config/datasets.yaml completo con todos los datasets (CHIRPS, ERA5, ENSO, DEM, GSW, SoilGrids)",
+        "Esquema por dataset: nombre, proveedor, versión, resolución, cobertura, unidades, CRS, licencia, URL, método, estados, hash, consumidores",
+        "Validador de contratos implementado (mal_data_climate/validation/dataset_contracts.py)",
+        "Pipeline falla temprano si contrato no se cumple",
+        "Documentación auto-generada desde catálogo",
+        "Hashes verificables para reproducibilidad"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-001",
+        "INT-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "INT-003",
+      "title": "Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core",
+      "description": "mal-data-climate debe exportar a MalariaSentinel un artefacto único y versionado (forcing_interannual.parquet) sin dependencias circulares ni duplicar lógica epidemiológica de mal-core. Se alinean campos y tipos con mal-core/schemas y se añaden metadatos de procedencia y reproducibilidad.",
+      "acceptance_criteria": [
+        "Contrato revisado y alineado con mal-core/schemas de MalariaSentinel",
+        "Exportador implementado (mal_data_climate/export/forcing.py)",
+        "Campos: member_id, cell_id, month, precip_mm, temperature_c, soil_moisture, water_persistence_days, activation_pred, uncertainty, source_quality",
+        "Metadatos Parquet: schema_version, dataset_version, model_version, run_id, timestamp, spatial_reference, units, provenance, input_hashes, config_hash, forecast_origin, forecast_horizon_months",
+        "Tests de integración: el parquet generado se relee y valida sin errores",
+        "Documentación en docs/integration_contract.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "INT-001",
+        "INT-002",
+        "GLOBAL-008",
+        "GLOBAL-009"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "ENS-001",
+      "title": "Predicciones 24m con incertidumbre ENSO: escenarios + propagación",
+      "description": "A 24 meses la fase ENSO futura no se conoce: no se puede propagar una fase conocida como cierta. Se modelan probabilidades de transición entre fases, se generan escenarios Niño/Niña/Neutral y se propaga la incertidumbre a variables climáticas con coherencia espacial, evaluando por horizonte.",
+      "acceptance_criteria": [
+        "Modelo de transición fases ENSO implementado y validado históricamente",
+        "Generación de N escenarios ENSO (Niño, Niña, Neutral) con probabilidades",
+        "Propagación a variables climáticas con coherencia espacial (ensemble de ensembles)",
+        "Evaluación por horizonte: meteorológico (1-3m), estacional (3-12m), proyección (12-24m)",
+        "Skill vs climatología reportado por horizonte",
+        "Documentación clara: horizonte > 12m = proyección condicional, no predicción"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-007",
+        "CLIMATE-011",
+        "CLIMATE-006"
+      ],
+      "touched_files": []
     }
   ]
 }
