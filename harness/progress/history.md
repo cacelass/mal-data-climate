@@ -841,3 +841,20 @@ reviewer aprobado mu.cert 0.82; tests/test_forcing_export.py 35 passed; roundtri
 ```
 
 </details>
+
+## ENS-001 — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 140.05s (0:02:20)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/enso_scenarios.py;tests/test_enso_scenarios.py;docs/references/09-enso-24m.md
+- **Decisiones:** Matriz de transición de fases con Dirichlet + escenarios Monte Carlo a 24m + ensemble de ensembles con factor común por miembro; skill evaluada por horizonte (decae); >12m documentado como proyección condicional.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_enso_scenarios.py 21 passed; coherencia espacial verificada por cocientes (error 0.0); CRPS vs brute-force 1.8e-15
+```
+
+</details>

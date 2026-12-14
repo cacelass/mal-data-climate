@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 7 blocked · 47 done · 2 pending
+**Backlog:** 7 blocked · 48 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -212,11 +212,11 @@ sub-píxel, resolución sub-5 km.
 | RES-001 | done | Resolución espacial honesta: variables topográficas derivadas vs DEM raw |
 | CAT-001 | done | Catálogo único de datasets: config/datasets.yaml + validador contratos |
 | INT-003 | done | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
-| ENS-001 | pending | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
+| ENS-001 | done | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
 | VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002, ENS-001
+**Pendiente de cerrar:** BM-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -233,6 +233,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `CLIMATE-011.feature` — Escenarios what-if de calentamiento
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
+- `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma
 - `GLOBAL-007.feature` — Estrategia de coste de la serie diaria (peticiones, no bytes)
