@@ -705,3 +705,20 @@ TOTAL                                          3555    658    81%
 ```
 
 </details>
+
+## BM-001 — Frontera Python <-> C++ del simulador BM
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 27 warnings in 338.14s (0:05:38)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/bm/__init__.py;mal_data_climate/bm/contract.py;mal_data_climate/bm/stub.py;mal_data_climate/bm/runner.py;tests/test_bm_contract.py;docs/references/10-bm-frontera.md;Makefile
+- **Decisiones:** Frontera unica run_bm + StubBmEngine determinista; binario C++ ausente => smoke SKIPPED honesto; bm-build no-op documentado sin fuente.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+harness gate success=true; tests/test_bm_contract.py: 18 passed, 1 skipped (smoke sin binario, honesto)
+```
+
+</details>

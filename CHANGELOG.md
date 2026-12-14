@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-12-14
+
+### Añadido
+
+- feat(bm): Python-C++ frontier contract with deterministic stub engine (BM-001)
+
 ## [Unreleased] — 2026-12-07
 
 ### Añadido

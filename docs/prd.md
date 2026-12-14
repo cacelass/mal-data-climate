@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-07
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-14
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 39 done · 1 pending
+**Backlog:** 5 blocked · 40 done · 11 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -190,7 +190,7 @@ sub-píxel, resolución sub-5 km.
 | GLOBAL-009 | done | El producto conserva la dimension de miembro (ano-analog) para no perder coherencia espacial |
 | GLOBAL-010 | done | Techo de ejecucion medido: cuantos GB y horas cuesta un pais |
 | GLOBAL-011 | done | Descarga por frente epidemico: los nodos cerrados no se piden |
-| BM-001 | blocked | Frontera Python <-> C++ del simulador BM |
+| BM-001 | done | Frontera Python <-> C++ del simulador BM |
 | BM-002 | pending | Visualizacion incremental: el BM emite frames mientras simula |
 | BM-003 | done | Formalizacion del BM para publicacion |
 | PROC-001 | done | Flujo de rama y PR para el trabajo externo |
@@ -205,11 +205,22 @@ sub-píxel, resolución sub-5 km.
 | HAB-002 | blocked | Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana |
 | NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
+| HYDRO-001 | pending | Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET |
+| PIPE-001 | pending | Unificación del pipeline principal: deprecando main.py genérico |
+| PACK-001 | pending | Empaquetado correcto: setuptools find_packages y wheel verificable |
+| VAL-001 | pending | Hindcast real 2000-2024: walk-forward validation con métricas reales |
+| RES-001 | pending | Resolución espacial honesta: variables topográficas derivadas vs DEM raw |
+| CAT-001 | pending | Catálogo único de datasets: config/datasets.yaml + validador contratos |
+| INT-003 | pending | Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core |
+| ENS-001 | pending | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
+| VAL-002 | pending | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
+| HYDRO-002 | pending | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002
+**Pendiente de cerrar:** BM-002, HYDRO-001, PIPE-001, PACK-001, VAL-001, RES-001, CAT-001, INT-003, ENS-001, VAL-002, HYDRO-002
 
 ## Contratos de aceptación (Gherkin)
 
+- `BM-001.feature` — Frontera Python <-> C++ del simulador BM
 - `BM-003.feature` — Formalizacion del BM para publicacion
 - `CLIMATE-002.feature` — Pooling jerárquico de matrices de transición por bioma
 - `CLIMATE-004.feature` — HMM con estados latentes (monzón activo/break)

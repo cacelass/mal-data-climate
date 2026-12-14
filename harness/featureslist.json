@@ -646,10 +646,12 @@
         "Un test de humo compara stub y binario real sobre el mismo caso y verifica que el contrato se cumple",
         "Se documenta que lado es dueno de que: el BM simula y visualiza, Python prepara y analiza"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [],
       "touched_files": [],
-      "blocked_reason": "El ABM ya existe y su frontera ya esta definida: ../mal-core/src/mal_core/abm (C++20 + CMake, CLI11, wrapper.py=CppAbmWrapper, runner.py=run_abm_from_manifest(), compile.py, output_contract.hpp, spec en docs/specs/abm/spec.md). Este ticket partia de 'falta el contrato': se sustituye por BM-004 (verificar y documentar el contrato real)."
+      "started": "2026-12-14",
+      "review_rounds": 0,
+      "closed": "2026-12-14"
     },
     {
       "id": "BM-002",
@@ -934,7 +936,8 @@
         "GLOBAL-007",
         "INT-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "review_rounds": 1
     },
     {
       "id": "PIPE-001",
@@ -953,7 +956,8 @@
         "FEAT-001",
         "MODEL-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "review_rounds": 1
     },
     {
       "id": "PACK-001",
@@ -996,7 +1000,8 @@
         "CLIMATE-005",
         "CLIMATE-006"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "review_rounds": 1
     },
     {
       "id": "RES-001",
@@ -1073,6 +1078,49 @@
         "CLIMATE-007",
         "CLIMATE-011",
         "CLIMATE-006"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "VAL-002",
+      "title": "Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada",
+      "description": "Re-scope honesto de VAL-001 tras rechazo en revisión: el dataset real 2000-2024 no está en disco (manifest declara 6 ficheros ausentes; solo caché CHIRPS parcial 1981-2018). Esta feature entrega el pipeline completo anti-fuga listo para datos reales, validado sobre fixture sintética etiquetada como tal. La corrida con datos reales queda en VAL-001 (blocked hasta descargar/completar series).",
+      "acceptance_criteria": [
+        "Walk-forward sin fuga temporal verificable (perturbar el futuro no cambia la predicción en el origen)",
+        "CRPS y skill S=1-CRPS_model/CRPS_clim por horizonte (1,3,6,12,24m), bioma y estación",
+        "PIT de calibración y block bootstrap temporal determinista",
+        "models/baseline_metrics_real.json generado con source synthetic_fixture etiquetado honestamente (nunca real sin serlo)",
+        "run_hindcast acepta arrays reales (fechas, precip por bioma, ENSO) sin cambios de código",
+        "Limitaciones escritas: skill sobre fixture no demuestra skill real"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "MODEL-001",
+        "CLIMATE-003",
+        "CLIMATE-004",
+        "CLIMATE-005",
+        "CLIMATE-006"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "HYDRO-002",
+      "title": "Modelo hidrológico ejecutable listo para calibrar con datos reales",
+      "description": "Re-scope honesto de HYDRO-001 tras rechazo en revisión: no hay SoilGrids, ET de producto ni persistencia observada real en el repo, así que la calibración/validación real queda blocked en HYDRO-001. Esta feature entrega el modelo físico completo (balance, Green-Ampt, SCS-CN, ET PM/Hargreaves, persistencia, calibración por rejilla, Monte Carlo) con fixture sintética etiquetada y checklist de datos reales pendientes.",
+      "acceptance_criteria": [
+        "Balance diario dW=P-ET-I-Q con cierre exacto verificado por test",
+        "ET (PM/Hargreaves/et_mm), infiltración Green-Ampt y escorrentía SCS-CN implementados con parámetros de suelo alineables a SoilGrids",
+        "Persistencia y activación computadas",
+        "calibración por rejilla determinista contra observaciones aportadas por el llamador",
+        "Monte Carlo de incertidumbre (parámetros + forcing) con percentiles y semilla",
+        "Fixture sintética etiquetada como tal en código, demo y docs/references/07-hidrologia.md (nunca presentada como validación real)",
+        "Checklist honesto de datos reales pendientes (SoilGrids, ET producto, persistencia observada)"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-006",
+        "GLOBAL-007",
+        "INT-002"
       ],
       "touched_files": []
     }

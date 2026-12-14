@@ -509,3 +509,18 @@ info:
 	@echo ""
 	@uv pip list 2>/dev/null | head -40 || pip list | head -40
 	@echo ""
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  BM-001: build reproducible del binario BM (C++)
+#  Con fuente real en external/bm/CMakeLists.txt compilaría con:
+#    cmake -S external/bm -B build/bm && cmake --build build/bm
+#  Sin fuente (situación actual: no hay C++ en el repo) el target lo dice
+#  y sale sin romper nada.
+# ─────────────────────────────────────────────────────────────────────────────
+.PHONY: bm-build
+bm-build:
+	@if [ -f external/bm/CMakeLists.txt ]; then \
+		cmake -S external/bm -B build/bm && cmake --build build/bm; \
+	else \
+		echo "▶  bm-build: sin fuente C++ del BM en external/bm/CMakeLists.txt — nada que compilar (stub disponible en mal_data_climate/bm/stub.py)"; \
+	fi
