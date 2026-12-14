@@ -951,13 +951,15 @@
         "Tests de regresión pasando para cada componente migrado",
         "Documentación de API pública actualizada"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "FEAT-001",
         "MODEL-001"
       ],
       "touched_files": [],
-      "review_rounds": 1
+      "review_rounds": 0,
+      "started": "2026-12-14",
+      "closed": "2026-12-14"
     },
     {
       "id": "PACK-001",

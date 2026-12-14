@@ -739,3 +739,20 @@ reviewer aprobado mu.cert 0.80; tests/test_packaging.py 4 passed; wheel real 81 
 ```
 
 </details>
+
+## PIPE-001 — Unificación del pipeline principal: deprecando main.py genérico
+
+- **Cerrada:** 2026-12-14
+- **Verificación:** ./init.sh en verde · 741 passed, 31 skipped, 6 deselected, 192 warnings in 214.40s (0:03:34)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** docs/inventory_modules.md;mal_data_climate/pipeline.py;tests/test_pipeline.py;examples/main_legacy.py;main.py
+- **Decisiones:** Pipeline único delega en download/features reales sin cablear etapas inexistentes (devuelven 2); main.py legacy a examples/ con shim; estructura objetivo solo documentada (migración incremental).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado ronda 2 mu.cert 0.90; tests/test_pipeline.py 10 passed; -m pipeline download --list EXIT 0 (regresión argv=None cubierta); test_window flaky aislado pasa (1 passed)
+```
+
+</details>

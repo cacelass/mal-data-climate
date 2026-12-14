@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 41 done · 10 pending
+**Backlog:** 5 blocked · 42 done · 9 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -206,7 +206,7 @@ sub-píxel, resolución sub-5 km.
 | NB-001 | done | Notebooks del sistema completo, solo cuando la infraestructura este cerrada |
 | CLIMATE-013 | done | Modelo hibrido: XGBoost + matriz 3x3 por bioma x ENSO con validacion espacial |
 | HYDRO-001 | pending | Calibración hidrológica: balance hídrico ΔW = P - ET - I - Q con SoilGrids y ET |
-| PIPE-001 | pending | Unificación del pipeline principal: deprecando main.py genérico |
+| PIPE-001 | done | Unificación del pipeline principal: deprecando main.py genérico |
 | PACK-001 | done | Empaquetado correcto: setuptools find_packages y wheel verificable |
 | VAL-001 | pending | Hindcast real 2000-2024: walk-forward validation con métricas reales |
 | RES-001 | pending | Resolución espacial honesta: variables topográficas derivadas vs DEM raw |
@@ -216,7 +216,7 @@ sub-píxel, resolución sub-5 km.
 | VAL-002 | pending | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | pending | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 
-**Pendiente de cerrar:** BM-002, HYDRO-001, PIPE-001, VAL-001, RES-001, CAT-001, INT-003, ENS-001, VAL-002, HYDRO-002
+**Pendiente de cerrar:** BM-002, HYDRO-001, VAL-001, RES-001, CAT-001, INT-003, ENS-001, VAL-002, HYDRO-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -242,6 +242,7 @@ sub-píxel, resolución sub-5 km.
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
 - `PACK-001.feature` — Empaquetado correcto: setuptools find_packages y wheel verificable
+- `PIPE-001.feature` — Unificación del pipeline principal: deprecando main.py genérico
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo
 - `QA-001.feature` — Batería de calidad en verde
 
