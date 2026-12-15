@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 61 done · 3 pending
+**Backlog:** 5 blocked · 62 done · 2 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -220,7 +220,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-014 | blocked | Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento |
 | CLIMATE-015 | pending | Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma |
 | CLIMATE-016 | done | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
-| OBS-001 | pending | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
+| OBS-001 | done | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
 | EMB-001 | pending | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
 | KNOW-002 | done | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
 | VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
@@ -229,7 +229,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-018 | done | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | done | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** CLIMATE-015, OBS-001, EMB-001
+**Pendiente de cerrar:** CLIMATE-015, EMB-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -270,6 +270,7 @@ sub-píxel, resolución sub-5 km.
 - `KNOW-002.feature` — Refresh de topics de dominio del corpus y fuentes fundacionales superadas
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
+- `OBS-001.feature` — Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies
 - `PACK-001.feature` — Empaquetado correcto: setuptools find_packages y wheel verificable
 - `PIPE-001.feature` — Unificación del pipeline principal: deprecando main.py genérico
 - `PROC-001.feature` — Flujo de rama y PR para el trabajo externo

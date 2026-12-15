@@ -1079,3 +1079,20 @@ reviewer aprobado mu.cert 0.80; tests download_chirps+data011+hindcast_real 45 p
 ```
 
 </details>
+
+## OBS-001 — Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 58.91s
+- **Revisión:** aprobado · μ.cert 0.70
+- **Cambios:** mal_data_climate/ml/s1_observations.py;tests/test_s1_observations.py;docs/references/21-obs-s1.md
+- **Decisiones:** Capacidad implementada sobre fixture etiquetada: indicadores por depresión (onset, persistencia como cota inferior, activaciones), below_detection sin inventar, matriz desacuerdo GSW/DW-DSWx solo sobre comparables. Lectura real pendiente de credenciales Earthdata/GEE (sin afirmar capa S1 real validada).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado como capacidad mu.cert 0.70; tests/test_s1_observations.py 12 passed; lectura real intentada y bloqueada por 401 Earthdata (literal en doc 21), lector COG inyectable listo para token
+```
+
+</details>

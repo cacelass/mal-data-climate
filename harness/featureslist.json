@@ -1268,13 +1268,16 @@
         "Depresiones bajo el mínimo detectable marcadas explícitamente, nunca inventadas",
         "Uso como target de calibración/validación del modelo de activación documentado"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "RES-001",
         "HYDRO-002",
         "DATA-011"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     },
     {
       "id": "EMB-001",
