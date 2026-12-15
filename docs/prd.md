@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 64 done
+**Backlog:** 6 blocked · 65 done · 2 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -229,6 +229,11 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-018 | done | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | done | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 | HYDRO-004 | done | Forcing ET0 diario real desde NASA POWER (sin credenciales) para el balance hídrico |
+| CLIMATE-019 | done | Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI |
+| CLIMATE-020 | pending | Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana |
+| DATA-012 | pending | CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente |
+
+**Pendiente de cerrar:** CLIMATE-020, DATA-012
 
 ## Contratos de aceptación (Gherkin)
 
@@ -249,6 +254,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-016.feature` — Corrección de sesgo QM por bioma×mes de la activación antes que asimilación
 - `CLIMATE-017.feature` — Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada)
 - `CLIMATE-018.feature` — Validación EANI/CANI contra EOF y SST reales con decisión de gate
+- `CLIMATE-019.feature` — Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `DATA-011.feature` — Materializar los ficheros del manifest de datos con sha256 verificado
 - `EMB-001.feature` — Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial

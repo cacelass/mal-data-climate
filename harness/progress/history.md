@@ -1130,3 +1130,20 @@ reviewer aprobado mu.cert 0.85; tests nasa_power+hydrology+real 50 passed; desca
 ```
 
 </details>
+
+## CLIMATE-019 — Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 924 passed, 30 skipped, 6 deselected, 27 warnings in 58.34s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/atlantic_gradient.py;tests/test_atlantic_gradient.py;docs/references/24-gradiente-invernal.md
+- **Decisiones:** Resultado negativo honesto: G_DJF/G_MAM/posneg/interaccion no superan el gate ΔCRPSS>=+0.02 coastal+forest sin degradar savanna sobre datos reales 2001-2020. Se mantiene incumbente ATL3+ONI. Proxy truncado etiquetado (caja OISST local, no AMM/SSTID canonico). Sin barrido de configuraciones mas alla de los 5 modelos pre-registrados.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.90; tests/test_atlantic_gradient.py 15 passed; --real reproduce tabla doc24 celda a celda (re-ejecutado por reviewer); gate pre-registrado: ningun predictor adoptado
+```
+
+</details>

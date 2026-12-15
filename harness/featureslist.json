@@ -1465,13 +1465,16 @@
         "Asimetría ONI+/ONI- e interacción ONI×ATL3 evaluadas en el mismo walk-forward",
         "Gate pre-registrado aplicado en código: adoptar solo si ΔCRPSS>=+0.02 en coastal y forest sin degradar savanna, decisión escrita en docs/references/24-gradiente-invernal.md"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-018",
         "VAL-003",
         "DATA-011"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     },
     {
       "id": "CLIMATE-020",
