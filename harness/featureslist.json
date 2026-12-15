@@ -1454,6 +1454,59 @@
       "started": "2026-12-15",
       "review_rounds": 0,
       "closed": "2026-12-15"
+    },
+    {
+      "id": "CLIMATE-019",
+      "title": "Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI",
+      "description": "Bello & Li 2025 (DOI 10.1088/1748-9326/ae01c0): el gradiente SST interhemisférico invernal (DJF) persiste a JAS y refuerza el monzón (r=0.65 Sahel). Tras el negativo de EANI-proxy (CLIMATE-018), el predictor a testar con datos en repo es el gradiente invernal truncado de la caja OISST local más la asimetría ONI+/ONI- e interacción ONI×ATL3, contra ATL3+ONI, gate pre-registrado ΔCRPSS≥+0.02 en coastal y forest sin degradar savanna.",
+      "acceptance_criteria": [
+        "Gradiente invernal DJF/MAM construido desde OISST local etiquetado como proxy truncado (caja 40W-20E/10S-10N, no AMM/SSTID canónico)",
+        "Walk-forward MJ→JJAS expansivo (test >=2001, n>=15) por bandas coastal/forest/savanna con ΔCRPSS vs ATL3+ONI y vs climatología reportado tal cual",
+        "Asimetría ONI+/ONI- e interacción ONI×ATL3 evaluadas en el mismo walk-forward",
+        "Gate pre-registrado aplicado en código: adoptar solo si ΔCRPSS>=+0.02 en coastal y forest sin degradar savanna, decisión escrita en docs/references/24-gradiente-invernal.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-018",
+        "VAL-003",
+        "DATA-011"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CLIMATE-020",
+      "title": "Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana",
+      "description": "Cai et al. 2025 (Nat Rev Earth Environ, DOI 10.1038/s43017-025-00705-7): El Niño EP seca el Sahel (-0.73 mm/d) mucho más que el CP (-0.12); la co-ocurrencia El Niño + Atlantic Niña amplifica el dipolo. ONI agrupado mezcla sabores. Con Niño1+2/Niño4 descargables de CPC se puede estratificar EP/CP del DJF previo.",
+      "acceptance_criteria": [
+        "Series Niño1+2 y Niño4 reales descargadas de CPC con procedencia (URL, fecha, sha256) a data/raw/enso/",
+        "Clasificación EP/CP del DJF previo por gradiente Niño1+2−Niño4 con shrinkage por pocos eventos EP declarada",
+        "Modelos con interacción ONI×ATL3 y ONI×CANI más coeficientes EP/CP separados evaluados walk-forward por bandas con ΔCRPSS vs ATL3+ONI agrupado",
+        "CRPSS estratificado por fase/sabor reportado tal cual y decisión de adopción escrita en docs/references/25-enso-flavors.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-018",
+        "VAL-003"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "DATA-012",
+      "title": "CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente",
+      "description": "Funk et al. 2026 (Sci Data 13:718, DOI 10.1038/s41597-026-07096-4): CHIRPS v3 corrige subcaptación (más húmedo: 77,6 vs 70,9 mm/mes global) y mejora varianza/extremos; la producción v2 termina tras dic-2026. El repo tiene v2.0 materializado (DATA-011): hay que cuantificar v2→v3 en Ghana y re-derivar climatologías/hindcast sin mezclar versiones.",
+      "acceptance_criteria": [
+        "Loader CHIRPS v3 por ventana (COG global mensual o tif África) sin descargar ficheros globales enteros innecesarios, con procedencia y volumen <= presupuesto de datos",
+        "Serie mensual Ghana 1982-2024 materializada en data/raw/chirps_v3/ con sha256 por fichero en el manifiesto de la feature",
+        "Comparación v2-vs-v3 por banda×mes: sesgo % medio, ratio de std, correlación de anomalías JJAS y hit-rate de terciles, sin gauges (consistencia interna, no validación absoluta)",
+        "Incumbente MJ→JJAS (ATL3+ONI) re-ejecutado sobre predictando v3 con ranking de modelos re-derivado y decisión escrita en docs/references/26-chirps-v3.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "DATA-011",
+        "VAL-003",
+        "CAT-001"
+      ],
+      "touched_files": []
     }
   ]
 }
