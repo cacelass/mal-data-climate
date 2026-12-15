@@ -56,14 +56,15 @@ def _make_dataset(n_times: int = 24, n_rows: int = 3, n_cols: int = 4) -> xr.Dat
 # ─────────────────────────────────────────────────────────────────────────────
 #  URLs
 # ─────────────────────────────────────────────────────────────────────────────
+# Ruta vigente CHIRPS/v2.0: la historica CHIRPS-2.0 responde 404 (verificado 2026-12-15, DATA-011).
 def test_chirps_monthly_url() -> None:
     url = chirps_monthly_url(1981, 1)
-    assert url == "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_monthly/cogs/chirps-v2.0.1981.01.cog"
+    assert url == "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_monthly/cogs/chirps-v2.0.1981.01.cog"
 
 
 def test_chirps_daily_url() -> None:
     url = chirps_daily_url(2024, 12, 31)
-    assert url == "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/cogs/p05/2024/chirps-v2.0.2024.12.31.cog"
+    assert url == "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/cogs/p05/2024/chirps-v2.0.2024.12.31.cog"
 
 
 def test_chirps_nodata_is_minus_9999() -> None:

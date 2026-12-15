@@ -1062,3 +1062,20 @@ reviewer aprobado (enmienda) mu.cert 0.90; tests hydrology+real 37 passed; hashe
 ```
 
 </details>
+
+## DATA-011 — Materializar los ficheros del manifest de datos con sha256 verificado
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 58.43s
+- **Revisión:** aprobado · μ.cert 0.80
+- **Cambios:** mal_data_climate/data/download/chirps.py;tests/test_data011_manifest.py;tests/test_download_chirps.py;mal_data_climate/evaluation/real_data.py;tests/test_hindcast_real.py;docs/references/20-data011-manifest.md;config/datasets.yaml
+- **Decisiones:** CHIRPS mensual completo 528 meses vía fix de ruta COG (CHIRPS-2.0 404 -> CHIRPS/v2.0); diario solo subconjunto 2024 vía espejo ERDDAP (valores no idénticos al COG p05, declarado; 1981-2023 no materializado); GSW con desvío de guarda de nodata documentado; catálogo datasets.yaml sincronizado con hashes/URL vigentes (validación parcial en diario).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.80; tests download_chirps+data011+hindcast_real 45 passed + dataset_contracts 14 passed (follow-up catálogo); tamaños/sha256 en disco verificados por reviewer; volumen 1,54 GB <=10 GB
+```
+
+</details>

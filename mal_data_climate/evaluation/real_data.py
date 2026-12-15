@@ -408,7 +408,7 @@ def build_real_payload(
         "provenance": {
             "precip": {
                 "product": "CHIRPS v2.0 monthly (Climate Hazards Center, UC Santa Barbara), cache local .npy",
-                "source_url": "https://data.chc.ucsb.edu/products/CHIRPS-2.0/",
+                "source_url": "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/",
                 "units": "mm/month (acumulacion mensual del COG mensual CHIRPS v2.0)",
                 "bbox": [float(v) for v in dataset.bbox],
                 "grid_shape_rows_cols": [int(dataset.grid_shape[0]), int(dataset.grid_shape[1])],

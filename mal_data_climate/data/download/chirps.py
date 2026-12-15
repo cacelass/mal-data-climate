@@ -41,13 +41,16 @@ from mal_data_climate.utils import paths
 if TYPE_CHECKING:
     from mal_data_climate.data.window import Window
 
-CHIRPS_SOURCE = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/"
+CHIRPS_SOURCE = "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/"
 CHIRPS_VERSION = "CHIRPS v2.0"
 CHIRPS_LICENSE = "CC-BY-4.0"
 CHIRPS_ATTRIBUTION = "CHIRPS v2.0 — Climate Hazards Center, UC Santa Barbara"
 
-CHIRPS_MONTHLY_URL = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_monthly/cogs/chirps-v2.0.{year:04d}.{month:02d}.cog"
-CHIRPS_DAILY_URL = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/cogs/p05/{year:04d}/chirps-v2.0.{year:04d}.{month:02d}.{day:02d}.cog"
+# El CHC movio el arbol de productos: la ruta historica ``CHIRPS-2.0/``
+# responde 404 desde 2026 y los COG viven en ``CHIRPS/v2.0/`` (verificado
+# 2026-12-15; el mismo COG en la ruta nueva devuelve 200).
+CHIRPS_MONTHLY_URL = "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_monthly/cogs/chirps-v2.0.{year:04d}.{month:02d}.cog"
+CHIRPS_DAILY_URL = "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/cogs/p05/{year:04d}/chirps-v2.0.{year:04d}.{month:02d}.{day:02d}.cog"
 
 #: Los COG de CHIRPS no llevan tag nodata: el valor -9999 lo es.
 CHIRPS_NODATA = -9999.0

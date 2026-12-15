@@ -163,7 +163,8 @@ class TestLoadRealPrecip:
             values = dataset.precip_by_biome[biome]
             assert bool(np.all(np.isfinite(values)))
             assert bool(np.all(values >= 0))
-        assert set(dataset.missing_months) >= {"2014-07", "2015-09", "2016-07", "2016-12", "2018-02"}
+        # DATA-011 (2026-12-15) completo la cache CHIRPS 1981-2024: los huecos 2014-2018 ya no existen.
+        assert dataset.missing_months == ()
 
 
 def _small_dataset() -> RealPrecipDataset:
