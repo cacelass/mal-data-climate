@@ -1228,14 +1228,15 @@
         "Si un bioma no bate a climatología en LM0-3 degrada a climatología (gate S) y queda registrado",
         "Sin reimplementar BCSD: uso del dataset público ya corregido"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "CLIMATE-007",
         "ENS-001",
         "VAL-002"
       ],
       "touched_files": [],
-      "review_rounds": 1
+      "review_rounds": 1,
+      "blocked_reason": "Rechazada en revision (ronda 1) por literalidad: sin CRPSS de activacion en origen y sin ingesta real WDCC (login). Sustituida por CLIMATE-017 (enmienda del lider, done): pipeline+fixture+sonda+activacion. Reabrir solo con credenciales WDCC para ingesta real."
     },
     {
       "id": "CLIMATE-016",
