@@ -25,12 +25,15 @@ supuestos y limitaciones):
 * **Escorrentía**: SCS-CN (AMC II, sin ajuste por humedad antecedente en
   esta versión) o coeficiente según suelo/pendiente, a elegir.
 
-Honestidad de datos: en el repo **no hay SoilGrids, GSW ni ET reales
-descargados** para este modelo (la entrada JRC-GSW del manifest apunta a
-un fichero inexistente y SoilGrids figura como loader pendiente en el
-PRD). La calibración acepta observaciones reales cuando existan (arrays
-de persistencia observada); el demo y los tests usan fixtures
-**sintéticas etiquetadas como tales**, nunca presentadas como validación.
+Honestidad de datos (HYDRO-001 ronda 2, 2026-12-15): sí hay datos reales
+descargados para Kumasi — SoilGrids 2.0 agregado a la rejilla CHIRPS
+(``mal_data_climate/ml/soilgrids_loader.py`` → ``data/processed/``), serie
+mensual GSW MonthlyHistory 2020 (fracción de agua por celda) y forcing
+diario Open-Meteo/ERA5 con ET0 FAO-56 calculado — con procedencia y hashes
+en ``docs/references/07-hidrologia-datos.json``. La calibración contra el
+proxy mensual GSW **no** es validación diaria de persistencia (GSW es
+mensual; ver la sección «Datos reales» de ``07-hidrologia.md``). El demo
+sigue usando fixtures **sintéticas etiquetadas como tales**.
 
     python -m mal_data_climate.ml.hydrology --demo
 """
@@ -44,6 +47,8 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 
 __all__ = [
+    "GSW_MONTHLY_BASE_URL",
+    "GSW_MONTHLY_WATER_VALUE",
     "CalibrationCandidate",
     "CalibrationResult",
     "DailyFlux",
@@ -58,15 +63,21 @@ __all__ = [
     "calibrate_persistence",
     "classify_texture",
     "extraterrestrial_radiation_mj",
+    "fetch_gsw_monthly_windows",
     "find_persistence_events",
     "green_ampt_daily_increment_mm",
+    "gsw_monthly_tile_url",
     "hargreaves_et_mm",
+    "longest_wet_run_months",
+    "monthly_cell_water_fractions",
     "monte_carlo_persistence",
+    "penman_monteith_series",
     "penman_monteith_et_mm",
     "persistence_days_after",
     "run_demo",
     "scs_runoff_mm",
     "simulate",
+    "wet_month_runs",
 ]
 
 # ---------------------------------------------------------------------------
@@ -1025,6 +1036,138 @@ def monte_carlo_persistence(
         n_samples=int(n_samples),
         seed=int(seed),
     )
+
+
+# ---------------------------------------------------------------------------
+# Datos reales (HYDRO-001 ronda 2): serie ET0 y proxy mensual GSW
+# ---------------------------------------------------------------------------
+
+
+def penman_monteith_series(
+    temp_mean_c: Sequence[float] | np.ndarray,
+    solar_radiation_mj: Sequence[float] | np.ndarray,
+    relative_humidity_frac: Sequence[float] | float | np.ndarray = 0.6,
+    wind_mps: Sequence[float] | float | np.ndarray = 2.0,
+) -> np.ndarray:
+    """ET0 diaria (mm/día) Penman-Monteith simplificado, elemento a elemento.
+
+    ``relative_humidity_frac`` y ``wind_mps`` admiten escalares (constantes
+    del periodo) o series diarias alineadas. Es el camino para series reales
+    (p. ej. ERA5/Open-Meteo con HR/viento diarios observados) sin pasar por
+    los valores por defecto de ``DailyForcing``: el resultado se pasa como
+    ``et_mm`` explícita y queda etiquetado como ET0 **calculada**, no como
+    producto ET satelital.
+    """
+    tmean = np.asarray(temp_mean_c, dtype=float)
+    solar = np.asarray(solar_radiation_mj, dtype=float)
+    if tmean.ndim != 1 or solar.shape != tmean.shape:
+        raise ValueError(f"temp_mean_c/solar_radiation_mj deben ser series 1-D de igual longitud: {tmean.shape} / {solar.shape}")
+    rh = np.broadcast_to(np.asarray(relative_humidity_frac, dtype=float), tmean.shape)
+    wind = np.broadcast_to(np.asarray(wind_mps, dtype=float), tmean.shape)
+    return np.array(
+        [penman_monteith_et_mm(float(t), float(r), float(h), float(w)) for t, r, h, w in zip(tmean, solar, rh, wind, strict=True)],
+        dtype=float,
+    )
+
+
+#: Base FTP del MonthlyHistory GSW v1.4 (VER4-0). La ruta histórica
+#: ``.../GSW/v1_4/`` responde 404; los tiles viven bajo ``GSWE/``.
+GSW_MONTHLY_BASE_URL = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles"
+
+#: Valor «agua» en los GeoTIFF de MonthlyHistory (1 = sin agua observada,
+#: 2 = agua; verificado en la ventana de Kumasi: 99 % de píxeles valen 1).
+GSW_MONTHLY_WATER_VALUE = 2
+
+
+def gsw_monthly_tile_url(year: int, month: int, tile_row_offset: int = 280_000, tile_col_offset: int = 680_000) -> str:
+    """URL de un tile mensual GSW (10°×10°, uint8, WGS84).
+
+    Los offsets son el desplazamiento en píxeles del tile dentro del mosaico
+    global (40 000 px/tile a 0,00025°/px). Para el tile 10W_10N (lon −10..0,
+    lat 0..10, el que contiene Kumasi): fila 280 000, columna 680 000.
+    """
+    if not 1984 <= year <= 2100:
+        raise ValueError(f"año GSW fuera de rango: {year}")
+    if not 1 <= month <= 12:
+        raise ValueError(f"mes fuera de 1..12: {month}")
+    if tile_row_offset < 0 or tile_col_offset < 0:
+        raise ValueError("offsets de tile negativos")
+    return f"{GSW_MONTHLY_BASE_URL}/{year}/{year}_{month:02d}/{year}_{month:02d}-{tile_row_offset:010d}-{tile_col_offset:010d}.tif"
+
+
+def monthly_cell_water_fractions(monthly: np.ndarray, pixels_per_cell: int, water_value: int = GSW_MONTHLY_WATER_VALUE) -> np.ndarray:
+    """Fracción de píxeles con agua por celda y mes. ``(meses, filas, cols)`` → ``(meses, filas_celda, cols_celda)``.
+
+    Las dimensiones espaciales deben ser múltiplos exactos de
+    ``pixels_per_cell`` (para Kumasi: ventana 1400×1800 px con celdas de
+    200 px → 7×9 celdas de la rejilla 0,05°); si no, ``ValueError`` — recortar
+    la ventana antes de llamar, nunca agregar celdas parciales en silencio.
+    """
+    arr = np.asarray(monthly)
+    if arr.ndim != 3:
+        raise ValueError(f"se esperaba (meses, filas, cols); recibido shape {arr.shape}")
+    if pixels_per_cell <= 0:
+        raise ValueError(f"pixels_per_cell debe ser > 0: {pixels_per_cell}")
+    n_months, n_rows, n_cols = (int(s) for s in arr.shape)
+    if n_rows % pixels_per_cell != 0 or n_cols % pixels_per_cell != 0:
+        raise ValueError(f"dimensiones {(n_rows, n_cols)} no múltiplos de pixels_per_cell={pixels_per_cell}: recorta la ventana a celdas completas")
+    blocks = (arr == water_value).reshape(n_months, n_rows // pixels_per_cell, pixels_per_cell, n_cols // pixels_per_cell, pixels_per_cell)
+    return np.asarray(blocks.mean(axis=(2, 4)), dtype=float)
+
+
+def wet_month_runs(fractions: Sequence[float], threshold: float) -> list[int]:
+    """Longitudes de las rachas de meses consecutivos con fracción ≥ ``threshold``.
+
+    Lineal (enero→diciembre de un año): sin envoltura diciembre→enero entre
+    años. Es la definición del proxy mensual de persistencia: GSW no
+    resuelve días dentro del mes.
+    """
+    if not 0.0 <= threshold <= 1.0:
+        raise ValueError(f"threshold fuera de [0, 1]: {threshold}")
+    runs: list[int] = []
+    current = 0
+    for frac in fractions:
+        if frac >= threshold:
+            current += 1
+        elif current > 0:
+            runs.append(current)
+            current = 0
+    if current > 0:
+        runs.append(current)
+    return runs
+
+
+def longest_wet_run_months(fractions: Sequence[float], threshold: float) -> int:
+    """Meses consecutivos más largos con agua ≥ umbral (0 si nunca)."""
+    runs = wet_month_runs(fractions, threshold)
+    return max(runs) if runs else 0
+
+
+def fetch_gsw_monthly_windows(year: int, bbox: tuple[float, float, float, float], months: Sequence[int] = range(1, 13)) -> np.ndarray:
+    """Lee las ventanas mensuales GSW del ``bbox`` (red; rasterio perezoso).
+
+    Devuelve el stack ``(meses, filas, cols)`` uint8 con los valores nativos
+    del MonthlyHistory (2 = agua). Cada tile es internamente teselado
+    (bloques 256×256), así que GDAL baja por rangos sólo los bloques de la
+    ventana (~2,5 Mpx para el AOI de Kumasi), sin descargar el tile de 10°.
+    """
+    import rasterio  # import perezoso: los tests offline no necesitan el extra geo
+    from rasterio.windows import from_bounds
+
+    windows: list[np.ndarray] = []
+    shape: tuple[int, int] | None = None
+    for month in months:
+        url = "/vsicurl/" + gsw_monthly_tile_url(year, int(month))
+        with rasterio.open(url) as src:
+            data = src.read(1, window=from_bounds(*bbox, src.transform))
+        if shape is None:
+            shape = data.shape
+        elif data.shape != shape:
+            raise ValueError(f"ventana mensual de forma distinta (mes {month}): {data.shape} != {shape}")
+        windows.append(np.asarray(data))
+    if not windows:
+        raise ValueError("sin meses que leer")
+    return np.stack(windows)
 
 
 # ---------------------------------------------------------------------------

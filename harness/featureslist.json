@@ -1414,13 +1414,16 @@
         "Calibración por rejilla (1 parámetro) contra el proxy mensual ejecutada y reportada tal cual (RMSE 65,7d primaria, 23,5d extendida, bias, Monte Carlo con percentiles)",
         "Documentación de assumptions/limitaciones y procedencia completa en docs/references/07-hidrologia.md y 07-hidrologia-datos.json, sin vender el proxy como validación diaria"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "GLOBAL-006",
         "GLOBAL-007",
         "INT-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     }
   ]
 }

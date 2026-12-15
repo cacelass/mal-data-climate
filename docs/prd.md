@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 59 done · 5 pending
+**Backlog:** 5 blocked · 60 done · 4 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -227,9 +227,9 @@ sub-píxel, resolución sub-5 km.
 | INT-005 | done | Verificación documental de alineación con mal-core: ausencia, diff y propuesta |
 | CLIMATE-017 | done | Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada) |
 | CLIMATE-018 | done | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
-| HYDRO-003 | pending | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
+| HYDRO-003 | done | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, HYDRO-003
+**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001
 
 ## Contratos de aceptación (Gherkin)
 
@@ -261,6 +261,7 @@ sub-píxel, resolución sub-5 km.
 - `HAB-001.feature` — El ABM pregunta si en un nodo se forma charco; respondemos con evidencia
 - `HAB-002.feature` — Adaptar En-Peu a charcas: lamina de agua en depresiones, no inundacion urbana
 - `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
+- `HYDRO-003.feature` — Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
 - `INT-005.feature` — Verificación documental de alineación con mal-core: ausencia, diff y propuesta

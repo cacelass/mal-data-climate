@@ -1045,3 +1045,20 @@ reviewer aprobado (enmienda) mu.cert 0.90; tests/test_eani_cani.py 30 passed; co
 ```
 
 </details>
+
+## HYDRO-003 — Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 59.46s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/hydrology.py;mal_data_climate/ml/soilgrids_loader.py;tests/test_hydrology.py;tests/test_hydrology_real.py;docs/references/07-hidrologia.md;docs/references/07-hidrologia-datos.json
+- **Decisiones:** Enmienda de HYDRO-001: SoilGrids real alineado + ET0 FAO-56 calculada etiquetada (sin claim MOD16/GLEAM/FLUXNET) + calibración 1-param contra proxy mensual GSW ejecutada y reportada (incompatible con escala diaria: no es validación de persistencia diaria). El criterio RMSE<3d queda en HYDRO-001 (blocked) hasta observación diaria de campo.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado (enmienda) mu.cert 0.90; tests hydrology+real 37 passed; hashes SoilGrids/GSW/Open-Meteo recomputados coinciden; calibración proxy RMSE 65,74d (23,51d extendida) reportados tal cual
+```
+
+</details>

@@ -1,0 +1,177 @@
+{
+  "feature": "HYDRO-001 ronda 2 — calibración con datos reales (Kumasi)",
+  "date_utc": "2026-12-15",
+  "aoi": {
+    "name": "Entorno de Kumasi (mismo bbox que el piloto DATA-010)",
+    "bbox_wgs84": [-1.85, 6.5, -1.4, 6.85],
+    "grid": "Rejilla de Ghana de la caché CHIRPS mensual (data/raw/chirps/.cache/*.npy, shape 140x100): origen (-3.5, 4.5, 1.5, 11.5), resolución 0.05 grados. Celdas con centro en el bbox: filas globales 93-99 x columnas 33-41 = 63 celdas (~5 km)."
+  },
+  "sources": {
+    "soilgrids_2_0_vrt": {
+      "source_url": "https://files.isric.org/soilgrids/latest/data",
+      "access": "Anónimo (sin clave), lectura por ventana /vsicurl/ sobre el VRT mosaico por capa (CRS Interrupted Goode Homolosine, 250 m, int16, nodata -32768). Rasterio: ventana del bbox transformado; centros de píxel reproyectados a WGS84 y agregados por media a las 63 celdas.",
+      "vrt_urls": [
+        "https://files.isric.org/soilgrids/latest/data/clay/clay_0-5cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/clay/clay_5-15cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/silt/silt_0-5cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/silt/silt_5-15cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/sand/sand_0-5cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/sand/sand_5-15cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/soc/soc_0-5cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/soc/soc_5-15cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/bdod/bdod_0-5cm_mean.vrt",
+        "https://files.isric.org/soilgrids/latest/data/bdod/bdod_5-15cm_mean.vrt"
+      ],
+      "properties_depths": ["clay", "silt", "sand", "soc", "bdod"],
+      "depths_cm": ["0-5cm", "5-15cm"],
+      "units_raw_to_physical": {
+        "clay_silt_sand": "g/kg en el GeoTIFF -> fracción (raw/1000). Suma de las tres en la ventana AOI: 219.7 + 250.1 + 530.1 = 999.9 g/kg (0-5 cm).",
+        "soc": "dg/kg en el GeoTIFF -> g/kg (raw/10).",
+        "bdod": "cg/cm3 en el GeoTIFF -> kg/m3 (raw*10; contraste REST: 137 cg/cm3 en el centro de Kumasi)."
+      },
+      "retrieved_at": "2026-12-15T17:23:17+00:00",
+      "file": "data/processed/soilgrids_kumasi.parquet",
+      "bytes": 19098,
+      "sha256": "f29d3c4f44fd7bae5b12fde8854c48a7fabe51697139cfd6ce7ba4158a3c52eb",
+      "n_cells": 63,
+      "aoi_means_0_5cm": {"clay_frac": 0.2238, "silt_frac": 0.2372, "sand_frac": 0.5389, "soc_gkg": 44.7, "bdod_kgm3": 1391.0, "ks_mm_day_pedotransfer": 775.5},
+      "notes": "62/63 celdas con textura válida; la celda (fila 95, col 37; centro 6.725, -1.625) tiene n_valid=0 en las capas (sin píxeles de suelo devueltos por SoilGrids en esa celda). Texturas 0-5 cm: sandy_loam 58, loam 3, sandy_clay_loam 1, sin dato 1. Ks/CN derivados con SoilParameters.from_fractions de hydrology.py (mezcla geométrica documentada, no Saxton-Rawls 2006 completa).",
+      "license_attribution": "SoilGrids (ISRIC - World Soil Information), acceso público anónimo."
+    },
+    "soilgrids_rest_point_api_REJECTED": {
+      "url": "https://rest.isric.org/soilgrids/v2.0/properties/query?lon=-1.62&lat=6.67&depths=0-5cm&values=mean&properties=clay,sand,silt,soc,bdod",
+      "literal_result": "HTTP 200 pero inútil para un bbox: 45.24 s y 51.04 s por consulta (query_time_s del propio servicio: 44.6 y 50.4) y mean=null en las 14 capas devueltas. Consulta sin parámetros a (-1.625, 6.675): timeout a los 70 s sin fichero de respuesta. Una consulta previa aislada sí devolvió valores (bdod 137 cg/cm3), pero el servicio no sostiene muestreo por bbox (63-1575 puntos x ~50 s). Se usaron los VRT de files.isric.org en su lugar."
+    },
+    "gsw_monthly_history_ftp": {
+      "source_url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles (tile 10W_10N: fila 280000, columna 680000; 40000x40000 px a 0.00025 grados, uint8, WGS84, teselado 256x256)",
+      "access": "Lectura por ventana /vsicurl/ del bbox de Kumasi (1400x1800 px por mes), sin descargar el tile completo. Valores del MonthlyHistory verificados en ventana: 0 = sin dato ese mes, 1 = sin agua, 2 = agua.",
+      "tile_urls_2020": [
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_01/2020_01-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_02/2020_02-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_03/2020_03-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_04/2020_04-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_05/2020_05-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_06/2020_06-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_07/2020_07-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_08/2020_08-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_09/2020_09-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_10/2020_10-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_11/2020_11-0000280000-0000680000.tif",
+        "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/MonthlyHistory/VER4-0/tiles/2020/2020_12/2020_12-0000280000-0000680000.tif"
+      ],
+      "retrieved_at": "2026-12-15 (ventanas 17:37-17:57 UTC aprox.; meses Oct-Dic en el primer lote, resto en el reintento)",
+      "month_windows": {
+        "dir": "data/processed/gsw_months/gsw_2020_MM.npy (1400x1800 uint8, 2520128 bytes cada uno)",
+        "sha256": {
+          "2020_01": "0999f68d9fa5034f6f4c8cdaff6c8e9b962191bca429a8f8f0396176539b0595",
+          "2020_02": "1bebb9aa5b98f0baecd45b0539df7c5858703d0910938c188943d164702f8ae8",
+          "2020_03": "091ca083622abc038ba25f8c4a8a19518ef68bf2d96cf61e16e52789a4cf299e",
+          "2020_04": "f35795a16d6b5c3a6c939808fb1d206632c6eb7b417cadb52c0be49583d79fe4",
+          "2020_05": "448bf373db7a4cd426c595a0ceca084a2bd50767f534f81cfb36ad3179e15024",
+          "2020_06": "30f19a5b70d3b0af8707d44ea6074d618c424466353a0938c1815d6a856a9188",
+          "2020_07": "8e4a98de39807a8b8e63273906d102afaa130011ca88878a2e95f74e21557ee9",
+          "2020_08": "167bfa6e34e52f534eb2f37ceff8ae7d7c8f0ec6992133be99f2c9cda12d195e",
+          "2020_09": "f1fb7e8c964571d27990e098fabdaef4d442156e8febc3a48ce04750fc6d9deb",
+          "2020_10": "a154e51276be22b64eff339b40d54e040d9275739269b81c81e3312151024579",
+          "2020_11": "f5b066babd2d6ed3e6720f40f951ed5a0f47d29a872bb3c75abeee7f657cc36a",
+          "2020_12": "9006c1526d829f0f506613e8f032f57f97f9de1af68c488314d3506ffb891d86"
+        },
+        "nodata_fraction_aoi_per_month": {"2020_01": 0.0, "2020_02": 0.0596, "2020_03": 0.0039, "2020_04": 0.0123, "2020_05": 0.0621, "2020_06": 0.7849, "2020_07": 1.0, "2020_08": 0.0023, "2020_09": 0.995, "2020_10": 0.6157, "2020_11": 0.5272, "2020_12": 0.0606}
+      },
+      "derived_file": "data/processed/gsw_kumasi_2020_monthly_fractions.parquet",
+      "derived_bytes": 10535,
+      "derived_sha256": "eaa5dc4b0c036177d9cb342169250a97a785ec3e8ca82cf11f384e57fe877ef6",
+      "derived_definition": "Por celda (200x200 px) y mes: fracción de píxeles con valor 2 sobre TODOS los píxeles de la celda (denominador incluye el valor 0 = sin dato; conservador). Verificado en la celda representante: las rachas a umbral 1% son idénticas con denominador crudo o solo-válidos (1/2) en los 12 meses.",
+      "ftp_failures_literal": [
+        "Ruta indicada en el encargo https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSW/v1_4/ -> HTTP 404 Not Found (236 bytes); también .../GSW/ -> 404. La ruta real descubierta listando el índice es /ftp/jrc-opendata/GSWE/ con MonthlyHistory/Aggregated por versión (VER1-0..VER5-0).",
+        "Descarga secuencial de los 12 meses en un proceso: timeout a los 900 s (exit 143), sin parquet escrito (un tile se atasca).",
+        "Reintento incremental por mes (timeout 120 s, 2 intentos): Ene-Abr exit 124 (timeout); May-Ago ModuleNotFoundError: No module named 'rasterio' (fallo transitorio del entorno uv run, no del servidor); Sep try1 mismo error, try2 timeout. Oct/Nov/Dic sí descargaron en ese lote.",
+        "Reintento final con .venv/bin/python (timeout 240 s, GDAL_HTTP_TIMEOUT=60): los 9 meses restantes descargaron al primer intento (cada uno en ~2 s). El servidor FTP es intermitente: el mismo tile (2020_01) dio 404-de-ruta/no, timeout de 120 s y éxito en ~2 s según el momento."
+      ],
+      "license_attribution": "JRC Global Surface Water (Pekel et al. 2016), CC-BY-4.0."
+    },
+    "gsw_planetary_computer_crosscheck": {
+      "role": "Contraste independiente (mismo producto JRC, v1.3 COG) y respaldo si el FTP mensual hubiera fallado. NO se usa para las rachas (seasonality es conteo de meses con agua en 2020 por píxel, sin orden temporal: no da meses consecutivos).",
+      "hrefs": [
+        "https://ai4edataeuwest.blob.core.windows.net/jrcglobalwater/seasonality/seasonality_10W_10Nv1_3_2020cog.tif",
+        "https://ai4edataeuwest.blob.core.windows.net/jrcglobalwater/occurrence/occurrence_10W_10Nv1_3_2020cog.tif"
+      ],
+      "files": ["data/processed/gsw_pc_seasonality_window.npy", "data/processed/gsw_pc_occurrence_window.npy"],
+      "sha256": {
+        "seasonality": "fcfc1f7dd696199eebdbff3f9e9a87b349719664c987f29a35ca6f54aaccc8b3",
+        "occurrence": "762b9c5ba02bcd62325a9512b0b92445c90bb83d8fa03e7c91116d817795fcef"
+      },
+      "findings": "Celda (99,41) centro (6.525,-1.425): 57.9% de píxeles con agua algún mes de 2020, 54.3% permanentes (seasonality=12) -> orilla del lago Bosomtwe. Única celda estacional con >=1% de píxeles con agua y <1% permanentes: (93,35) centro (6.825,-1.725) con 6.31% con agua algún mes (2279 px con >=3 meses, 47 permanentes)."
+    },
+    "forcing_open_meteo_era5_and_et0_fao56": {
+      "nature": "REAL (reanálisis ERA5 servido por Open-Meteo, sin clave). La precipitación y las variables para ET0 son del reanálisis; la ET0 es CALCULADA con Penman-Monteith FAO-56 simplificado (hydrology.penman_monteith_et_mm por día), NO es un producto ET satelital (no MOD16/GLEAM/SSEBop).",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=6.675&longitude=-1.625&start_date=2020-01-01&end_date=2020-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,shortwave_radiation_sum,relative_humidity_2m_mean,wind_speed_10m_mean&timezone=GMT",
+      "http": "200, 15606 bytes, ~2-3 s (respuesta JSON); punto único en el centro del AOI (la rejilla ERA5 ~11 km no resuelve diferencias dentro del AOI de 50x39 km: se usa una sola serie diaria para todas las celdas).",
+      "file": "data/processed/openmeteo_kumasi_2020.json",
+      "bytes": 15606,
+      "sha256": "866737fce2a8ebca5cfc0465714b377adf94fca9721c126359bd2e467a470fac",
+      "variables_units": "temperature_2m_max/min (degC), precipitation_sum (mm/d), shortwave_radiation_sum (MJ/m2/d), relative_humidity_2m_mean (%), wind_speed_10m_mean (km/h -> /3.6 a m/s).",
+      "year_2020_summary": "366 días; precipitación anual 1273.2 mm (máx. diario 36.4 mm el 2020-06-10); Tmax media 31.4 degC; Rs media 16.95 MJ/m2/d; HR media 78.2%.",
+      "et0_method": "ET0 diaria FAO-56 PM simplificado con Tmean=(Tmax+Tmin)/2, Rs observada, HR y viento diarios reales (penman_monteith_series). Resultado: media 3.53 mm/d, rango [1.40, 7.29], anual 1292.2 mm. Se pasa como et_mm explícita a DailyForcing.",
+      "et_product_attempts_literal": [
+        "TerraClimate/UCAR THREDDS: GET https://thredds.ucar.edu/thredds/catalog/gcs/pogoda/climatology/TerraClimate/tmax/catalog.html -> HTTP 404 (0.88 s); GET .../climatology/TerraClimate/catalog.html -> HTTP 404. No se insistió: la ruta THREDDS adivinada no existe.",
+        "ERA5-Land vía CDS: NO intentado por falta de credenciales: ls ~/.cdsapirc -> 'No existe el fichero o el directorio' (solo se comprobó existencia, sin leer secretos).",
+        "GLEAM / SSEBop: no descargados (requieren registro/credenciales). En su lugar, ET0 FAO-56 calculado desde ERA5/Open-Meteo, etiquetado como calculado en todo lo que sigue."
+      ]
+    },
+    "chirps_cache_context": {
+      "nature": "REAL pero mensual y sin cubrir 2020. No es el forcing diario de la calibración (imposible desagregar sin inventar: se usa Open-Meteo diario).",
+      "files": "data/raw/chirps/.cache/chirps_monthly_AAAA_MM.npy: 442 ficheros, 1981_01..2018_03 (falta 2018_02), cada uno (140,100) float32; bbox.json = (-3.5, 4.5, 1.5, 11.5). Define la rejilla 0.05 grados a la que se alinean SoilGrids y GSW.",
+      "crosscheck_climatological_only": "Medias de las 63 celdas de Kumasi (CHIRPS): 2017-01 19.9 mm, 2017-06 257.1 mm, 2017-09 124.0 mm — mismo orden y estacionalidad que Open-Meteo 2020 (Ene 9.7, Jun 178.7, Sep 156.8 mm mensuales). Años distintos: contraste climatológico grueso, no validación del forcing 2020."
+    }
+  },
+  "calibration": {
+    "nature_exact": "CALIBRACIÓN CONTRA PROXY MENSUAL (no validación diaria): suelo SoilGrids real + forcing/ET0 ERA5 reales 2020 + objetivo GSW mensual real pero de otro objeto (fracción de agua en celda de ~5 km, resolución mensual). Geometría de depresión SUPUESTA (demo HYDRO-002: Amax 500 m2, hmax 0.4 m, cuenca 1500 m2, n=0.5, pendiente 3%): no hay DEM de depresiones en el repo.",
+    "method": "calibrate_persistence (hydrology.py), rejilla de 1 parámetro: multiplicador de infiltración geomspace(0.05, 3, 25), multiplicador ET fijo 1.0, umbral de activación 0.01 m.",
+    "representative_cell": {"row": 93, "col": 35, "lat_center": 6.825, "lon_center": -1.725, "selection": "Única celda estacional efímera del AOI: racha máxima 3 meses a umbral 1% y media anual 2.23% (la celda del lago Bosomtwe (99,41) se descarta: 54% permanente; sus huecos sin dato Jun/Jul/Sep partirían su racha en [6,5] si no se excluyera por media anual)."},
+    "threshold_definition": "Mes húmedo: fracción cruda de píxeles con agua (valor 2) en la celda >= 0.01 (1% = 400 px de 40000). Sensibilidad en la celda: umbrales 0.005/0.01/0.02 -> runs [1,1,1,3]; 0.05 -> [1,1,1].",
+    "observed_proxy": {
+      "monthly_fractions_cell_93_35": [0.00168, 0.02448, 0.00072, 0.0, 0.05042, 0.0, 0.0, 0.06245, 0.0, 0.02855, 0.03685, 0.0629],
+      "runs_months": [3, 1, 1, 1],
+      "conversion": "meses x 365.25/12 = días; dos rachas más largas -> observados [91, 30] días. Resolución temporal del objetivo: 1 mes (GSW MonthlyHistory es mensual; no hay persistencia diaria observable en GSW). Julio y septiembre son 100%/99.5% sin dato: cortan las rachas (la racha real Oct-Dic podría continuar desde agosto a través del septiembre sin dato: el proxy es conservador).",
+      "events_forcing": [
+        {"date": "2020-06-10", "index": 161, "precip_mm": 36.4, "role": "máxima lluvia diaria de la estación Mar-Jun"},
+        {"date": "2020-10-06", "index": 279, "precip_mm": 27.9, "role": "máxima lluvia diaria de la estación Sep-Nov"}
+      ]
+    },
+    "soil_cell_93_35_0_5cm": {"clay_frac": 0.22952, "silt_frac": 0.28967, "sand_frac": 0.48081, "soc_gkg": 45.04, "bdod_kgm3": 1407.7, "texture": "sandy_loam", "ks_mm_day_pedotransfer": 566.9, "cn": 74.0, "green_ampt_m_mm": 35.0},
+    "primary_grid_result": {
+      "best_infiltration_multiplier": 0.05,
+      "at_grid_edge": true,
+      "rmse_days": 65.74,
+      "bias_days": -59.0,
+      "simulated_at_best_days": [3, 0],
+      "observed_days": [91, 30],
+      "active_days_year_at_best": 3,
+      "grid_note": "RMSE casi plano (65.7 en el borde, 67.8 en el resto) porque la persistencia simulada es 0-3 días en toda la rejilla: con Ks de matriz arenosa (567 mm/d) incluso x0.05 deja Ks efectiva 28 mm/d + ET 3.5 mm/d secando el charco supuesto en días."
+    },
+    "extended_grid_sensitivity_NOT_primary": {
+      "grid": "geomspace(0.001, 0.05, 12) exploratoria",
+      "best_infiltration_multiplier": 0.01205,
+      "rmse_days": 23.51,
+      "simulated_at_best_days": [58, 26],
+      "note": "Ni siquiera forzando el multiplicador 40x por debajo del borde la persistencia diaria del charco supuesto reproduce el proxy mensual (RMSE 23.5 d >> 3 d). Con multiplicador <=0.006 la simulación se satura en (205, 87) días (el charco nunca seca del todo con ET sola). Conclusión robusta a la rejilla."
+    },
+    "monte_carlo_at_best_primary": {"n_samples": 200, "seed": 7, "aggregate_persistence_p10_p50_p90_days": [0.0, 1.5, 10.0]},
+    "verdict_vs_acceptance_criteria": {
+      "soilgrids_aligned": "CUMPLIDO (63 celdas rejilla CHIRPS, ver sources.soilgrids_2_0_vrt).",
+      "et_integrated": "PARCIAL honesto: sin producto ET satelital (TerraClimate 404, sin credenciales CDS); ET0 FAO-56 calculado desde ERA5/Open-Meteo real, etiquetado como calculado. Sin validación FLUXNET.",
+      "calibrated_with_real_observations": "PARCIAL honesto: calibrado contra proxy mensual GSW real (MonthlyHistory 2020), NO contra persistencia diaria observada (no existe en GSW ni en el repo).",
+      "rmse_lt_3_days_bias_lt_1_day": "NO CUMPLIDO ni demostrable: RMSE del proxy mensual 65.7 d (rejilla primaria) / 23.5 d (extendida), bias -59 d. El criterio diario exige observaciones diarias de charcos que GSW (mensual, píxeles de río/lago en celda de 5 km) no proporciona.",
+      "monte_carlo": "CUMPLIDO como propagación (200 muestras, semilla 7, percentiles arriba) sobre el caso calibrado contra proxy."
+    }
+  },
+  "limitations": [
+    "Desajuste de objeto: el proxy es agua en píxeles de 30 m dentro de una celda de ~5 km (red fluvial + humedales + lago), no la lámina de una depresión de 500 m2. Persistencias de meses (91 d) son físicamente imposibles para un charco único con ET0 de 3.5 mm/d sin recargas continuas de cuenca que el modelo lumped no representa a esa escala.",
+    "Resolución temporal: GSW MonthlyHistory es mensual y con huecos sin dato en plena estación húmeda (Jul 100%, Sep 99.5% sin dato en el AOI): las rachas son cotas conservadoras, no duraciones diarias.",
+    "Geometría supuesta: sin curvas cota-área reales (no hay DEM de depresiones descargado); Amax/hmax/cuenca del demo HYDRO-002. Cambiar la geometría cambia días simulados absolutos (no la conclusión de orden de magnitud).",
+    "Suelo: pedotransferencia simplificada por mezcla geométrica (no Saxton-Rawls 2006); Ks de matriz sin sellado del lecho — el multiplicador calibrado absorbe ese sellado y por eso satura en el borde.",
+    "Forcing de un solo punto ERA5/Open-Meteo para todo el AOI; precipitación convectiva diaria con error propio no propagado en la calibración (sí en el Monte Carlo vía factor de precipitación).",
+    "n=2 eventos contra proxy: RMSE/bias son indicativos de incompatibilidad de escalas, no estadística de validación."
+  ]
+}
