@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "comment": "Registro de fuentes del corpus de conocimiento (docs/knowledge/). Lo lee 'rag refresh': por cada topic consulta arXiv con las queries y verifica que cada fuente activa no haya sido superada (versión más reciente). Solo se listan fuentes con arXiv ID verificado; el resto de temas se cubren con queries (sources vacío).",
   "topics": [
     {
@@ -244,10 +244,10 @@
           "arxiv_id": "2610.01421",
           "title": "Robust and leakage-resilient device-independent oblivious transfer in MiniQCrypt",
           "version": 3,
-          "status": "nueva",
-          "estado": "vigente",
-          "motivo": "descargada de arXiv en el refresh de 2026-12-14 (v3)",
-          "last_checked": "2026-12-14"
+          "status": "descartada",
+          "estado": "descartada",
+          "motivo": "DESCARTADA en KNOW-002 (2026-12-15): ruido cripto (device-independent oblivious transfer en MiniQCrypt) que colisiono con 'leakage' de la query 'target encoding leakage'; no trata de ingenieria de features. Fue descargado por error en el refresh de 2026-12-14; se retira del corpus y el refresh ya no lo resucita.",
+          "last_checked": "2026-12-15"
         }
       ]
     },
@@ -497,18 +497,18 @@
           "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
           "version": 1,
           "status": "activa",
-          "last_checked": "2026-12-14",
-          "estado": "superada",
-          "motivo": "el ID 2305.14314 ya no devuelve resultados en arXiv (no_encontrado, verificado 2026-12-14)"
+          "last_checked": "2026-12-15",
+          "estado": "vigente",
+          "motivo": "la marca 'superada/no_encontrado' del refresh de 2026-12-14 fue falsa: export.arxiv.org devolvio 429 (cuerpo vacio) y paper_status lo interpreto como 'el ID no existe'. Verificado en KNOW-002 (2026-12-15) via KnowledgeTool.paper_status: arXiv devuelve v1, igual que la registrada v1; QLoRA sigue vigente."
         },
         {
           "arxiv_id": "2504.12397",
           "title": "Activated LoRA: Fine-tuned LLMs for Intrinsics",
           "version": 5,
           "status": "activa",
-          "last_checked": "2026-12-14",
-          "estado": "superada",
-          "motivo": "el ID 2504.12397 ya no devuelve resultados en arXiv (no_encontrado, verificado 2026-12-14)"
+          "last_checked": "2026-12-15",
+          "estado": "vigente",
+          "motivo": "la marca 'superada/no_encontrado' del refresh de 2026-12-14 fue falsa: export.arxiv.org devolvio 429 (cuerpo vacio) y paper_status lo interpreto como 'el ID no existe'. Verificado en KNOW-002 (2026-12-15) via KnowledgeTool.paper_status: arXiv devuelve v5, igual que la registrada v5; sigue vigente."
         }
       ]
     },
@@ -554,7 +554,50 @@
         "ENSO teleconnection West African rainfall predictability",
         "El Nino Southern Oscillation seasonal rainfall forecast Ghana West Africa"
       ],
-      "sources": []
+      "sources": [
+        {
+          "arxiv_id": "2601.02050",
+          "title": "Explore the Ideology of Deep Learning in ENSO Forecasts",
+          "version": 1,
+          "status": "nueva",
+          "estado": "vigente",
+          "motivo": "descargada en KNOW-002 (2026-12-15) via refresh ampliado a 24 meses (--topics, --months 24) + cribado de relevancia manual; unico candidato ENSO/predictibilidad que supera la puerta",
+          "last_checked": "2026-12-15"
+        }
+      ],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "con_fuente",
+        "motivo": "1 fuente descargada en ventana de 24 meses; el resto de candidatas del pool (top15, ambas queries) son ruido o colisiones de acronimo.",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2606.28867",
+            "titulo": "Open but Incompatible: corpora de lenguas africanas de bajos recursos",
+            "motivo": "ruido: licencias CC de corpus NLP, sin ENSO ni lluvia"
+          },
+          {
+            "arxiv_id": "2509.15821",
+            "titulo": "Modeling of runaway electron damage in WEST (tokamak)",
+            "motivo": "ruido: WEST es un tokamak, colision de acronimo con West Africa"
+          },
+          {
+            "arxiv_id": "2605.10465",
+            "titulo": "Integrated full pulse modeling for pellet injection in tokamaks: HPI2",
+            "motivo": "ruido: fusion en tokamak WEST, misma colision"
+          },
+          {
+            "arxiv_id": "2610.10513",
+            "titulo": "SciExam for ENSO: Can AI Agents Build Climate Models?",
+            "motivo": "meta-evaluacion de agentes LLM; no predictibilidad ENSO-lluvia"
+          },
+          {
+            "arxiv_id": "2503.13614",
+            "titulo": "POD-Galerkin Reduced Order Modeling of ENSO",
+            "motivo": "dinamica/reduccion de orden de ENSO; no teleconexion ni predictibilidad de lluvia en Africa Oeste"
+          }
+        ]
+      }
     },
     {
       "topic": "cadenas-markov-lluvia",
@@ -562,7 +605,45 @@
         "Markov chain rainfall weather generator seasonal",
         "hidden Markov model precipitation occurrence intensity non-homogeneous"
       ],
-      "sources": []
+      "sources": [
+        {
+          "arxiv_id": "2604.26884",
+          "title": "Improving Bias Correction Methods for Daily Rainfall Using a Markov Chain Approach",
+          "version": 2,
+          "status": "nueva",
+          "estado": "vigente",
+          "motivo": "descargada en KNOW-002 (2026-12-15) via ventana ampliada 24m (sin HTML en arXiv: PDF->markitdown directo, el fetch de la herramienta falla con PDF binario); pasa la puerta: cadenas de Markov para lluvia diaria",
+          "last_checked": "2026-12-15"
+        }
+      ],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "con_fuente",
+        "motivo": "1 fuente descargada en ventana de 24 meses (pool top15 ambas queries, 2024-12-25..2026-12-15).",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2605.30626",
+            "titulo": "Advancing Heliophysics and Space Weather Modeling",
+            "motivo": "ruido: clima espacial, sin lluvia"
+          },
+          {
+            "arxiv_id": "2608.08102",
+            "titulo": "Skills for forecasting space weather",
+            "motivo": "ruido: CME/geomagnetismo, 'weather' homonimo"
+          },
+          {
+            "arxiv_id": "2607.11036",
+            "titulo": "Homogenization of a non-homogeneous incompressible fluid",
+            "motivo": "ruido: 'non-homogeneous' matematico, sin precipitacion"
+          },
+          {
+            "arxiv_id": "2503.16014",
+            "titulo": "Feedback-augmented Non-homogeneous Hidden Markov Models for Longitudinal Causal Inference",
+            "motivo": "HMM generico sin esquema ocurrencia/intensidad de lluvia"
+          }
+        ]
+      }
     },
     {
       "topic": "chirps-era5",
@@ -570,7 +651,69 @@
         "CHIRPS precipitation dataset validation Africa",
         "ERA5 reanalysis rainfall validation West Africa"
       ],
-      "sources": []
+      "sources": [
+        {
+          "arxiv_id": "2501.14829",
+          "title": "Validation of satellite and reanalysis rainfall products against rain gauge observations in Ghana and Zambia",
+          "version": 4,
+          "status": "nueva",
+          "estado": "vigente",
+          "motivo": "descargada en KNOW-002 (2026-12-15) via ventana ampliada 24m + cribado manual; validacion CHIRPS/ERA5-esque contra pluviometros en Ghana (directo al topic)",
+          "last_checked": "2026-12-15"
+        },
+        {
+          "arxiv_id": "2610.16816",
+          "title": "Statistical Downscaling of Daily Precipitation from ERA5 Atmospheric Fields to IMERG over West Africa",
+          "version": 1,
+          "status": "nueva",
+          "estado": "vigente",
+          "motivo": "descargada en KNOW-002 (2026-12-15) via ventana ampliada 24m + cribado manual; ERA5->IMERG sobre Africa Oeste",
+          "last_checked": "2026-12-15"
+        }
+      ],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "con_fuente",
+        "motivo": "2 fuentes descargadas en ventana de 24 meses (pool top15 ambas queries).",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2610.01135",
+            "titulo": "The RSNA Intracranial Aneurysm Dataset",
+            "motivo": "ruido: imagen medica, 'dataset' homonimo"
+          },
+          {
+            "arxiv_id": "2506.09162",
+            "titulo": "The RSNA Lumbar Degenerative Imaging Spine Classification Dataset",
+            "motivo": "ruido: imagen medica lumbar"
+          },
+          {
+            "arxiv_id": "2604.22787",
+            "titulo": "Conformal PM2.5 Mapping satellite-reanalysis fusion Africa",
+            "motivo": "satellite-reanalysis en Africa pero PM2.5, no precipitacion"
+          },
+          {
+            "arxiv_id": "2610.03256",
+            "titulo": "Cross-cohort TB classification Uganda/South Africa",
+            "motivo": "ruido: TB clinica, sin precipitacion"
+          },
+          {
+            "arxiv_id": "2511.12179",
+            "titulo": "Determinants of financial and digital inclusion West and Central Africa",
+            "motivo": "ruido: economia, sin lluvia"
+          },
+          {
+            "arxiv_id": "2507.20471",
+            "titulo": "Evaluating satellite and reanalysis rainfall estimates for climate services in agriculture",
+            "motivo": "pertinente pero redundante con 2501.14829; no descargada por cribado (max 2 descargas/topic en KNOW-002)"
+          },
+          {
+            "arxiv_id": "2507.01692",
+            "titulo": "Simulation of local daily series by stochastic downscaling of ERA5",
+            "motivo": "pertinente pero generico/global y redundante; idem cribado"
+          }
+        ]
+      }
     },
     {
       "topic": "depresiones-habitat",
@@ -578,7 +721,55 @@
         "DEM depression filling hydrological connectivity surface water ponding",
         "topographic wetness index depression water activation remote sensing"
       ],
-      "sources": []
+      "sources": [],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "sin_candidatas_relevantes",
+        "motivo": "Sin fuente descargada: en ventana de 24 meses (pool top15 con ambas queries, API aun sin 429) ninguna candidata supera la puerta de relevancia; sin candidatos relevantes en ventana ampliada de 24 meses.",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2601.00137",
+            "titulo": "Mapping Supraglacial Water ... Negribreen, Svalbard",
+            "motivo": "agua superficial glaciar en Svalbard: mapeo de agua si, pero contexto criosferico; no depresiones DEM, ponding por lluvia ni activacion de habitat"
+          },
+          {
+            "arxiv_id": "2605.31007",
+            "titulo": "DEM: Distilled Explanation Model for anomaly detection fisiologico",
+            "motivo": "ruido: DEM es el modelo IA, no un DEM topografico"
+          },
+          {
+            "arxiv_id": "2603.04206",
+            "titulo": "Global Hydrological Model for Surface Liquid Reservoirs on Mars",
+            "motivo": "ruido de dominio: Marte, no transferible a depresiones terrestres"
+          },
+          {
+            "arxiv_id": "2505.14361",
+            "titulo": "Vision-Language Modeling Meets Remote Sensing",
+            "motivo": "ruido: VLM generico de teledeteccion, sin depresiones ni TWI"
+          },
+          {
+            "arxiv_id": "2508.11919",
+            "titulo": "TimeSenCLIP remote sensing",
+            "motivo": "ruido: VLM generico, sin depresiones"
+          },
+          {
+            "arxiv_id": "2606.21863",
+            "titulo": "Prompt-Calibrated SAM 3 remote sensing segmentation",
+            "motivo": "ruido: segmentacion generica"
+          },
+          {
+            "arxiv_id": "2603.15497",
+            "titulo": "Real-Time Object Detection Transformer in Remote Sensing",
+            "motivo": "ruido: deteccion de objetos generica"
+          },
+          {
+            "arxiv_id": "2602.00110",
+            "titulo": "Observing Health Outcomes Using Remote Sensing (Geo-Context Visual Transformer)",
+            "motivo": "ruido: salud con VLM, sin depresiones ni TWI"
+          }
+        ]
+      }
     },
     {
       "topic": "malaria-habitat-anopheles",
@@ -586,7 +777,30 @@
         "Anopheles larval breeding habitat prediction rainfall",
         "malaria mosquito breeding site water persistence satellite remote sensing"
       ],
-      "sources": []
+      "sources": [],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "sin_candidatas_relevantes",
+        "motivo": "Sin fuente descargada: en ventana de 24 meses las 3 candidatas de la query explorable son ruido por colision de la palabra 'habitat'. exploracion profunda (pool top15) y la 2a query quedaron bloqueadas por 429 persistente en export.arxiv.org durante la sesion KNOW-002 (verificado: HTTP 429, cuerpo vacio, tambien via curl); el descarte se apoya en el dry-run de 24m ejecutado antes del bloqueo (API aun operativa).",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2604.03255",
+            "titulo": "State of the Art Report for Smart Habitat for Older Persons",
+            "motivo": "ruido: habitat de mayores (arquitectura asistiva), sin Anopheles ni malaria"
+          },
+          {
+            "arxiv_id": "2604.12626",
+            "titulo": "Habitat-GS: navigation simulator Gaussian Splatting",
+            "motivo": "ruido: simulador de navegacion, sin entomologia"
+          },
+          {
+            "arxiv_id": "2512.22946",
+            "titulo": "Determining habitat anomalies in predator-prey chemotaxis models",
+            "motivo": "ruido: 'habitat' en EDPs depredador-presa, sin mosquito ni satelite"
+          }
+        ]
+      }
     },
     {
       "topic": "pooling-jerarquico",
@@ -594,7 +808,20 @@
         "hierarchical partial pooling small sample bias correction",
         "hierarchical Bayesian model pooling groups spatial climate"
       ],
-      "sources": []
+      "sources": [],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "sin_candidatas_relevantes",
+        "motivo": "Sin fuente descargada: en ventana de 24 meses la unica candidata de la query explorable es ruido por la palabra 'bias'. exploracion profunda (pool top15) y la 2a query quedaron bloqueadas por 429 persistente en export.arxiv.org durante la sesion KNOW-002 (verificado: HTTP 429, cuerpo vacio, tambien via curl); el descarte se apoya en el dry-run de 24m ejecutado antes del bloqueo (API aun operativa).",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2601.03730",
+            "titulo": "Perception-Aware Bias Detection for Query Suggestions",
+            "motivo": "ruido: deteccion de sesgo en buscadores, sin pooling jerarquico ni modelos bayesanos"
+          }
+        ]
+      }
     },
     {
       "topic": "crps-skill",
@@ -602,7 +829,14 @@
         "continuous ranked probability score forecast verification",
         "CRPS skill score seasonal forecast reference climatology"
       ],
-      "sources": []
+      "sources": [],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "sin_candidatas_relevantes",
+        "motivo": "Sin fuente descargada: 0 candidatas en ventana de 24 meses entre los top6 por relevancia de la query explorable (los clasicos de CRPS son anteriores a 2024-12-25). exploracion profunda (pool top15) y la 2a query quedaron bloqueadas por 429 persistente en export.arxiv.org durante la sesion KNOW-002 (verificado: HTTP 429, cuerpo vacio, tambien via curl); el descarte se apoya en el dry-run de 24m ejecutado antes del bloqueo (API aun operativa).",
+        "candidatas_descartadas": []
+      }
     },
     {
       "topic": "hindcast-walk-forward",
@@ -610,7 +844,30 @@
         "hindcast evaluation seasonal forecast skill walk-forward",
         "walk-forward validation forecast leakage time series hindcast"
       ],
-      "sources": []
+      "sources": [],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "sin_candidatas_relevantes",
+        "motivo": "Sin fuente descargada: en ventana de 24 meses las 3 candidatas de la query explorable no tratan de hindcast estacional ni validacion walk-forward sin leakage en series climaticas. exploracion profunda (pool top15) y la 2a query quedaron bloqueadas por 429 persistente en export.arxiv.org durante la sesion KNOW-002 (verificado: HTTP 429, cuerpo vacio, tambien via curl); el descarte se apoya en el dry-run de 24m ejecutado antes del bloqueo (API aun operativa).",
+        "candidatas_descartadas": [
+          {
+            "arxiv_id": "2601.17268",
+            "titulo": "Skillful Thunderstorm Forecasts Learned Directly from Observations",
+            "motivo": "skill en prediccion convectiva de tormentas; no hindcast estacional ni protocolo walk-forward"
+          },
+          {
+            "arxiv_id": "2607.14051",
+            "titulo": "Hindcast: Replaying Prediction Markets to Evaluate LLM Forecasters",
+            "motivo": "'hindcast' en mercados de prediccion con LLM; dominio y objeto ajenos"
+          },
+          {
+            "arxiv_id": "2603.04448",
+            "titulo": "SkillNet: Create, Evaluate, and Connect AI Skills",
+            "motivo": "ruido: 'skill' de agentes IA, sin forecast verification"
+          }
+        ]
+      }
     },
     {
       "topic": "filtro-particulas",
@@ -618,7 +875,14 @@
         "particle filter monthly hydrological state estimation",
         "particle filter precipitation uncertainty data assimilation"
       ],
-      "sources": []
+      "sources": [],
+      "know002": {
+        "fecha": "2026-12-15",
+        "ventana_meses": 24,
+        "resultado": "sin_candidatas_relevantes",
+        "motivo": "Sin fuente descargada: 0 candidatas en ventana de 24 meses entre los top6 por relevancia de la query explorable (la literatura clasica de particle filter hidrologico es anterior a 2024-12-25). exploracion profunda (pool top15) y la 2a query quedaron bloqueadas por 429 persistente en export.arxiv.org durante la sesion KNOW-002 (verificado: HTTP 429, cuerpo vacio, tambien via curl); el descarte se apoya en el dry-run de 24m ejecutado antes del bloqueo (API aun operativa).",
+        "candidatas_descartadas": []
+      }
     }
   ]
 }

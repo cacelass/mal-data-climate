@@ -118,6 +118,11 @@ class KnowledgeTool:
             }
         )
         resp = RestTool.get(f"{ARXIV_API}?{params}", timeout=timeout)
+        if resp.status != 200:
+            # Un 429 (rate-limit) trae cuerpo vacío: sin esto se parsea como
+            # "sin resultados" y el refresh cree que no hay papers (o que una
+            # fuente no existe). Error controlado, no lista vacía.
+            raise KnowledgeError(f"arXiv API devolvió HTTP {resp.status} al buscar {query!r}")
         return KnowledgeTool._parse_atom(resp.text)
 
     @staticmethod
@@ -125,6 +130,8 @@ class KnowledgeTool:
         """Estado de una fuente en arXiv: versión más reciente y fechas."""
         params = urllib.parse.urlencode({"id_list": arxiv_id, "max_results": 5})
         resp = RestTool.get(f"{ARXIV_API}?{params}", timeout=timeout)
+        if resp.status != 200:
+            raise KnowledgeError(f"arXiv API devolvió HTTP {resp.status} al consultar {arxiv_id}")
         for paper in KnowledgeTool._parse_atom(resp.text):
             if paper["arxiv_id"] == arxiv_id:
                 return paper
@@ -236,6 +243,13 @@ class KnowledgeTool:
             # 1. vigencia de las fuentes existentes (¿hay versión más nueva?)
             for src in tema.get("sources", []):
                 estado = {"arxiv_id": src.get("arxiv_id")}
+                if src.get("estado") == "descartada":
+                    # Descarte documentado (p. ej. ruido de KNOW-002): no se
+                    # resucita a vigente ni se re-descarga — su id ya está en
+                    # `vistos` y queda fuera de la detección de novedades.
+                    estado["status"] = "descartada"
+                    bloque["sources"].append(estado)
+                    continue
                 try:
                     actual = KnowledgeTool.paper_status(src["arxiv_id"])
                 except Exception as exc:  # noqa: BLE001 — sin red, controlado

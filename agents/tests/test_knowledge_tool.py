@@ -367,3 +367,51 @@ def test_refresh_real_una_descarga_rota_no_tumba_el_refresh(tmp_path, monkeypatc
     assert any("descarga 9999.0001" in e for e in informe["errors"])
     guardado = json.loads((tmp_path / "docs" / "knowledge" / "sources.json").read_text(encoding="utf-8"))
     assert guardado["topics"][0]["sources"][0]["estado"] == "vigente"
+
+
+# -- KNOW-002: 429 no es "sin resultados"; lo descartado no resucita -------------
+def test_arxiv_429_falla_controlado_no_devuelve_lista_vacia(monkeypatch):
+    """Un 429 de la API trae cuerpo vacío; parsearlo como [] hacía creer que
+    no hay papers nuevos (y que una fuente 'no existe'). Debe lanzar."""
+    from agents.exceptions import ToolExecutionError  # noqa: F401 (no debe propagarse cruda)
+    from agents.tools.knowledge_tool import KnowledgeError
+    from agents.tools.rest_tool import RestResponse, RestTool
+
+    monkeypatch.setattr(RestTool, "get", staticmethod(lambda url, timeout=20: RestResponse(429, {}, "")))
+
+    with pytest.raises(KnowledgeError):
+        KnowledgeTool.arxiv_search("particle filter precipitation")
+    with pytest.raises(KnowledgeError):
+        KnowledgeTool.paper_status("1412.6980")
+
+
+def test_refresh_respeta_fuente_descartada(tmp_path, monkeypatch):
+    """Una fuente con estado='descartada' (ruido documentado: cripto en
+    ingenieria-features, KNOW-002) no vuelve a vigente en la verificación
+    de vigencia ni entra como novedad aunque la búsqueda la devuelva."""
+    _fuentes(tmp_path)
+    ruta = tmp_path / "docs" / "knowledge" / "sources.json"
+    data = json.loads(ruta.read_text(encoding="utf-8"))
+    data["topics"][0]["sources"][0]["estado"] = "descartada"
+    data["topics"][0]["sources"][0]["motivo"] = "ruido: transferencia oblicua cripto, no feature engineering"
+    ruta.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def _status_no_debe_llamarse(arxiv_id, **kw):
+        raise AssertionError("una fuente descartada no se verifica contra arXiv")
+
+    monkeypatch.setattr(KnowledgeTool, "paper_status", _status_no_debe_llamarse)
+    monkeypatch.setattr(KnowledgeTool, "arxiv_search", lambda *a, **kw: [_paper("1412.6980", version=9)])
+    monkeypatch.setattr(KnowledgeTool, "fetch_paper_markdown", lambda arxiv_id: (_ for _ in ()).throw(AssertionError("no re-descargar lo descartado")))
+    monkeypatch.setattr(
+        "agents.tools.knowledge_tool.RagTool.index_project",
+        lambda root: {"total_chunks": 5, "new_chunks": 0},
+    )
+
+    informe = KnowledgeTool.refresh(tmp_path, dry_run=False)
+
+    assert informe["downloads"] == []
+    assert informe["new_papers"] == []
+    guardado = json.loads(ruta.read_text(encoding="utf-8"))
+    por_id = {s["arxiv_id"]: s for s in guardado["topics"][0]["sources"]}
+    assert por_id["1412.6980"]["estado"] == "descartada"
+    assert "cripto" in por_id["1412.6980"]["motivo"]

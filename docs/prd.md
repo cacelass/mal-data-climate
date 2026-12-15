@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 57 done · 7 pending
+**Backlog:** 5 blocked · 58 done · 6 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -222,14 +222,14 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-016 | done | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
 | OBS-001 | pending | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
 | EMB-001 | pending | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
-| KNOW-002 | pending | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
+| KNOW-002 | done | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
 | VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
 | INT-005 | done | Verificación documental de alineación con mal-core: ausencia, diff y propuesta |
 | CLIMATE-017 | done | Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada) |
 | CLIMATE-018 | pending | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | pending | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, KNOW-002, CLIMATE-018, HYDRO-003
+**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, CLIMATE-018, HYDRO-003
 
 ## Contratos de aceptación (Gherkin)
 
@@ -264,6 +264,7 @@ sub-píxel, resolución sub-5 km.
 - `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
 - `INT-005.feature` — Verificación documental de alineación con mal-core: ausencia, diff y propuesta
 - `KNOW-001.feature` — Corpus de conocimiento al día
+- `KNOW-002.feature` — Refresh de topics de dominio del corpus y fuentes fundacionales superadas
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada
 - `PACK-001.feature` — Empaquetado correcto: setuptools find_packages y wheel verificable

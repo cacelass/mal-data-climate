@@ -1011,3 +1011,20 @@ reviewer aprobado mu.cert 0.90 (enmienda de CLIMATE-015); tests/test_seas5_bcsd.
 ```
 
 </details>
+
+## KNOW-002 — Refresh de topics de dominio del corpus y fuentes fundacionales superadas
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 58.81s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** docs/knowledge/sources.json;docs/knowledge/papers/;agents/tools/knowledge_tool.py;agents/tests/test_knowledge_tool.py
+- **Decisiones:** Ventana 24m para topics de dominio con puerta de relevancia manual (11/13 candidatas eran ruido); falsas superada corregidas a vigente (429 no es ausencia); paper crypto retirado; parche: HTTP≠200 => KnowledgeError y respeta estado descartada.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; agents/tests/test_knowledge_tool.py 25 passed; barrido propio de sources.json; 4 papers dominio descargados, 6 topics con descarte motivado (429 arXiv declarado); índice 6962 chunks
+```
+
+</details>
