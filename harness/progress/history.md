@@ -1096,3 +1096,20 @@ reviewer aprobado como capacidad mu.cert 0.70; tests/test_s1_observations.py 12 
 ```
 
 </details>
+
+## EMB-001 — Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 58.91s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/olmoearth_real.py;tests/test_olmoearth_real.py;docs/references/22-emb-real.md;pyproject.toml;uv.lock
+- **Decisiones:** Lectura real por rangos (extra olmoearth zarr/obstore, s3 data.source.coop) con stats-pooling y split espacial: la ganancia aleatoria (+0,031) era fuga espacial (gap +0,060), Δespacial negativo => se descarta el embedding como covariable en esta tarea. Tarea sintética etiquetada (GSW sin metadatos de alineación).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_olmoearth_real.py 21 passed; lectura real Source Cooperative verificada aritméticamente (1.245.686.400 B); Δespacial -0,028 => NO-GO en código
+```
+
+</details>

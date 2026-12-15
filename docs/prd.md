@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 62 done · 2 pending
+**Backlog:** 5 blocked · 63 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -221,7 +221,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-015 | pending | Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma |
 | CLIMATE-016 | done | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
 | OBS-001 | done | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
-| EMB-001 | pending | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
+| EMB-001 | done | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
 | KNOW-002 | done | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
 | VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
 | INT-005 | done | Verificación documental de alineación con mal-core: ausencia, diff y propuesta |
@@ -229,7 +229,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-018 | done | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | done | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** CLIMATE-015, EMB-001
+**Pendiente de cerrar:** CLIMATE-015
 
 ## Contratos de aceptación (Gherkin)
 
@@ -252,6 +252,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-018.feature` — Validación EANI/CANI contra EOF y SST reales con decisión de gate
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `DATA-011.feature` — Materializar los ficheros del manifest de datos con sha256 verificado
+- `EMB-001.feature` — Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial
 - `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
 - `GLOBAL-005.feature` — Pool incremental de la matriz de transicion por bioma

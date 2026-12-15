@@ -1289,13 +1289,16 @@
         "Evaluación con split espacial por bioma/región (nunca aleatorio) reportando gap random-vs-espacial",
         "Adopción solo si ΔBrier/AUC espacial >= 0.03 sobre baseline topográfico+GSW, si no se descarta y queda el NO-GO"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "DATA-010",
         "RES-001",
         "OBS-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     },
     {
       "id": "KNOW-002",
