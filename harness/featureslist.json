@@ -1159,6 +1159,145 @@
       "started": "2026-12-14",
       "review_rounds": 0,
       "closed": "2026-12-14"
+    },
+    {
+      "id": "DATA-011",
+      "title": "Materializar los ficheros del manifest de datos con sha256 verificado",
+      "description": "data/raw/manifest.json declara ~1,57 GB (CHIRPS mensual/daily, ENSO, DEM, GSW) pero los ficheros no están en disco; el loader COG de CHIRPS devuelve 404 para 2019-2024. Sin datos reales no hay validación posible (bloquea VAL-001/HYDRO-001).",
+      "acceptance_criteria": [
+        "Los 5 datasets del manifest descargados y presentes en disco con sha256 coincidente con el manifest",
+        "CHIRPS 2019-2024 obtenido (arreglando la ruta COG del loader o vía alternativa documentada) o ausencia justificada por dataset con error literal",
+        "Volumen total <= 10 GB verificado con du",
+        "Manifiesto y catálogo (CAT-001) actualizados con hashes y fechas reales"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CAT-001",
+        "INT-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "INT-004",
+      "title": "Alineación en vivo del contrato forcing_interannual con mal-core",
+      "description": "INT-003 fijó el contrato v1.0 unilateralmente: en mal-core no existe schema que consuma forcing_interannual.parquet. Hay que alinearlo en vivo contra el repo hermano o versionar el diff.",
+      "acceptance_criteria": [
+        "Schema diff entre el parquet v1.0 y lo que mal-core espera/consume = 0 o diff documentado y resuelto con bump de versión del contrato",
+        "Roundtrip de integración: mal-core (o un lector suyo real) lee el parquet generado sin errores",
+        "Contrato actualizado en docs/integration_contract.md con la versión alineada"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "INT-003",
+        "INT-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CLIMATE-014",
+      "title": "Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento",
+      "description": "Xing et al. 2024 (npj CAS): el EAN explica >40% de la varianza de lluvia costera del Golfo de Guinea y predice mejor que ATL3 (r 0.61 vs 0.51); el CAN es despreciable allí. El repo usa un único ATL3.",
+      "acceptance_criteria": [
+        "Índices EANI y CANI implementados desde cajas SST publicadas y usados como covariables junto a Niño3.4 en el Markov×ENSO",
+        "ΔCRPSS >= 0.02 en JJAS (biomas sur/costa) frente a ATL3-solo en walk-forward sin degradar el norte",
+        "Matriz de transición estacional con barrera primaveral (transiciones dependientes del mes) validada en filas estocásticas",
+        "Resultados por horizonte/bioma en docs/references/16-eani-cani.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-006",
+        "ENS-001",
+        "VAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CLIMATE-015",
+      "title": "Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma",
+      "description": "Weber et al. 2026: SEAS5 crudo tiene CRPSS negativo en África (-0,22..-0,15); SEAS5-BCSD (bias-corrected, 0.25°, 1981-2024) supera la climatología en LM0 y en 69,7% de celdas en LM1-3. Atiah 2025: SEAS5.1 > CFSv2 en África Occidental. El repo usa SEAS5 crudo sintético (CLIMATE-007).",
+      "acceptance_criteria": [
+        "Miembro SEAS5-BCSD (meses 0-6) integrado como ensemble con pesos por bioma estimados OOS frente a Markov×ENSO",
+        "CRPSS de precipitación y de activación por lead 0-6 y bioma publicado en docs (curva CRPSS(lead))",
+        "Si un bioma no bate a climatología en LM0-3 degrada a climatología (gate S) y queda registrado",
+        "Sin reimplementar BCSD: uso del dataset público ya corregido"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-007",
+        "ENS-001",
+        "VAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CLIMATE-016",
+      "title": "Corrección de sesgo QM por bioma×mes de la activación antes que asimilación",
+      "description": "Tanguy et al. 2025 (316 cuencas): la corrección por quantile-mapping mejora de forma generalizada a todos los leads; el particle filter solo mejora sutilmente a lead corto y sufre colapso de pesos. Orden: BC primero, DA después con kill-criterion.",
+      "acceptance_criteria": [
+        "QM-BC OOS de las probabilidades de activación Monte Carlo por bioma×mes con ΔCRPSS(BC vs crudo) reportado",
+        "Particle filter solo se mantiene si ΔCRPSS(PF vs BC) >= 0.02 en leads 1-3 (kill-criterion en código)",
+        "Fallback de covarianza climatológica anti-colapso para ensembles pequeños (El Gharamti 2024) si se implementa PF",
+        "Decisión documentada en docs/references/17-qm-bc.md"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-008",
+        "CLIMATE-009",
+        "VAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "OBS-001",
+      "title": "Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies",
+      "description": "GSW occurrence es estático y mensual; la literatura 2024-2025 (Dieng, Slinski, Randriamihaja, Khare) converge en usar S1/DSWx por polígono como target de persistencia >=7-14d y en declarar el mínimo detectable. El repo solo tiene GSW occurrence.",
+      "acceptance_criteria": [
+        "Indicadores por depresión desde Sentinel-1 (DSWx-S1 30m u OPERA) y/o Dynamic World: onset, racha >=7-14d, nº activaciones/año, con cobertura y % bajo mínimo detectable reportados",
+        "Matriz de desacuerdo GSW vs DW vs DSWx-S1 por bioma y columna proxy_agreement en la tabla de depresiones",
+        "Depresiones bajo el mínimo detectable marcadas explícitamente, nunca inventadas",
+        "Uso como target de calibración/validación del modelo de activación documentado"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "RES-001",
+        "HYDRO-002",
+        "DATA-011"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "EMB-001",
+      "title": "Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial",
+      "description": "DATA-010 dejó el pipeline en NO-GO sintético sin lectura real (faltan zarr/obstore). Corley 2026: stats-pooling +6% en split espacial; Herzog 2025/Ai2 2026: embeddings anualizados no sirven para dinámica mensual. Solo tiene sentido como covariable estática evaluada con split espacial.",
+      "acceptance_criteria": [
+        "Lectura real por rangos (zarr/obstore en extra opcional) de un AOI acotado (~2000 km2) registrando bytes leídos",
+        "Stats-pooling (min/max/mean/std) por polígono de depresión, nunca media sola",
+        "Evaluación con split espacial por bioma/región (nunca aleatorio) reportando gap random-vs-espacial",
+        "Adopción solo si ΔBrier/AUC espacial >= 0.03 sobre baseline topográfico+GSW, si no se descarta y queda el NO-GO"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "DATA-010",
+        "RES-001",
+        "OBS-001"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "KNOW-002",
+      "title": "Refresh de topics de dominio del corpus y fuentes fundacionales superadas",
+      "description": "38 de 53 topics no tienen fuente fija, incluidos los 9 de dominio del objetivo (0 candidatos en 6 meses); 2 fuentes fundacionales están superadas. El corpus crece hacia la pregunta del proyecto (KNOW-001) y hay que mantenerlo.",
+      "acceptance_criteria": [
+        "Los 9 topics de dominio con fuentes candidatas evaluadas (descargadas o descartadas con motivo escrito) en sources.json",
+        "Fuentes superadas actualizadas a su versión vigente con motivo",
+        "rag refresh --dry-run y búsqueda --file_type knowledge verificadas tras el refresh",
+        "Fecha de última verificación actualizada en sources.json"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "KNOW-001"
+      ],
+      "touched_files": []
     }
   ]
 }
