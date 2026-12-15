@@ -1392,13 +1392,16 @@
         "Decisión de gate registrada: no adoptar EANI-proxy MJ→JJAS (Δ sur negativo), ATL3+ONI donde bate a climatología y climatología en savanna",
         "docs/references/16-eani-cani.md actualizado con procedencia, tabla proxy-EOF y tabla Δ real"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-006",
         "ENS-001",
         "VAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     },
     {
       "id": "HYDRO-003",

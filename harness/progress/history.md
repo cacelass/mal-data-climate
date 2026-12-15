@@ -1028,3 +1028,20 @@ reviewer aprobado mu.cert 0.85; agents/tests/test_knowledge_tool.py 25 passed; b
 ```
 
 </details>
+
+## CLIMATE-018 — Validación EANI/CANI contra EOF y SST reales con decisión de gate
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 59.47s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/eani_cani.py;tests/test_eani_cani.py;docs/references/16-eani-cani.md
+- **Decisiones:** Gate CLIMATE-018: no adoptar EANI-proxy MJ→JJAS (Δ real vs ATL3+ONI coastal −0.2536, forest −0.1887); mantener ATL3+ONI en coastal/forest (CRPSS +0.3102/+0.2181) y climatología en savanna (ningún modelo bate a climatología); reabrir solo con EOF exactas del paper o predictores/período ampliados con SST observado.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado (enmienda) mu.cert 0.90; tests/test_eani_cani.py 30 passed; correlaciones proxy-EOF +0.78/+0.87 y ΔCRPSS real reproducidos por reviewer; sha256 SST verificado
+```
+
+</details>

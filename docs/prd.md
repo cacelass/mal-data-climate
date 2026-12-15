@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 58 done · 6 pending
+**Backlog:** 5 blocked · 59 done · 5 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -226,10 +226,10 @@ sub-píxel, resolución sub-5 km.
 | VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
 | INT-005 | done | Verificación documental de alineación con mal-core: ausencia, diff y propuesta |
 | CLIMATE-017 | done | Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada) |
-| CLIMATE-018 | pending | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
+| CLIMATE-018 | done | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | pending | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, CLIMATE-018, HYDRO-003
+**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, HYDRO-003
 
 ## Contratos de aceptación (Gherkin)
 
@@ -249,6 +249,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
 - `CLIMATE-016.feature` — Corrección de sesgo QM por bioma×mes de la activación antes que asimilación
 - `CLIMATE-017.feature` — Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada)
+- `CLIMATE-018.feature` — Validación EANI/CANI contra EOF y SST reales con decisión de gate
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
