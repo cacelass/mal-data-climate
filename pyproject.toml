@@ -1,6 +1,6 @@
 [project]
 name = "mal_data_climate"
-version = "0.1.61"
+version = "0.1.62"
 description = "Data pipeline para predicción climática interanual de hábitat de malaria — MalariaSentinel"
 authors = [
   { name = "Alejandro Cancelas Chapela" }
@@ -70,6 +70,15 @@ geo = [
     "rasterio>=1.5.2",    # rasters (DEM, Global Surface Water) y COG por ventana
     "xarray>=2026.9.0",   # NetCDF (CHIRPS)
     "netcdf4>=1.7.5",     # motor de NetCDF4 para xarray
+]
+
+# OlmoEarth: embeddings anuales precomputados (Ai2) en Source Cooperative
+# (Zarr v3 por zona UTM, acceso público anónimo vía S3). Solo lo necesita
+# mal_data_climate/ml/olmoearth_real.py (EMB-001); el resto del pipeline
+# no lee el store. Sin este extra el lector degrada a backend inyectable.
+olmoearth = [
+    "zarr>=3",   # lectura por rangos del store Zarr v3
+    "obstore",   # store S3 de Source Cooperative sin firma (skip_signature)
 ]
 
 

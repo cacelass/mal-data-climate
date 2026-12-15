@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 54 done · 8 pending
+**Backlog:** 5 blocked · 55 done · 9 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -216,16 +216,20 @@ sub-píxel, resolución sub-5 km.
 | VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 | DATA-011 | pending | Materializar los ficheros del manifest de datos con sha256 verificado |
-| INT-004 | pending | Alineación en vivo del contrato forcing_interannual con mal-core |
-| CLIMATE-014 | pending | Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento |
+| INT-004 | blocked | Alineación en vivo del contrato forcing_interannual con mal-core |
+| CLIMATE-014 | blocked | Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento |
 | CLIMATE-015 | pending | Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma |
 | CLIMATE-016 | pending | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
 | OBS-001 | pending | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
 | EMB-001 | pending | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
 | KNOW-002 | pending | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
 | VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
+| INT-005 | done | Verificación documental de alineación con mal-core: ausencia, diff y propuesta |
+| CLIMATE-017 | pending | Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada) |
+| CLIMATE-018 | pending | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
+| HYDRO-003 | pending | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** DATA-011, INT-004, CLIMATE-014, CLIMATE-015, CLIMATE-016, OBS-001, EMB-001, KNOW-002
+**Pendiente de cerrar:** DATA-011, CLIMATE-015, CLIMATE-016, OBS-001, EMB-001, KNOW-002, CLIMATE-017, CLIMATE-018, HYDRO-003
 
 ## Contratos de aceptación (Gherkin)
 
@@ -256,6 +260,7 @@ sub-píxel, resolución sub-5 km.
 - `HYDRO-002.feature` — Modelo hidrológico ejecutable listo para calibrar con datos reales
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
+- `INT-005.feature` — Verificación documental de alineación con mal-core: ausencia, diff y propuesta
 - `KNOW-001.feature` — Corpus de conocimiento al día
 - `MODEL-001.feature` — Baseline entrenado y evaluado
 - `NB-001.feature` — Notebooks del sistema completo, solo cuando la infraestructura este cerrada

@@ -1,28 +1,114 @@
 # reviewer · HYDRO-001
 
-- **Fecha:** 2026-12-14
+- **Fecha:** 2026-12-15
 - **Veredicto:** rechazado
-- **Certeza:** 0.95
+- **Certeza:** 0.90
 
-## Criterios (rúbrica R-1..R-6)
-R-1: no cumplido — Criterios literales 1-4 NO cumplidos frente a datos reales: verificado en data/ que SoilGrids no existe (sin ficheros de suelo), GSW declarado en data/raw/manifest.json pero data/raw/jrc_gsw/ghana_gsw_occurrence.tif inexistente, sin ET de producto (MOD16/ERA5-Land/GLEAM) ni FLUXNET. El código implementa como estructura ejecutable balance ΔV=Pdirecta+escorrentia-ET-I-Q, Green-Ampt, SCS-CN/coeficiente, Hargreaves/Penman-Monteith, calibración por rejilla, persistencia y Monte Carlo determinista; la calibración/demo usan recuperación sintética en modelo perfecto (RMSE 0 sintético), no validación real. Criterio 5 (MC parámetros+forcing reportado) y 6 (docs/references/07-hidrologia.md con assumptions/limitaciones) sí están implementados, pero no compensan 1-4.
-R-2: cumplido — tests/test_hydrology.py (24 passed en revisión acotada) importa mal_data_climate.ml.hydrology y fallaría si se revierte el fichero; incluye cierre de balance paso a paso, recuperación sintética de calibración y determinismo MC. Verificación propia: cierre máximo 5.77e-15 m3, MC misma semilla idéntico.
-R-3: cumplido — código autocontenido en mal_data_climate/ml/hydrology.py, sin tocar otros módulos; un dueño por recurso respetado.
-R-4: cumplido — diff acotado a 3 ficheros nuevos: mal_data_climate/ml/hydrology.py, tests/test_hydrology.py, docs/references/07-hidrologia.md (git status acotado). Sin reformateos ajenos.
-R-5: cumplido — funciones/dataclasses concretas; sin interfaz anticipada con una sola implementación ni loader especulativo.
-R-6: cumplido — sin secretos ni rutas absolutas en los 3 ficheros (grep sin coincidencias); el scan global de secrets solo devuelve fixtures falsos preexistentes en agents/tests, ajenos a HYDRO-001.
+# reviewer · HYDRO-001 — RONDA 2
 
-## Evidencia ejecutada (acotada, sin gate completo por instrucción de la tarea)
-OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest tests/test_hydrology.py -q -> 24 passed
-uv run ruff check mal_data_climate/ml/hydrology.py tests/test_hydrology.py -> All checks passed!
-uv run mypy --strict mal_data_climate/ml/hydrology.py -> Success: no issues found in 1 source file
-Demo/doc etiquetan sintético: DEMO SINTÉTICA / ESTO NO ES VALIDACIÓN.
+Veredicto: RECHAZADO para cerrar HYDRO-001 tal como esta escrita. El trabajo
+real ejecutado es honesto y reutilizable, pero no satisface los criterios 2
+y 4 literales; cerrarla marcaria como cumplido un RMSE<3d que es 65,7d
+(rejilla primaria) / 23,5d (extendida) contra proxy mensual. Patron
+VAL-001->VAL-003 y CLIMATE-014->018: la enmienda se aprueba, la original
+queda blocked. Prescripcion accionable: el lider crea HYDRO-003 (calibracion
+contra proxy mensual ejecutada + ET0 calculada etiquetada + MC + doc/datos,
+con el criterio diario RMSE<3d pendiente de observacion diaria de campo,
+que permanece en HYDRO-001 blocked); con esa enmienda, esta misma evidencia
+sostiene un aprobado sin rehacer el trabajo.
+
+Gate ejecutado por mi: harness gate -> success=false por errores pytest en
+tests/test_build_features.py, test_habitat_enpeu.py, test_predict_model.py
+(fuera de alcance HYDRO, arbol compartido con agentes en paralelo; no
+atribuible a esta feature ni tocado). Verificacion acotada ordenada por el
+lider: sin suite completa ni gate verde exigible en esta ronda; el gate
+completo lo exige harness finish al cerrar la enmienda.
+
+## Criterios (rubrica R-1..R-6, + R-7)
+R-1: NO cumplido — criterio a criterio contra featureslist HYDRO-001:
+(1) SoilGrids descargado/procesado/alineado: SI (63 celdas 0,05deg rejilla
+CHIRPS, 62/63 con dato, celda (95,37) sin pixeles documentada; reproducido
+por mi desde parquet: medias AOI clay 0,2238/silt 0,2372/sand 0,5389).
+(2) ET integrado (MOD16/ERA5-Land/GLEAM) validado FLUXNET: NO — TerraClimate
+404 literal, sin credenciales CDS (~/.cdsapirc inexistente, solo existencia
+comprobada), GLEAM/SSEBop no descargados; usado ET0 FAO-56 CALCULADA desde
+ERA5/Open-Meteo 2020 real (media 3,53 mm/d), etiquetada como calculada en
+doc y datos.json; sin validacion FLUXNET. Parcial honesto, no literal.
+(3) Balance calibrado con observaciones reales: PARCIAL — calibracion
+1-parametro (rejilla infiltracion geomspace(0.05,3,25), borde x0,05) contra
+proxy MENSUAL GSW MonthlyHistory 2020 real (celda estacional (93,35), rachas
+[3,1,1,1] meses -> [91,30] d, n=2 eventos), geometria SUPUESTA sin DEM.
+Reproducidas por mi las fracciones mensuales de la celda (coinciden con
+datos.json) y suelo de la celda (clay 0,22952/silt 0,28967/sand 0,48081,
+Ks 566,9 mm/d, CN 74). No es persistencia diaria observada.
+(4) Persistencia RMSE<3d y bias<1d: NO — RMSE 65,74d bias -59d (primaria),
+23,51d extendida (x0,012); el propio doc/datos.json declara que el criterio
+diario no es demostrable con GSW mensual (Jul 100% y Sep 99,5% sin dato).
+El doc NO vende el proxy como validacion diaria (encabezado y seccion
+Datos reales lo dicen expresamente).
+(5) Monte Carlo: SI como propagacion (200 muestras, semilla 7,
+p10/p50/p90 = 0/1,5/10 d en datos.json; codigo testeado).
+(6) Doc assumptions + procedencia: SI (07-hidrologia.md + 07-hidrologia-
+datos.json con URLs, hashes, fallos literales REST 45-51s/null, FTP 404
+ruta /GSW/v1_4/ vs real GSWE VER4-0, timeouts).
+
+R-2: cumplido — OMP_NUM_THREADS=1 pytest tests/test_hydrology.py
+tests/test_hydrology_real.py -q -> 37 passed in 5.97s (ejecutado por mi;
+incluye integracion con parquet reales, sin skips). Revertir soilgrids_
+loader/hidrology nuevas rompe imports y tests (URLs VRT/GSW, unidades,
+agregacion a celdas, rachas mensuales, PM serie).
+
+R-3: cumplido — codigo donde le toca: mal_data_climate/ml/hydrology.py
+(+penman_monteith_series, gsw_monthly_tile_url, fracciones/racha GSW) y
+mal_data_climate/ml/soilgrids_loader.py nuevo; tests propios; doc y
+datos.json en docs/references/; datos en data/processed/ (fuera de git).
+
+R-4: cumplido (acotado) — diff acotado a la feature: git status/diffstat =
+hydrology.py y 07-hidrologia.md modificados + soilgrids_loader.py,
+test_hydrology_real.py, 07-hidrologia-datos.json nuevos. El resto del
+arbol sucio es trabajo paralelo (DATA-011/INT-005/etc.), no atribuible a
+HYDRO-001 ni tocado por mi.
+
+R-5: cumplido — funciones concretas (URL, conversion, agregacion,
+fracciones), ninguna interfaz con una sola implementacion ni abstraccion
+anticipada.
+
+R-6: cumplido (acotado) — grep secretos/rutas absolutas en los 6 ficheros:
+solo la palabra secretos en prosa y la mención de ~/.cdsapirc como
+comprobacion de existencia; 0 credenciales, 0 rutas /home/. ruff check
+(4 ficheros) -> All checks passed; mypy --strict hydrology.py +
+soilgrids_loader.py -> Success. El escaneo global de secretos no se ejecuto
+por la verificacion acotada ordenada.
+
+R-7: cumplido — hashes recomputados por mi coinciden exactamente con
+datos.json: soilgrids f29d3c4f... (19098 B), gsw derivados eaa5dc4b...,
+openmeteo 866737fc..., y las 12 ventanas gsw_months/*.npy. Cifras de suelo
+y fracciones GSW reproducidas desde los parquet (ver R-1). Las cifras de
+calibracion del doc/datos.json son internamente consistentes (65,74/-59 en
+borde; 23,51 extendida) y se presentan como incompatibilidad de escalas,
+no como validacion.
 
 ## Bloqueantes
-1. Descargar/procesar/alinear SoilGrids a grid CHIRPS (o retirar el criterio del contrato mediante cambio de alcance aprobado explícitamente).
-2. Integrar ET de producto real (MOD16/ERA5-Land/GLEAM) y validar contra FLUXNET si disponible, o reformular el criterio.
-3. Obtener persistencia observada real (GSW con fichero presente, altimetría o in-situ) y calibrar contra ella — no recuperación sintética.
-4. Reportar en caso de validación real (fuera de muestra) RMSE < 3 días y bias < 1 día de persistencia predicha vs observada.
+1. Criterio 4 de HYDRO-001 (RMSE<3d, bias<1d diario) NO cumplido ni
+   demostrable con GSW mensual; criterio 2 (producto ET + FLUXNET) no
+   cumplido literalmente (ET0 calculada). Cerrar HYDRO-001 afirmaria lo
+   contrario: R-1 no se cumple.
+2. HYDRO-003 no existe aun en featureslist.json (grep 0 hits): no hay
+   contrato enmendado que aprobar en esta ronda.
+
+Que haria aprobar: alta por el lider de HYDRO-003 con criterios re-escritos
+(1 SoilGrids alineado, 2 ET0 FAO-56 calculada desde ERA5/Open-Meteo
+etiquetada NO-producto y sin claim FLUXNET, 3 calibracion contra proxy
+mensual GSW ejecutada con RMSE reportado tal cual, 4 Monte Carlo, 5
+doc+datos.json con hashes/fallos), dejando el criterio diario pendiente de
+observacion diaria de campo en HYDRO-001 (sigue blocked). Entonces mi
+veredicto sobre HYDRO-003 puede ser aprobado reutilizando esta evidencia.
 
 ## No bloqueante
-La implementación ejecutable y el etiquetado honesto de datos sintéticos son sólidos; el rechazo es por brecha de datos/validación literal, no por calidad del código. Cuando existan datos reales, reevaluar con calibración/validación contra observaciones.
+- La rejilla de calibracion no queda como script/test reproducible en el
+  repo (metodo, eventos y resultados en datos.json si); conviene que la
+  enmienda HYDRO-003 lo deje ejecutable si el lider la implementa como
+  feature nueva en vez de solo de backlog.
+- Verificacion acotada por instruccion (paralelo DATA-011/otros; sin suite
+  completa y con gate global en rojo por ficheros ajenos): por eso
+  mu.cert=0.90 y no mayor.

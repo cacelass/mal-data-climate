@@ -960,3 +960,20 @@ reviewer aprobado mu.cert 0.90; tests walk_forward+hindcast_real 29 passed; hash
 ```
 
 </details>
+
+## INT-005 — Verificación documental de alineación con mal-core: ausencia, diff y propuesta
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 58.96s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** docs/references/18-int004-alineacion.md;docs/integration_contract.md
+- **Decisiones:** Enmienda del lider: cierre documental (ausencia verificada + diff + propuesta) porque la contraparte en mal-core no existe y adoptarla es trabajo en el repo MalariaSentinel (INT-004 blocked). Sin bump de schema_version: el contrato v1.0 sigue unilateral.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.90; tests/test_forcing_export.py 35 passed; busqueda mal-core re-ejecutada por reviewer (171 ficheros, 0 hits); gate previos fallaron solo por tests de features paralelas en curso (HYDRO/DATA-011), ya resueltos
+```
+
+</details>

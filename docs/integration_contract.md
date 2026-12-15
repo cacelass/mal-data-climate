@@ -135,8 +135,18 @@ Al implementar INT-003 no se encontró un `mal-core/schemas/` en el repo
 hermano `../mal-core` del workspace (sin referencias a
 `forcing_interannual`), así que el contrato se fijó desde el spec INT-003 /
 issue 07 y el mapa INT-001 (loaders, unidades y manifest de mal-commonlib).
-La verificación de lectura desde mal-core en vivo queda **pendiente** de
-que mal-core exponga su schema/lector; hasta entonces, el roundtrip
-`write_forcing`→`read_forcing` de este repo es la única prueba ejecutable
-del contrato. Si el schema de mal-core difiere, se ajusta aquí con bump
-de versión según la política anterior, no en silencio.
+
+**INT-004 (2026-12-15) re-verificó la alineación en vivo, solo lectura en
+mal-core:** sigue sin existir contraparte — ni `schemas/`, ni
+`schema_version`, ni Parquet/pyarrow, ni los 10 nombres de campo del
+contrato (0 hits); el único «forcing» es el `DailyForcing` diario en
+memoria del ABM (`pool_hydrology.py`/`.hpp`), no un schema de fichero.
+Diff = sin contraparte que alinear, **sin cambio de contrato ni bump**:
+la evidencia completa, el diff contra ese vecino (p. ej. `precip_mm`
+mm/month ≠ `rain_mm` mm/day; `soil_moisture` ≠ `water_frac`) y el schema
+mínimo propuesto para mal-core están en
+`docs/references/18-int004-alineacion.md`. Hasta que mal-core exponga su
+schema/lector, el roundtrip `write_forcing`→`read_forcing` de este repo
+es la única prueba ejecutable del contrato. Si el schema de mal-core
+difiere cuando exista, se ajusta aquí con bump de versión según la
+política anterior, no en silencio.

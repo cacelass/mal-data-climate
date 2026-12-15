@@ -948,7 +948,7 @@
         "INT-002"
       ],
       "touched_files": [],
-      "review_rounds": 1,
+      "review_rounds": 2,
       "blocked_reason": "Datos reales no disponibles en el repo: sin SoilGrids descargado, sin ET de producto (MOD16/ERA5/GLEAM) ni persistencia observada (GSW declarado en manifest pero fichero ausente). El código queda en HYDRO-002 listo para caliibrar cuando lleguen. Revisión ronda 1: rechazada por literalidad de datos, no por calidad."
     },
     {
@@ -1186,12 +1186,14 @@
         "Roundtrip de integración: mal-core (o un lector suyo real) lee el parquet generado sin errores",
         "Contrato actualizado en docs/integration_contract.md con la versión alineada"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "INT-003",
         "INT-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "review_rounds": 1,
+      "blocked_reason": "Sin contraparte en mal-core: no existe schema/lector de forcing_interannual (verificado 2026-12-15, 171 ficheros, 0 hits). INT-003 quedo unilateral. La adopcion real (schema+pyarrow+lector+tests en mal-core) es trabajo en el repo MalariaSentinel; la propuesta esta en docs/references/18-int004-alineacion.md. El cierre documental de esta verificacion va en INT-005."
     },
     {
       "id": "CLIMATE-014",
@@ -1203,13 +1205,15 @@
         "Matriz de transición estacional con barrera primaveral (transiciones dependientes del mes) validada en filas estocásticas",
         "Resultados por horizonte/bioma en docs/references/16-eani-cani.md"
       ],
-      "status": "pending",
+      "status": "blocked",
       "depends_on": [
         "CLIMATE-006",
         "ENS-001",
         "VAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "review_rounds": 2,
+      "blocked_reason": "Rechazada en revision (2 rondas) por literalidad: el criterio ΔCRPSS>=+0.02 no se cumple sobre datos reales (EANI-proxy MJ-JJAS Δ=-0,25 coastal, -0,19 forest; el paper no se transfiere con proxies de caja a estas bandas/periodo). La ejecucion real queda cerrada en CLIMATE-018 con contrato enmendado por el lider (validacion ejecutada + resultado reportado + decision de gate). Reabrir solo si se validan EOF exactas del paper o se amplian predictores/periodo con SST observado."
     },
     {
       "id": "CLIMATE-015",
@@ -1227,7 +1231,8 @@
         "ENS-001",
         "VAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "review_rounds": 1
     },
     {
       "id": "CLIMATE-016",
@@ -1324,6 +1329,86 @@
       "started": "2026-12-15",
       "review_rounds": 0,
       "closed": "2026-12-15"
+    },
+    {
+      "id": "INT-005",
+      "title": "Verificación documental de alineación con mal-core: ausencia, diff y propuesta",
+      "description": "Enmienda del líder tras rechazo de INT-004 por literalidad: la alineación en vivo exige una contraparte en mal-core que no existe (verificado exhaustivamente). El contrato honesto es verificar la ausencia con evidencia reproducible, documentar el diff campo a campo contra el vecino real (DailyForcing del ABM) y dejar la propuesta de adopción lista para implementar en MalariaSentinel. INT-004 queda blocked hasta que mal-core adopte el schema.",
+      "acceptance_criteria": [
+        "Evidencia reproducible de búsqueda en mal-core (171 ficheros, 0 hits de forcing_interannual/parquet/pyarrow) registrada en docs/references/18-int004-alineacion.md",
+        "Diff campo a campo documentado contra DailyForcing (precip_mm mensual vs rain_mm diario, soil_moisture vs water_frac, temperature_c ambiguo, member_id/metadatos sin equivalente)",
+        "Propuesta concreta de adopción para mal-core (módulo schemas/forcing_interannual.py, dependencia pyarrow, lector que rechaza version distinta de 1.0/duplicados/NaN, tests)",
+        "docs/integration_contract.md actualizado reflejando el estado verificado 2026-12-15 y apuntando a la referencia 18",
+        "Roundtrip propio write_forcing/read_forcing verde (tests/test_forcing_export.py) sin afirmar consumo en mal-core"
+      ],
+      "status": "done",
+      "depends_on": [
+        "INT-003",
+        "INT-001"
+      ],
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
+    },
+    {
+      "id": "CLIMATE-017",
+      "title": "Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada)",
+      "description": "Enmienda del líder tras rechazo de CLIMATE-015: el dataset SEAS5-BCSD exige login en WDCC (downloadInfo=null sin sesión, verificado con sonda), así que no hay ingesta real posible sin credenciales del usuario. El contrato alcanzable es el pipeline completo (fusión BCSD 0-6m + Markov×ENSO 7-24m, λ OOS por bioma, gate de degradación) validado sobre fixture sintética etiquetada, con CRPSS de precipitación Y de activación, más la sonda de acceso que documenta el bloqueo. La ingesta real queda para cuando haya cuenta WDCC (follow-up de CLIMATE-015).",
+      "acceptance_criteria": [
+        "Fusión BCSD (leads 0-6) + Markov×ENSO ENS-001 (7-24) con pesos lambda por bioma estimados OOS",
+        "CRPSS de precipitación por bioma×lead 0-6 publicado en docs con valores literales de la fixture etiquetada",
+        "CRPSS de activación (probabilidad Bernoulli vs climatología de activación) por bioma×lead con el mismo gate de degradación",
+        "Gate por bioma×lead en código: CRPSS<=0 degrada a climatología y queda registrado por bioma",
+        "Sonda WDCC reproducible en el módulo que documenta el login requerido (sin credenciales no hay descarga real y se dice tal cual)",
+        "Interfaz acepta arrays BCSD reales (miembros×leads×celdas) sin cambios de código cuando haya acceso"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-007",
+        "ENS-001",
+        "VAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "CLIMATE-018",
+      "title": "Validación EANI/CANI contra EOF y SST reales con decisión de gate",
+      "description": "Enmienda del líder tras dos rechazos de CLIMATE-014 por literalidad: la validación real (OISST descargado, proxies correlacionan r=0,78-0,87 con los EOF del paper) da ΔCRPSS negativo en el sur (EANI peor que ATL3), así que el contrato honesto es ejecutar la validación completa, reportar el resultado tal cual y aplicar la decisión de gate: no adoptar EANI-proxy MJ-JJAS, mantener ATL3+ONI en sur y climatología en savanna.",
+      "acceptance_criteria": [
+        "SST OISST real descargado con procedencia (URL PSL THREDDS, sha256, tamaño) y lado reproducible offline desde data/",
+        "Correlaciones proxy-caja vs EOF (PC1∓PC3 del paper) reportadas para EANI y CANI (mensual y media MJ)",
+        "Walk-forward observado MJ→JJAS con lluvia CHIRPS real por bandas (incluida savanna) y ΔCRPSS de EANI/CANI/EANI+CANI vs ATL3+ONI reportado tal cual, negativos incluidos, sin barrido para buscar el signo favorable",
+        "Sin fuga temporal (climatología SST expansiva por split, años imputados excluidos del score)",
+        "Decisión de gate registrada: no adoptar EANI-proxy MJ→JJAS (Δ sur negativo), ATL3+ONI donde bate a climatología y climatología en savanna",
+        "docs/references/16-eani-cani.md actualizado con procedencia, tabla proxy-EOF y tabla Δ real"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "CLIMATE-006",
+        "ENS-001",
+        "VAL-002"
+      ],
+      "touched_files": []
+    },
+    {
+      "id": "HYDRO-003",
+      "title": "Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales",
+      "description": "Enmienda del líder tras dos rechazos de HYDRO-001 por literalidad: con datos reales descargados (SoilGrids VRT, GSW mensual, ERA5/Open-Meteo) la calibración contra el proxy mensual GSW da RMSE 65,7d (23,5d extendida): el criterio diario RMSE<3d no es demostrable con GSW mensual y geometría supuesta sin DEM. El contrato honesto es ejecutar la calibración real contra el proxy, reportarla tal cual y dejar el criterio diario para observación diaria de campo en HYDRO-001 (sigue blocked).",
+      "acceptance_criteria": [
+        "SoilGrids 2.0 real descargado (VRT isric.org sin clave), agregado a las 63 celdas 0,05° del AOI Kumasi con sha256 y medias reportados (arcilla/limo/arena/SOC/bdod), celda sin suelo documentada",
+        "ET0 FAO-56 calculada desde forcing ERA5/Open-Meteo real etiquetada como calculada (sin claim de producto MOD16/GLEAM ni validación FLUXNET)",
+        "GSW MonthlyHistory 2020 real descargado (12 meses, hashes por mes) con faltantes declarados y celda estacional representante identificada con criterio",
+        "Calibración por rejilla (1 parámetro) contra el proxy mensual ejecutada y reportada tal cual (RMSE 65,7d primaria, 23,5d extendida, bias, Monte Carlo con percentiles)",
+        "Documentación de assumptions/limitaciones y procedencia completa en docs/references/07-hidrologia.md y 07-hidrologia-datos.json, sin vender el proxy como validación diaria"
+      ],
+      "status": "pending",
+      "depends_on": [
+        "GLOBAL-006",
+        "GLOBAL-007",
+        "INT-002"
+      ],
+      "touched_files": []
     }
   ]
 }
