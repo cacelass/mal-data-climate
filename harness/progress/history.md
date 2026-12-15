@@ -1113,3 +1113,20 @@ reviewer aprobado mu.cert 0.85; tests/test_olmoearth_real.py 21 passed; lectura 
 ```
 
 </details>
+
+## HYDRO-004 — Forcing ET0 diario real desde NASA POWER (sin credenciales) para el balance hídrico
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 895 passed, 30 skipped, 6 deselected, 27 warnings in 119.91s (0:01:59)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/nasa_power.py;mal_data_climate/ml/hydrology.py;tests/test_nasa_power.py;docs/references/23-nasa-power.md
+- **Decisiones:** Forcing diario anonimo NASA POWER (regional rechazado por API <2 grados => punto 6.75,-1.6) con ET0 FAO-56 comparada vs Open-Meteo (sesgo -0,24 mm/d). GWET de MERRA-2 solo covariable de modelo etiquetada, nunca target. Precipitacion NASA vs Open-Meteo discrepante reportada sin adjudicar.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests nasa_power+hydrology+real 50 passed; descarga real verificada (sha256 72f3f1f5, 366 dias sin NaN, ET0 recomputada por reviewer)
+```
+
+</details>

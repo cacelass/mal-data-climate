@@ -1267,6 +1267,106 @@ def run_demo() -> str:
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------
+# HYDRO-004 (añadido aditivo al final): ET0 FAO-56 desde series NASA POWER
+# ---------------------------------------------------------------------------
+
+from collections.abc import Mapping as _NasaPowerMapping  # noqa: E402 - añadido al final sin tocar los imports existentes
+
+
+def penman_monteith_et0_from_nasa_power_series(
+    series: _NasaPowerMapping[str, Sequence[float | None] | np.ndarray],
+    dates: Sequence[str],
+) -> tuple[tuple[str, ...], np.ndarray]:
+    """ET0 diaria FAO-56 desde un dict de series NASA POWER (HYDRO-004).
+
+    Adaptador aditivo: no duplica la física — delega día a día en
+    ``penman_monteith_et_mm`` (Penman-Monteith simplificado ya validado en
+    HYDRO-001/002/003), con la misma estimación de ``Rn`` por defecto, para
+    que la comparación NASA POWER vs Open-Meteo sea entre forcings y no
+    entre métodos. ``ALLSKY_SFC_LW_DWN`` y ``PS`` de NASA POWER se
+    descargan pero **no** entran aquí: usarlos cambiaría el método
+    (``Rn`` con onda larga y ``γ`` con presión) y rompería esa
+    comparabilidad; quedan disponibles para una variante futura etiquetada.
+
+    Variables NASA POWER aceptadas (unidades de la API):
+
+    * ``T2M`` (°C) para la media; si falta, ``(T2M_MAX+T2M_MIN)/2``.
+    * ``ALLSKY_SFC_SW_DWN`` (MJ/m²/día) — obligatoria: es ``Rs``.
+    * ``RH2M`` (%) → fracción; si falta, HR derivada de ``T2MDEW`` con la
+      misma forma de Magnus de ``penman_monteith_et_mm``
+      (``ea/es(Tmean)``, recortada a [0, 1]).
+    * ``WS2M`` (m/s); si falta, el defecto 2,0 m/s de la función escalar.
+
+    ``dates`` se parsea como fecha ISO (``YYYY-MM-DD``; se acepta también el
+    formato compacto NASA ``YYYYMMDD``) y se devuelve normalizada a ISO,
+    exigiendo orden estrictamente creciente. El fill NASA ``-999`` y los
+    ``None`` de un JSON guardado se tratan como NaN: ese día devuelve ET0
+    NaN (nunca un número inventado) y el resto de la serie no se contamina.
+
+    Returns:
+        ``(fechas_iso, et0_mm_dia)`` alineados, con la longitud de ``dates``.
+    """
+    from datetime import date as _date
+    from datetime import datetime as _datetime
+
+    if len(dates) == 0:
+        raise ValueError("dates vacío: se necesita al menos un día")
+    parsed_dates: list[_date] = []
+    for raw in dates:
+        text = str(raw).strip()
+        try:
+            parsed = _date.fromisoformat(text) if "-" in text else _datetime.strptime(text, "%Y%m%d").date()
+        except ValueError as exc:
+            raise ValueError(f"fecha inválida (se espera ISO YYYY-MM-DD o YYYYMMDD): {raw!r}") from exc
+        parsed_dates.append(parsed)
+    if any(b <= a for a, b in zip(parsed_dates, parsed_dates[1:], strict=False)):
+        raise ValueError("dates debe ser estrictamente creciente (serie diaria alineada)")
+    n_days = len(parsed_dates)
+    iso_dates = tuple(d.isoformat() for d in parsed_dates)
+
+    def _series(name: str) -> np.ndarray | None:
+        if name not in series:
+            return None
+        arr = np.array(series[name], dtype=float)  # copia: no mutar al llamante; None -> NaN
+        if arr.ndim != 1 or arr.shape != (n_days,):
+            raise ValueError(f"serie {name} con longitud {arr.shape} distinta de dates ({n_days},)")
+        arr[arr == -999.0] = np.nan  # fill NASA POWER sin pasar por el parser
+        return arr
+
+    t2m = _series("T2M")
+    if t2m is not None:
+        tmean = t2m
+    else:
+        tmax, tmin = _series("T2M_MAX"), _series("T2M_MIN")
+        if tmax is None or tmin is None:
+            raise ValueError("se necesita T2M o T2M_MAX+T2M_MIN para la temperatura media")
+        tmean = 0.5 * (tmax + tmin)
+    solar = _series("ALLSKY_SFC_SW_DWN")
+    if solar is None:
+        raise ValueError("se necesita ALLSKY_SFC_SW_DWN (radiación solar incidente, MJ/m²/día)")
+    rh_pct = _series("RH2M")
+    if rh_pct is not None:
+        rh_frac = rh_pct / 100.0
+    else:
+        tdew = _series("T2MDEW")
+        if tdew is None:
+            raise ValueError("se necesita RH2M o T2MDEW para la humedad relativa")
+        es_mean = 0.6108 * np.exp(17.27 * tmean / (tmean + 237.3))
+        es_dew = 0.6108 * np.exp(17.27 * tdew / (tdew + 237.3))
+        rh_frac = np.clip(es_dew / es_mean, 0.0, 1.0)
+    wind = _series("WS2M")
+    wind_arr = wind if wind is not None else np.full(n_days, 2.0)
+
+    et0 = np.full(n_days, np.nan, dtype=float)
+    for i in range(n_days):
+        t_i, rs_i, rh_i, w_i = float(tmean[i]), float(solar[i]), float(rh_frac[i]), float(wind_arr[i])
+        if not (np.isfinite(t_i) and np.isfinite(rs_i) and np.isfinite(rh_i) and np.isfinite(w_i)):
+            continue  # día con fill/sin dato: ET0 NaN, explícito
+        et0[i] = penman_monteith_et_mm(t_i, rs_i, rh_i, w_i)
+    return iso_dates, et0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI: ``python -m mal_data_climate.ml.hydrology --demo`` (fixture sintética)."""
     parser = argparse.ArgumentParser(description="Balance hídrico de depresiones (demo sintética etiquetada)")

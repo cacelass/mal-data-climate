@@ -1434,6 +1434,26 @@
       "started": "2026-12-15",
       "review_rounds": 0,
       "closed": "2026-12-15"
+    },
+    {
+      "id": "HYDRO-004",
+      "title": "Forcing ET0 diario real desde NASA POWER (sin credenciales) para el balance hídrico",
+      "description": "HYDRO-003 calculó ET0 FAO-56 desde un punto Open-Meteo/ERA5. NASA POWER (power.larc.nasa.gov) verificado anónimo HTTP 200 en Ghana: precipitación diaria corregida, Tmax/Tmin, punto de rocío, HR, viento a 2m, radiación LW/SW y presión por punto o regional, sin registro. Esta feature descarga ese forcing diario para las celdas del AOI, calcula ET0 FAO-56 Penman-Monteith por celda con la cadena ya validada de hydrology.py, y lo deja enchufable como forcing del balance (GWET de MERRA-2 solo como covariable de modelo etiquetada, nunca como observación).",
+      "acceptance_criteria": [
+        "Descarga NASA POWER diaria sin credenciales para el AOI Kumasi (regional o por punto) con procedencia registrada (URL, fecha, variables, elevación)",
+        "ET0 FAO-56 Penman-Monteith calculada con Tmax/Tmin/Tdew/RH/viento 2m/radiación reales y comparada con la ET0 Open-Meteo de HYDRO-003 (sesgo/RMSE reportados)",
+        "Forcing diario (P, ET0) enchufable en el balance de hydrology.py sin romper su API ni tests de HYDRO-002/003",
+        "Tests offline con fixture registrada (sin red en la suite) y skip si faltan datos",
+        "Limitaciones escritas: resolución MERRA-2 ~0,5° no es observación por depresión y GWET es salida de modelo, no target"
+      ],
+      "status": "done",
+      "depends_on": [
+        "HYDRO-003"
+      ],
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     }
   ]
 }
