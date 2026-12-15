@@ -1147,3 +1147,20 @@ reviewer aprobado mu.cert 0.90; tests/test_atlantic_gradient.py 15 passed; --rea
 ```
 
 </details>
+
+## CLIMATE-020 — Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana
+
+- **Cerrada:** 2026-12-16
+- **Verificación:** ./init.sh en verde · 939 passed, 30 skipped, 6 deselected, 27 warnings in 58.29s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/enso_flavors.py;tests/test_enso_flavors.py;docs/references/25-enso-flavors.md
+- **Decisiones:** No adoptar interacciones ni sabores EP/CP: ONI×ATL3 degrada forest/savanna, ONI×CANI degrada las 3 bandas, EP inestimable (n=2) y EP/CP extrapola en savanna (-1,0). Se mantiene ATL3+ONI agrupado donde bate a climatologia y climatologia en savanna. Reabrir con datos >2020 o ridge pre-registrado.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_enso_flavors.py 14 passed; --real reproduce doc25 al decimal (re-ejecutado por reviewer); sha256 CPC verificado en disco
+```
+
+</details>

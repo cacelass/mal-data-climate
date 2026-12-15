@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-15
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-16
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 65 done · 2 pending
+**Backlog:** 6 blocked · 66 done · 1 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -230,10 +230,10 @@ sub-píxel, resolución sub-5 km.
 | HYDRO-003 | done | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 | HYDRO-004 | done | Forcing ET0 diario real desde NASA POWER (sin credenciales) para el balance hídrico |
 | CLIMATE-019 | done | Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI |
-| CLIMATE-020 | pending | Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana |
+| CLIMATE-020 | done | Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana |
 | DATA-012 | pending | CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente |
 
-**Pendiente de cerrar:** CLIMATE-020, DATA-012
+**Pendiente de cerrar:** DATA-012
 
 ## Contratos de aceptación (Gherkin)
 
@@ -255,6 +255,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-017.feature` — Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada)
 - `CLIMATE-018.feature` — Validación EANI/CANI contra EOF y SST reales con decisión de gate
 - `CLIMATE-019.feature` — Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI
+- `CLIMATE-020.feature` — Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `DATA-011.feature` — Materializar los ficheros del manifest de datos con sha256 verificado
 - `EMB-001.feature` — Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial

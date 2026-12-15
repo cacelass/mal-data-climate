@@ -1486,12 +1486,15 @@
         "Modelos con interacción ONI×ATL3 y ONI×CANI más coeficientes EP/CP separados evaluados walk-forward por bandas con ΔCRPSS vs ATL3+ONI agrupado",
         "CRPSS estratificado por fase/sabor reportado tal cual y decisión de adopción escrita en docs/references/25-enso-flavors.md"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-018",
         "VAL-003"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-16"
     },
     {
       "id": "DATA-012",
