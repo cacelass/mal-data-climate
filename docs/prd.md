@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-14
+> Documento **generado** (`documentation update_prd`) desde el estado del proyecto: `references/00-objetivo.md`, `harness/featureslist.json` y `features/*.feature`. No lo edites a mano — se sobrescribe. Actualizado: 2026-12-15
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 3 blocked · 53 done
+**Backlog:** 3 blocked · 54 done · 8 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -215,6 +215,17 @@ sub-píxel, resolución sub-5 km.
 | ENS-001 | done | Predicciones 24m con incertidumbre ENSO: escenarios + propagación |
 | VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
+| DATA-011 | pending | Materializar los ficheros del manifest de datos con sha256 verificado |
+| INT-004 | pending | Alineación en vivo del contrato forcing_interannual con mal-core |
+| CLIMATE-014 | pending | Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento |
+| CLIMATE-015 | pending | Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma |
+| CLIMATE-016 | pending | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
+| OBS-001 | pending | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
+| EMB-001 | pending | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
+| KNOW-002 | pending | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
+| VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
+
+**Pendiente de cerrar:** DATA-011, INT-004, CLIMATE-014, CLIMATE-015, CLIMATE-016, OBS-001, EMB-001, KNOW-002
 
 ## Contratos de aceptación (Gherkin)
 
@@ -254,4 +265,5 @@ sub-píxel, resolución sub-5 km.
 - `QA-001.feature` — Batería de calidad en verde
 - `RES-001.feature` — Resolución espacial honesta: variables topográficas derivadas vs DEM raw
 - `VAL-002.feature` — Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada
+- `VAL-003.feature` — Hindcast real ejecutado y reportado: degradación a climatología si S<0.05
 

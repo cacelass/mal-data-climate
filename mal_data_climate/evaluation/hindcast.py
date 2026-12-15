@@ -62,6 +62,7 @@ __all__ = [
     "pit_gaussian",
     "pit_histogram_counts",
     "pit_histogram_fractions",
+    "rebuild_result",
     "run_demo",
     "run_hindcast",
     "season_for_month",
@@ -533,6 +534,24 @@ def _skill_entries(cases: Sequence[ForecastCase], *, group_by_season: bool, conf
             )
         )
     return tuple(entries)
+
+
+def rebuild_result(cases: Sequence[ForecastCase], config: HindcastConfig | None = None) -> HindcastResult:
+    """Reconstruye un :class:`HindcastResult` (skill, PIT) desde casos dados.
+
+    Permite filtrar casos (p. ej. objetivos imputados en datos reales, ver
+    ``real_data.filter_imputed_cases``) y recalcular las entradas agregadas
+    con la misma lógica que :func:`run_hindcast`, sin repetir la validación
+    de series ni reemitir pronósticos.
+    """
+    cfg = config if config is not None else HindcastConfig()
+    case_list = tuple(cases)
+    by_bh = _skill_entries(case_list, group_by_season=False, config=cfg)
+    by_bhs = _skill_entries(case_list, group_by_season=True, config=cfg)
+    counts = pit_histogram_counts([c.pit_model for c in case_list])
+    total = sum(counts)
+    fractions = tuple(c / total for c in counts) if total > 0 else tuple(0.0 for _ in counts)
+    return HindcastResult(cases=case_list, by_biome_horizon=by_bh, by_biome_horizon_season=by_bhs, pit_bin_counts=counts, pit_bin_fractions=fractions)
 
 
 # ---------------------------------------------------------------------------

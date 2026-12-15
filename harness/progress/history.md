@@ -943,3 +943,20 @@ refresh real success=true (8 papers descargados, 1 error PDF reportado); 19/19 f
 ```
 
 </details>
+
+## VAL-003 — Hindcast real ejecutado y reportado: degradación a climatología si S<0.05
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 755 passed, 31 skipped, 6 deselected, 27 warnings in 119.53s (0:01:59)
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/evaluation/real_data.py;mal_data_climate/evaluation/hindcast.py;tests/test_hindcast_real.py;models/baseline_metrics_real.json
+- **Decisiones:** Gate S: skill global -0,053 < 0.05 => se degrada a climatología para activación mensual hasta que EANI/SEAS5-BCSD demuestren S>0 (CLIMATE-014/015). VAL-001 sigue blocked hasta DATA-011 (2019-2024 + ERA5/DEM/GSW). Bandas de latitud como estratos, no biomas ecológicos.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.90; tests walk_forward+hindcast_real 29 passed; hashes CHIRPS 214/214 y ONI verificados por reviewer; skill real -0,0532 IC95 [-0.092,-0.008] reportado tal cual
+```
+
+</details>
