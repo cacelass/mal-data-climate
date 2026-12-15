@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 55 done · 9 pending
+**Backlog:** 5 blocked · 56 done · 8 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -219,7 +219,7 @@ sub-píxel, resolución sub-5 km.
 | INT-004 | blocked | Alineación en vivo del contrato forcing_interannual con mal-core |
 | CLIMATE-014 | blocked | Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento |
 | CLIMATE-015 | pending | Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma |
-| CLIMATE-016 | pending | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
+| CLIMATE-016 | done | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
 | OBS-001 | pending | Capa de observación Sentinel-1 por depresión con desacuerdo entre proxies |
 | EMB-001 | pending | Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial |
 | KNOW-002 | pending | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
@@ -229,7 +229,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-018 | pending | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | pending | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** DATA-011, CLIMATE-015, CLIMATE-016, OBS-001, EMB-001, KNOW-002, CLIMATE-017, CLIMATE-018, HYDRO-003
+**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, KNOW-002, CLIMATE-017, CLIMATE-018, HYDRO-003
 
 ## Contratos de aceptación (Gherkin)
 
@@ -247,6 +247,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-010.feature` — Índice de prioridad de depresiones
 - `CLIMATE-011.feature` — Escenarios what-if de calentamiento
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
+- `CLIMATE-016.feature` — Corrección de sesgo QM por bioma×mes de la activación antes que asimilación
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande

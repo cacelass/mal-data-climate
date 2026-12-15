@@ -977,3 +977,20 @@ reviewer aprobado mu.cert 0.90; tests/test_forcing_export.py 35 passed; busqueda
 ```
 
 </details>
+
+## CLIMATE-016 — Corrección de sesgo QM por bioma×mes de la activación antes que asimilación
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 59.16s
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/ml/qm_bc.py;tests/test_qm_bc.py;docs/references/17-qm-bc.md
+- **Decisiones:** Orden Tanguy 2025: QM-BC primero (fit solo-train por bioma×mes), PF solo si ΔCRPSS>=0.02 (no se cumple: -0.2729, se queda BC). Guarda anti-colapso ESS/<20 partículas sin tocar particle_filter. Fixture sintética etiquetada.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_qm_bc.py 18 passed; ΔCRPSS BC +0.1844 (36/36 estratos), ΔCRPSS PF vs BC -0.2729 => pf_justified=False en código
+```
+
+</details>
