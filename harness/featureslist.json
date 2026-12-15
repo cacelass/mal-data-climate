@@ -1366,13 +1366,16 @@
         "Sonda WDCC reproducible en el módulo que documenta el login requerido (sin credenciales no hay descarga real y se dice tal cual)",
         "Interfaz acepta arrays BCSD reales (miembros×leads×celdas) sin cambios de código cuando haya acceso"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "CLIMATE-007",
         "ENS-001",
         "VAL-002"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-15",
+      "review_rounds": 0,
+      "closed": "2026-12-15"
     },
     {
       "id": "CLIMATE-018",

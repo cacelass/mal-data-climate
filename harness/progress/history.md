@@ -994,3 +994,20 @@ reviewer aprobado mu.cert 0.85; tests/test_qm_bc.py 18 passed; ΔCRPSS BC +0.184
 ```
 
 </details>
+
+## CLIMATE-017 — Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada)
+
+- **Cerrada:** 2026-12-15
+- **Verificación:** ./init.sh en verde · 882 passed, 30 skipped, 6 deselected, 27 warnings in 58.81s
+- **Revisión:** aprobado · μ.cert 0.90
+- **Cambios:** mal_data_climate/ml/seas5_bcsd.py;tests/test_seas5_bcsd.py;docs/references/19-seas5-bcsd.md
+- **Decisiones:** Enmienda: pipeline+fixture+sonda (WDCC exige login, sin descarga real posible). Fusión BCSD 0-6m + Markov×ENSO 7-24m, λ OOS por bioma, gate degrada por bioma×lead también en activación. Ingesta real queda como follow-up con credenciales WDCC.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.90 (enmienda de CLIMATE-015); tests/test_seas5_bcsd.py 24 passed; CRPSS precipitación y activación recomputados por reviewer; sonda WDCC login verificada
+```
+
+</details>

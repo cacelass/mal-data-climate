@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 5 blocked · 56 done · 8 pending
+**Backlog:** 5 blocked · 57 done · 7 pending
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -225,11 +225,11 @@ sub-píxel, resolución sub-5 km.
 | KNOW-002 | pending | Refresh de topics de dominio del corpus y fuentes fundacionales superadas |
 | VAL-003 | done | Hindcast real ejecutado y reportado: degradación a climatología si S<0.05 |
 | INT-005 | done | Verificación documental de alineación con mal-core: ausencia, diff y propuesta |
-| CLIMATE-017 | pending | Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada) |
+| CLIMATE-017 | done | Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada) |
 | CLIMATE-018 | pending | Validación EANI/CANI contra EOF y SST reales con decisión de gate |
 | HYDRO-003 | pending | Calibración hidrológica contra proxy mensual GSW con suelo y ET0 reales |
 
-**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, KNOW-002, CLIMATE-017, CLIMATE-018, HYDRO-003
+**Pendiente de cerrar:** DATA-011, CLIMATE-015, OBS-001, EMB-001, KNOW-002, CLIMATE-018, HYDRO-003
 
 ## Contratos de aceptación (Gherkin)
 
@@ -248,6 +248,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-011.feature` — Escenarios what-if de calentamiento
 - `CLIMATE-012.feature` — GEV en máximos de racha húmeda
 - `CLIMATE-016.feature` — Corrección de sesgo QM por bioma×mes de la activación antes que asimilación
+- `CLIMATE-017.feature` — Pipeline SEAS5-BCSD + fusión por bioma con sonda WDCC (fixture etiquetada)
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande
