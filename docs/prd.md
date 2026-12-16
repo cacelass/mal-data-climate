@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 66 done · 1 pending
+**Backlog:** 6 blocked · 67 done
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -231,9 +231,7 @@ sub-píxel, resolución sub-5 km.
 | HYDRO-004 | done | Forcing ET0 diario real desde NASA POWER (sin credenciales) para el balance hídrico |
 | CLIMATE-019 | done | Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI |
 | CLIMATE-020 | done | Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana |
-| DATA-012 | pending | CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente |
-
-**Pendiente de cerrar:** DATA-012
+| DATA-012 | done | CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente |
 
 ## Contratos de aceptación (Gherkin)
 
@@ -258,6 +256,7 @@ sub-píxel, resolución sub-5 km.
 - `CLIMATE-020.feature` — Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana
 - `DATA-010.feature` — Spike OLMoEarth v1.3 como proveedor unico de embeddings estaticos
 - `DATA-011.feature` — Materializar los ficheros del manifest de datos con sha256 verificado
+- `DATA-012.feature` — CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente
 - `EMB-001.feature` — Piloto embeddings fundacionales con lectura real, stats-pooling y split espacial
 - `ENS-001.feature` — Predicciones 24m con incertidumbre ENSO: escenarios + propagación
 - `GLOBAL-004.feature` — Bucle de exploracion por punto: semilla, pull, piso, evalua, expande

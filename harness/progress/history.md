@@ -1164,3 +1164,20 @@ reviewer aprobado mu.cert 0.85; tests/test_enso_flavors.py 14 passed; --real rep
 ```
 
 </details>
+
+## DATA-012 — CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente
+
+- **Cerrada:** 2026-12-16
+- **Verificación:** ./init.sh en verde · 939 passed, 30 skipped, 6 deselected, 27 warnings in 71.61s (0:01:11)
+- **Revisión:** aprobado · μ.cert 0.85
+- **Cambios:** mal_data_climate/data/download/chirps_v3.py;tests/test_chirps_v3.py;docs/references/26-chirps-v3.md
+- **Decisiones:** v3 adoptado como producto de datos (sucesora obligada, v2 cesa dic-2026) sin declarar skill superior: coastal empeora (-0,0461 vs +0,0875), forest mejora (+0,3112), savanna mejora pero sigue negativa; hindcast general negativo en ambas versiones => climatologia. Prohibido mezclar versiones en una misma serie. Sin gauges: consistencia interna, no validacion absoluta.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.85; tests/test_chirps_v3.py 15 passed; 516/516 hashes del manifest verificados en disco por reviewer; volumen 28.962.048 B <= presupuesto
+```
+
+</details>

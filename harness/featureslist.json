@@ -1506,13 +1506,16 @@
         "Comparación v2-vs-v3 por banda×mes: sesgo % medio, ratio de std, correlación de anomalías JJAS y hit-rate de terciles, sin gauges (consistencia interna, no validación absoluta)",
         "Incumbente MJ→JJAS (ATL3+ONI) re-ejecutado sobre predictando v3 con ranking de modelos re-derivado y decisión escrita en docs/references/26-chirps-v3.md"
       ],
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "DATA-011",
         "VAL-003",
         "CAT-001"
       ],
-      "touched_files": []
+      "touched_files": [],
+      "started": "2026-12-16",
+      "review_rounds": 0,
+      "closed": "2026-12-16"
     }
   ]
 }
