@@ -78,7 +78,7 @@ from pathlib import Path
 import numpy as np
 
 from mal_data_climate.evaluation.hindcast import crps_gaussian, crps_skill
-from mal_data_climate.ml.eani_cani import compute_atlantic_nino_indices, load_oistt_monthly, seasonal_mean
+from mal_data_climate.ml.eani_cani import compute_atlantic_nino_indices, default_oistt_path, load_oistt_monthly, seasonal_mean
 
 # ---------------------------------------------------------------------------
 # Constantes CPC y del criterio
@@ -966,7 +966,7 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
     from mal_data_climate.evaluation.real_data import align_enso, default_cache_dir, load_real_precip
 
     root = Path(__file__).resolve().parents[2]
-    sst_file = sst_path if sst_path is not None else root / "data" / "raw" / "sst" / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2020.nc"
+    sst_file = sst_path if sst_path is not None else default_oistt_path(root)
     oni_file = oni_csv if oni_csv is not None else root / "data" / "raw" / "enso" / "oni.csv"
     cpc_file = cpc_path if cpc_path is not None else root / "data" / "raw" / "enso" / CPC_DEFAULT_FILENAME
     cache = cache_dir if cache_dir is not None else default_cache_dir()
@@ -982,7 +982,7 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
     sst_data = load_oistt_monthly(sst_file)
     cpc = load_ersst_nino(cpc_file)
     nino12_monthly, nino4_monthly = _align_cpc_to_sst(cpc, sst_data.years, sst_data.months)
-    precip = load_real_precip(cache, start="2000-01-01", end="2020-12-01")
+    precip = load_real_precip(cache, start="2000-01-01", end=f"{int(sst_data.years.max())}-12-01")
     oni_frame = pd.read_csv(oni_file)
     sst_dates = pd.to_datetime({"year": sst_data.years, "month": sst_data.months, "day": np.ones(sst_data.years.size, dtype=int)})
     oni_monthly = align_enso(oni_frame, sst_dates)
@@ -1012,7 +1012,7 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
         f"ONI: {oni_file.name} sha256={sha256_file(oni_file)} ; SST: {sst_file.name} "
         f"meses={sst_data.sst.shape[0]} anios={int(sst_data.years.min())}-{int(sst_data.years.max())}"
     )
-    print(f"Precipitacion CHIRPS 2000-01..2020-12 (cache, hasta fin de la SST); meses ausentes en cache: {list(precip.missing_months)}")
+    print(f"Precipitacion CHIRPS 2000-01..{int(sst_data.years.max())}-12 (cache, hasta fin de la SST); meses ausentes en cache: {list(precip.missing_months)}")
     first = next(iter(results.values()))
     classifications = compute_djf_classifications(
         [int(y) for y in first.years.tolist()],

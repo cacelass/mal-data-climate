@@ -530,6 +530,43 @@ def test_real_oistt_monthly_loads() -> None:
     assert data.months[:12].tolist() == list(range(1, 13))
 
 
+def test_latest_oistt_file_prefers_longest_period(tmp_path: Path) -> None:
+    from mal_data_climate.ml.eani_cani import default_oistt_path, latest_oistt_file
+
+    sst_dir = tmp_path / "data" / "raw" / "sst"
+    sst_dir.mkdir(parents=True)
+    assert latest_oistt_file(sst_dir) is None
+    old = sst_dir / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2020.nc"
+    new = sst_dir / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2024.nc"
+    other = sst_dir / "otro_producto.nc"
+    for item in (old, new, other):
+        item.write_bytes(b"")
+    assert latest_oistt_file(sst_dir) == new
+    assert default_oistt_path(tmp_path) == new
+    new.unlink()
+    assert default_oistt_path(tmp_path) == old  # compatibilidad con el fichero antiguo
+
+
+_EXTENDED_SST_PATH = _REPO_ROOT / "data" / "raw" / "sst" / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2024.nc"
+requires_real_extended = pytest.mark.skipif(
+    not _EXTENDED_SST_PATH.is_file(),
+    reason="SST OISST extendida a 2024 ausente en data/raw/sst/",
+)
+
+
+@requires_real_extended
+def test_real_extended_oistt_loads_through_2024() -> None:
+    from mal_data_climate.ml.eani_cani import default_oistt_path
+
+    data = load_oistt_monthly(_EXTENDED_SST_PATH)
+    assert data.sst.shape == (516, 81, 241)
+    assert int(data.years.min()) == 1982
+    assert int(data.years.max()) == 2024
+    assert float(np.isfinite(data.sst).mean()) > 0.5
+    # El defecto del loader usa el subset más reciente sin pasar ruta.
+    assert default_oistt_path() == _EXTENDED_SST_PATH
+
+
 @requires_real
 def test_real_eof_proxy_correlations_are_finite() -> None:
     # Sin umbral de correlación afirmado: el valor observado se reporta en

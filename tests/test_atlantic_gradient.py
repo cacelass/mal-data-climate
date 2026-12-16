@@ -4,6 +4,7 @@ Offline: todo sintético etiquetado; los tests con datos reales locales se
 saltan si faltan los ficheros en ``data/raw/``.
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -277,16 +278,20 @@ def test_real_sst_provenance_and_box_series() -> None:
     from mal_data_climate.ml.atlantic_gradient import default_sst_path
     from mal_data_climate.ml.eani_cani import load_oistt_monthly
 
-    assert default_sst_path(ROOT) == SST_FILE
-    prov = load_sst_provenance(SST_FILE)
-    assert prov.get("file") == SST_FILE.name
+    # El defecto es el subset más reciente (1982-2024 si está descargado;
+    # 1982-2020 en instalaciones con solo el antiguo).
+    newest = default_sst_path(ROOT)
+    assert newest.is_file()
+    assert newest.parent == SST_FILE.parent
+    prov = load_sst_provenance(newest)
+    assert prov.get("file") == newest.name
     subset = prov.get("subset")
     assert isinstance(subset, dict)
     assert subset.get("lat_south") == -10 and subset.get("lat_north") == 10
 
-    data = load_oistt_monthly(SST_FILE)
+    data = load_oistt_monthly(newest)
     assert int(data.years.min()) == 1982
-    assert int(data.years.max()) == 2020
+    assert int(data.years.max()) >= 2020
     box = make_box_monthly_series(data.sst, data.latitudes, data.longitudes, data.months, data.years)
     assert np.all(np.isfinite(box.north))
     assert np.all(np.isfinite(box.south))
@@ -296,3 +301,28 @@ def test_real_sst_provenance_and_box_series() -> None:
     assert np.isfinite(rows[2020].g_djf)
     assert np.isfinite(rows[2020].g_mam)
     assert np.isfinite(rows[2020].atl3_mj)
+
+
+def test_default_sst_path_prefers_latest_subset(tmp_path: Path) -> None:
+    sst_dir = tmp_path / "data" / "raw" / "sst"
+    sst_dir.mkdir(parents=True)
+    old = sst_dir / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2020.nc"
+    new = sst_dir / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2024.nc"
+    old.write_bytes(b"old")
+    new.write_bytes(b"new")
+    from mal_data_climate.ml.atlantic_gradient import default_sst_path
+
+    assert default_sst_path(tmp_path) == new
+    new.unlink()
+    assert default_sst_path(tmp_path) == old  # compatibilidad con el fichero antiguo
+
+
+def test_load_sst_provenance_prefers_per_file_sidecar(tmp_path: Path) -> None:
+    old = tmp_path / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2020.nc"
+    new = tmp_path / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2024.nc"
+    old.write_bytes(b"")
+    new.write_bytes(b"")
+    (tmp_path / "oisst_provenance.json").write_text(json.dumps({"file": old.name, "sha256": "old"}), encoding="utf-8")
+    (tmp_path / (new.stem + ".provenance.json")).write_text(json.dumps({"file": new.name, "sha256": "new"}), encoding="utf-8")
+    assert load_sst_provenance(old)["sha256"] == "old"
+    assert load_sst_provenance(new)["sha256"] == "new"

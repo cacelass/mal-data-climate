@@ -11,6 +11,8 @@ lluvia JJAS mensual de Ghana por bandas. Código:
 `mal_data_climate/ml/atlantic_gradient.py`. Tests:
 `tests/test_atlantic_gradient.py` (offline; con datos locales, 15 verdes).
 
+> Re-ejecución con la SST observada ampliada a 2024 (mismos modelos y gate): ver [28](28-sst-2024-reevaluacion.md). Ningún candidato se adopta tampoco con la ventana ampliada.
+
 ## Etiqueta obligada del índice
 
 El gradiente calculado aquí es un **proxy truncado (no AMM/SSTID

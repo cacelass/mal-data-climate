@@ -4,6 +4,8 @@ Módulo: `mal_data_climate/ml/eani_cani.py` ·
 Demo: `python -m mal_data_climate.ml.eani_cani --demo` (sintética, etiquetada) ·
 Validación real: `python -m mal_data_climate.ml.eani_cani --real` (OISST + CHIRPS + ONI locales, sin red)
 
+> Re-ejecución con la SST observada ampliada a 2024 (mismos gates y umbrales): ver [28](28-sst-2024-reevaluacion.md). La conclusión de este documento no cambia.
+
 ## Base científica
 
 Xing et al. (2024), *npj Climate and Atmospheric Science* 7:214

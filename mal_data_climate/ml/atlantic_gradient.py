@@ -68,7 +68,7 @@ import pandas as pd
 
 from mal_data_climate.evaluation.hindcast import crps_gaussian, crps_skill
 from mal_data_climate.evaluation.real_data import align_enso, default_cache_dir, load_real_precip
-from mal_data_climate.ml.eani_cani import ATL3_BOX, SSTBox, box_mean_anomaly, load_oistt_monthly
+from mal_data_climate.ml.eani_cani import ATL3_BOX, SSTBox, box_mean_anomaly, latest_oistt_file, load_oistt_monthly
 
 __all__ = [
     "ATL3_BOX",
@@ -828,8 +828,17 @@ def make_synthetic_gradient_fixture(
 
 
 def default_sst_path(root: Path) -> Path:
-    """SST OISST local por defecto: la que declara el sidecar de procedencia."""
+    """SST OISST local por defecto: el subset más reciente de ``data/raw/sst/``.
+
+    El periodo se amplía dejando un subset más largo en el directorio (el
+    de año final mayor manda); si no hay ninguno se cae al fichero
+    declarado por el sidecar de procedencia o al nombre histórico
+    1982-2020, como antes.
+    """
     sst_dir = root / "data" / "raw" / "sst"
+    latest = latest_oistt_file(sst_dir)
+    if latest is not None:
+        return latest
     sidecar = sst_dir / _PROVENANCE_NAME
     if sidecar.is_file():
         try:
@@ -849,18 +858,27 @@ def default_sst_path(root: Path) -> Path:
 
 
 def load_sst_provenance(sst_path: Path) -> dict[str, object]:
-    """Lee el sidecar ``oisst_provenance.json`` junto a la SST ({} si no existe)."""
-    sidecar = Path(sst_path).resolve().parent / _PROVENANCE_NAME
-    if not sidecar.is_file():
-        return {}
-    try:
-        payload = json.loads(sidecar.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise ValueError(f"load_sst_provenance: sidecar ilegible {sidecar}: {exc}") from exc
-    if not isinstance(payload, dict):
-        raise ValueError(f"load_sst_provenance: el sidecar {sidecar} no es un objeto JSON")
-    result: dict[str, object] = payload
-    return result
+    """Lee el sidecar de procedencia de la SST ({} si no existe).
+
+    Prioriza el sidecar específico del fichero
+    (``<nombre-del-nc>.provenance.json``, p. ej. el del subset ampliado a
+    2024) y cae al histórico ``oisst_provenance.json`` del subset
+    1982-2020.
+    """
+    target = Path(sst_path).resolve()
+    candidates = (target.with_name(target.stem + ".provenance.json"), target.parent / _PROVENANCE_NAME)
+    for sidecar in candidates:
+        if not sidecar.is_file():
+            continue
+        try:
+            payload = json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"load_sst_provenance: sidecar ilegible {sidecar}: {exc}") from exc
+        if not isinstance(payload, dict):
+            raise ValueError(f"load_sst_provenance: el sidecar {sidecar} no es un objeto JSON")
+        result: dict[str, object] = payload
+        return result
+    return {}
 
 
 def _print_results_table(results: Mapping[str, BandGradientResult]) -> None:
@@ -897,9 +915,11 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
     data = load_oistt_monthly(sst_file)
     first_year = int(data.years.min())
     last_year = int(data.years.max())
-    test_end = min(2020, last_year)
+    # Ventana de test ampliada al periodo SST observado (hasta 2024): es la
+    # condición de reapertura. El gate y sus umbrales no cambian.
+    test_end = min(2024, last_year)
     if test_end < 2001:
-        raise ValueError(f"--real: la SST local cubre {first_year}-{last_year}; no hay test 2001-2020 evaluable")
+        raise ValueError(f"--real: la SST local cubre {first_year}-{last_year}; no hay test 2001-2024 evaluable")
 
     precip = load_real_precip(cache, start=f"{first_year}-01-01", end=f"{test_end}-12-01")
     frame = pd.read_csv(oni_file)
@@ -937,9 +957,10 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
             res = results[band]
             print(f"[{band}] test={int(res.test_years[0])}-{int(res.test_years[-1])} n_test={res.test_years.size} años={res.test_years.tolist()}")
     _print_results_table(results)
+    n_test = int(next(iter(results.values())).test_years.size)
     print(
-        "\nLimitación: n_test=20 años por banda como máximo y predictores MJ/G correlacionados entre sí; "
-        "la ventana SST acaba en 2020 aunque CHIRPS llegue a 2024."
+        f"\nLimitación: n_test={n_test} años por banda y predictores MJ/G correlacionados entre sí; "
+        "el gate pre-registrado no cambia al ampliar la ventana."
     )
     return 0
 

@@ -4,6 +4,8 @@ Módulo: `mal_data_climate/ml/enso_flavors.py` ·
 Demo: `python -m mal_data_climate.ml.enso_flavors --demo` (sintética, etiquetada) ·
 Validación real: `python -m mal_data_climate.ml.enso_flavors --real` (CPC + OISST + CHIRPS + ONI locales, sin red salvo `--refresh-cpc`)
 
+> Re-ejecución con la SST observada ampliada a 2024 (mismos modelos y shrinkage): ver [28](28-sst-2024-reevaluacion.md). EP sigue con n=2: no hay estimación EP nueva y la conclusión no cambia.
+
 ## Base científica
 
 Cai et al. (2025), *Nature Reviews Earth & Environmental Sciences* 6:503–520

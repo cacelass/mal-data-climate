@@ -50,6 +50,7 @@ CRPS gaussiano de ``mal_data_climate/evaluation/hindcast.py``.
 from __future__ import annotations
 
 import argparse
+import re
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -1038,20 +1039,63 @@ class MonthlySST:
     years: np.ndarray
 
 
-def load_oistt_monthly(path: Path | str) -> MonthlySST:
+#: Directorio local de la SST OISST (fuera de git), relativo a la raíz del repo.
+_OISST_REL_DIR = Path("data") / "raw" / "sst"
+
+#: Patrón de nombres de los subsets OISST guardados localmente.
+_OISST_GLOB = "oisst_v21_monthly_atlantic_*.nc"
+
+#: Nombre histórico del subset 1982-2020 (compatibilidad si no hay otros).
+_LEGACY_OISST_NAME = "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2020.nc"
+
+
+def _oistt_end_year(path: Path) -> int:
+    """Año final del rango ``AAAA-BBBB`` del nombre; −1 si no es parseable."""
+    match = re.search(r"_(\d{4})-(\d{4})\.nc$", path.name)
+    return int(match.group(2)) if match else -1
+
+
+def latest_oistt_file(sst_dir: Path | str) -> Path | None:
+    """Subset OISST más reciente de ``sst_dir`` (por año final del nombre).
+
+    ``..._1982-2024.nc`` gana a ``..._1982-2020.nc``: ampliar el periodo es
+    dejar un subset más largo en el directorio. Nombres sin rango
+    parseable quedan detrás. Devuelve ``None`` si no hay ningún ``.nc``.
+    """
+    candidates = sorted(Path(sst_dir).glob(_OISST_GLOB))
+    if not candidates:
+        return None
+    return max(candidates, key=lambda p: (_oistt_end_year(p), p.name))
+
+
+def default_oistt_path(root: Path | str | None = None) -> Path:
+    """Ruta OISST por defecto: el subset más reciente de ``data/raw/sst/``.
+
+    Sin subsets en el directorio devuelve el nombre histórico 1982-2020
+    (compatibilidad con instalaciones que solo tienen el fichero antiguo).
+    """
+    base = Path(__file__).resolve().parents[2] if root is None else Path(root)
+    sst_dir = base / _OISST_REL_DIR
+    latest = latest_oistt_file(sst_dir)
+    return latest if latest is not None else sst_dir / _LEGACY_OISST_NAME
+
+
+def load_oistt_monthly(path: Path | str | None = None) -> MonthlySST:
     """Lee un NetCDF mensual OISST (variable ``sst``, dims time/lat/lon).
 
-    Acepta el subset NCSS de PSL o el fichero global. Los rellenos de
-    tierra quedan NaN (decodificación CF de xarray) y cualquier valor
-    fuera de [-5, 50] °C (rellenos sin decodificar) también se vuelve
-    NaN: la validación de rangos de la variable es [-3, 45]. Las
-    longitudes se conservan tal cual vengan (0..360 en OISST); las cajas
-    ya normalizan al comparar. ``xarray`` se importa tarde para que la
-    maquinaria sintética no dependa de él.
+    Acepta el subset NCSS de PSL o el fichero global; ``path=None`` usa el
+    subset más reciente de ``data/raw/sst/`` (:func:`default_oistt_path`),
+    de modo que un fichero ampliado (p. ej. hasta 2024) se usa sin tocar
+    código. Los rellenos de tierra quedan NaN (decodificación CF de
+    xarray) y cualquier valor fuera de [-5, 50] °C (rellenos sin
+    decodificar) también se vuelve NaN: la validación de rangos de la
+    variable es [-3, 45]. Las longitudes se conservan tal cual vengan
+    (0..360 en OISST); las cajas ya normalizan al comparar. ``xarray`` se
+    importa tarde para que la maquinaria sintética no dependa de él.
     """
     import xarray as xr
 
-    target = Path(path)
+    target = Path(path) if path is not None else default_oistt_path()
     if not target.is_file():
         raise FileNotFoundError(f"load_oistt_monthly: no existe el fichero SST: {target}")
     with xr.open_dataset(target) as ds:
@@ -1249,7 +1293,7 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
     from mal_data_climate.evaluation.real_data import align_enso, default_cache_dir, load_real_precip
 
     root = Path(__file__).resolve().parents[2]
-    sst_file = sst_path if sst_path is not None else root / "data" / "raw" / "sst" / "oisst_v21_monthly_atlantic_40W20E_10S10N_1982-2020.nc"
+    sst_file = sst_path if sst_path is not None else default_oistt_path(root)
     oni_file = oni_csv if oni_csv is not None else root / "data" / "raw" / "enso" / "oni.csv"
     cache = cache_dir if cache_dir is not None else default_cache_dir()
     for required in (sst_file, oni_file):
@@ -1283,7 +1327,7 @@ def _run_real(sst_path: Path | None, cache_dir: Path | None, oni_csv: Path | Non
         _, eof_mj = seasonal_mean(eof_series, months_sel, years_sel, _MJ_MONTHS)
         print(f"  {label} proxy-vs-EOF MJ:     r={_corr(proxy_mj, eof_mj):+.4f} (n={years_sel.max() - years_sel.min() + 1} anios)")
 
-    precip = load_real_precip(cache, start="2000-01-01", end="2018-03-01")
+    precip = load_real_precip(cache, start="2000-01-01", end=f"{int(data.years.max())}-12-01")
     frame = pd.read_csv(oni_file)
     sst_dates = pd.to_datetime({"year": data.years, "month": data.months, "day": np.ones(data.years.size, dtype=int)})
     oni_monthly = align_enso(frame, sst_dates)
