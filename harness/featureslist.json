@@ -1189,14 +1189,15 @@
         "Roundtrip de integración: mal-core (o un lector suyo real) lee el parquet generado sin errores",
         "Contrato actualizado en docs/integration_contract.md con la versión alineada"
       ],
-      "status": "blocked",
+      "status": "done",
       "depends_on": [
         "INT-003",
         "INT-001"
       ],
       "touched_files": [],
-      "review_rounds": 1,
-      "blocked_reason": "Sin contraparte en mal-core: no existe schema/lector de forcing_interannual (verificado 2026-12-15, 171 ficheros, 0 hits). INT-003 quedo unilateral. La adopcion real (schema+pyarrow+lector+tests en mal-core) es trabajo en el repo MalariaSentinel; la propuesta esta en docs/references/18-int004-alineacion.md. El cierre documental de esta verificacion va en INT-005."
+      "review_rounds": 0,
+      "started": "2026-12-16",
+      "closed": "2026-12-16"
     },
     {
       "id": "CLIMATE-014",

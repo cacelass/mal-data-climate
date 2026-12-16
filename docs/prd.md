@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 68 done
+**Backlog:** 5 blocked · 69 done
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -216,7 +216,7 @@ sub-píxel, resolución sub-5 km.
 | VAL-002 | done | Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada |
 | HYDRO-002 | done | Modelo hidrológico ejecutable listo para calibrar con datos reales |
 | DATA-011 | done | Materializar los ficheros del manifest de datos con sha256 verificado |
-| INT-004 | blocked | Alineación en vivo del contrato forcing_interannual con mal-core |
+| INT-004 | done | Alineación en vivo del contrato forcing_interannual con mal-core |
 | CLIMATE-014 | blocked | Sam Niño atlántico dividido EANI/CANI y barrera primaveral en el condicionamiento |
 | CLIMATE-015 | blocked | Miembro SEAS5-BCSD (0-6 meses) fusionado con Markov×ENSO por bioma |
 | CLIMATE-016 | done | Corrección de sesgo QM por bioma×mes de la activación antes que asimilación |
@@ -273,6 +273,7 @@ sub-píxel, resolución sub-5 km.
 - `HYDRO-004.feature` — Forcing ET0 diario real desde NASA POWER (sin credenciales) para el balance hídrico
 - `INT-002.feature` — CHIRPS diario: leer el COG por ventana en vez del tif.gz completo
 - `INT-003.feature` — Contrato forcing_interannual.parquet v1.0 para MalariaSentinel/mal-core
+- `INT-004.feature` — Alineación en vivo del contrato forcing_interannual con mal-core
 - `INT-005.feature` — Verificación documental de alineación con mal-core: ausencia, diff y propuesta
 - `KNOW-001.feature` — Corpus de conocimiento al día
 - `KNOW-002.feature` — Refresh de topics de dominio del corpus y fuentes fundacionales superadas

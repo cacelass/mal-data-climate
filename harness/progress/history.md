@@ -1198,3 +1198,20 @@ reviewer aprobado mu.cert 0.95; tests/test_real_split.py 15 passed; CLI real rep
 ```
 
 </details>
+
+## INT-004 — Alineación en vivo del contrato forcing_interannual con mal-core
+
+- **Cerrada:** 2026-12-16
+- **Verificación:** ./init.sh en verde · 958 passed, 30 skipped, 6 deselected, 27 warnings in 73.00s (0:01:12)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** docs/integration_contract.md;mal-core/src/mal_core/schemas/forcing_interannual.py;mal-core/src/mal_core/schemas/monthly_to_daily.py;mal-core/tests/test_forcing_interannual.py;mal-core/tests/test_monthly_to_daily.py
+- **Decisiones:** mal-core adopto el schema v1.0 con lector estricto y adaptacion mensual->diaria separada del ABM. pyarrow via mal-commonlib (no bloqueante). Sin bump.
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer ronda 2 aprobado mu.cert 0.95; mal-core tests 48 passed; roundtrip diff=0 campos y 12 metadatos; schema diff=0 sin bump
+```
+
+</details>
