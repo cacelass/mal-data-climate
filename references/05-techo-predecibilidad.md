@@ -8,7 +8,14 @@ Gate pre-registrado: 2024-10-29 (CLIMATE-003)
 
 == Umbrales de decision ==
 
-S = (RMSE_climatologia - RMSE_best_baseline) / RMSE_climatologia
+S = 1 - (CRPS_modelo / CRPS_climatologia)
+
+Nota (2026-12-16): la definicion original usaba RMSE
+(S = (RMSE_climatologia - RMSE_best_baseline) / RMSE_climatologia), lo que
+era inconsistente con la metrica del objetivo (CRPS, references/00-objetivo.md)
+y con la implementacion del hindcast (evaluation/hindcast.py calcula CRPS).
+Con RMSE los umbrales eran S < 0.05 replantear / 0.05-0.12 modesto / 0.12-0.30
+sano / >= 0.30 alto. Se mantienen los umbrales, unificados sobre CRPS.
 
 Si S < 0.05: replantear (el techo es demasiado bajo)
 Si 0.05 <= S < 0.12: util pero modesto (vale la pena pero con limites)
