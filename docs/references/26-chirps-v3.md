@@ -196,7 +196,7 @@ donde el sesgo relativo es ruido. La media global de las tres bandas pasa
 de 104,1 a 113,4 mm/mes (+8,9 %), coherente con el +9,4 % del paper
 (77,6 vs 70,9 mm/mes). El ratio de std es > 1 en la mayoría de celdas
 (varianza también mayor), y se dispara en los meses secos (ene/dic:
-1,7–3,9): ahí la señal es débil y el cociente inestable.
+1,3–3,9): ahí la señal es débil y el cociente inestable.
 
 Resumen JJAS por banda:
 
