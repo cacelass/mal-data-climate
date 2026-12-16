@@ -155,7 +155,7 @@ sub-píxel, resolución sub-5 km.
 
 ## Alcance
 
-**Backlog:** 6 blocked · 67 done
+**Backlog:** 6 blocked · 68 done
 
 | Feature | Estado | Título |
 |---------|--------|--------|
@@ -232,6 +232,7 @@ sub-píxel, resolución sub-5 km.
 | CLIMATE-019 | done | Gradiente atlántico invernal y asimetría ENSO contra el incumbente ATL3+ONI |
 | CLIMATE-020 | done | Sabor ENSO EP/CP e interacción con el Atlántico Niño en la lluvia de Ghana |
 | DATA-012 | done | CHIRPS v3 en Ghana: loader por ventana, comparación v2-v3 y re-ejecución del incumbente |
+| VAL-004 | done | Hindcast con split literal 2000-2018/2019-2024 sobre CHIRPS+ENSO reales completos |
 
 ## Contratos de aceptación (Gherkin)
 
@@ -285,4 +286,5 @@ sub-píxel, resolución sub-5 km.
 - `RES-001.feature` — Resolución espacial honesta: variables topográficas derivadas vs DEM raw
 - `VAL-002.feature` — Pipeline hindcast walk-forward ejecutable con fixture sintética etiquetada
 - `VAL-003.feature` — Hindcast real ejecutado y reportado: degradación a climatología si S<0.05
+- `VAL-004.feature` — Hindcast con split literal 2000-2018/2019-2024 sobre CHIRPS+ENSO reales completos
 

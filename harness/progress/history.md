@@ -1181,3 +1181,20 @@ reviewer aprobado mu.cert 0.85; tests/test_chirps_v3.py 15 passed; 516/516 hashe
 ```
 
 </details>
+
+## VAL-004 — Hindcast con split literal 2000-2018/2019-2024 sobre CHIRPS+ENSO reales completos
+
+- **Cerrada:** 2026-12-16
+- **Verificación:** ./init.sh en verde · 954 passed, 30 skipped, 6 deselected, 27 warnings in 75.77s (0:01:15)
+- **Revisión:** aprobado · μ.cert 0.95
+- **Cambios:** mal_data_climate/evaluation/real_split.py;tests/test_real_split.py;docs/references/27-split-literal.md
+- **Decisiones:** Split literal ejecutado por fin (CHIRPS+ENSO reales completos tras DATA-011): S 2019-2024 = -0,1004 peor que -0,0532 de 2000-2018 => el gate se refuerza, se mantiene climatologia. Bandas latitudinales, ONI trimestral, PIT no uniforme. ERA5 es la unica pieza restante de VAL-001 (credenciales CDS del usuario).
+- **Pendiente:** _(nada)_
+
+<details><summary>Evidencia</summary>
+
+```
+reviewer aprobado mu.cert 0.95; tests/test_real_split.py 15 passed; CLI real reproduce el doc27 valor a valor (S=-0,1004, IC95 [-0,1257,-0,0662], n=255, savanna h24 -0,3029)
+```
+
+</details>

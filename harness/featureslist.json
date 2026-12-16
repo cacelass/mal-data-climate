@@ -1516,6 +1516,27 @@
       "started": "2026-12-16",
       "review_rounds": 0,
       "closed": "2026-12-16"
+    },
+    {
+      "id": "VAL-004",
+      "title": "Hindcast con split literal 2000-2018/2019-2024 sobre CHIRPS+ENSO reales completos",
+      "description": "Avance de VAL-001 (blocked solo por ERA5) gracias a DATA-011 (caché CHIRPS completa 1981-2024): ejecuta por fin el split literal del criterio original (train 2000-2018 / eval 2019-2024) con orígenes expanding anti-fuga, horizontes 1-24m, CRPS/skill/PIT/bootstrap. Resultado: S=-0,1004 (IC95 [-0,1257,-0,0662]), peor que los -0,053 de 2000-2018: refuerza la degradación a climatología. Contexto estático DEM/GSW leído por banda. ERA5 sigue pendiente de credenciales CDS.",
+      "acceptance_criteria": [
+        "Serie real 2000-2024 desde caché CHIRPS + ONI real sin huecos (0 imputados)",
+        "Split literal 228/72 meses con train < origin estricto y test anti-fuga",
+        "Hindcast por bandas con horizontes 1,3,6,12,24: CRPS/skill vs climatología, PIT y block bootstrap por años",
+        "Skill global 2019-2024 reportado tal cual (-0,1004) y comparado con VAL-003 (-0,0532), conclusion del gate sin cambio (climatologia)",
+        "Doc 27 con procedencia, split, tabla, ERA5 como unica pieza pendiente de VAL-001 y limitaciones"
+      ],
+      "status": "done",
+      "depends_on": [
+        "VAL-003",
+        "DATA-011"
+      ],
+      "touched_files": [],
+      "started": "2026-12-16",
+      "review_rounds": 0,
+      "closed": "2026-12-16"
     }
   ]
 }
