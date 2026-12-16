@@ -136,17 +136,31 @@ hermano `../mal-core` del workspace (sin referencias a
 `forcing_interannual`), así que el contrato se fijó desde el spec INT-003 /
 issue 07 y el mapa INT-001 (loaders, unidades y manifest de mal-commonlib).
 
-**INT-004 (2026-12-15) re-verificó la alineación en vivo, solo lectura en
-mal-core:** sigue sin existir contraparte — ni `schemas/`, ni
-`schema_version`, ni Parquet/pyarrow, ni los 10 nombres de campo del
-contrato (0 hits); el único «forcing» es el `DailyForcing` diario en
-memoria del ABM (`pool_hydrology.py`/`.hpp`), no un schema de fichero.
-Diff = sin contraparte que alinear, **sin cambio de contrato ni bump**:
-la evidencia completa, el diff contra ese vecino (p. ej. `precip_mm`
-mm/month ≠ `rain_mm` mm/day; `soil_moisture` ≠ `water_frac`) y el schema
-mínimo propuesto para mal-core están en
-`docs/references/18-int004-alineacion.md`. Hasta que mal-core exponga su
-schema/lector, el roundtrip `write_forcing`→`read_forcing` de este repo
-es la única prueba ejecutable del contrato. Si el schema de mal-core
-difiere cuando exista, se ajusta aquí con bump de versión según la
-política anterior, no en silencio.
+**INT-004 (2026-12-16) alineación consumada:** mal-core adoptó el contrato.
+La contraparte existe en `mal-core/src/mal_core/schemas/`:
+`forcing_interannual.py` (constantes `SCHEMA_VERSION="1.0"`, `FIELD_NAMES`
+de los 10 campos en el mismo orden, `REQUIRED_METADATA_KEYS` de las 12
+claves, `DEFAULT_UNITS`, validación estricta y lector
+`read_forcing_interannual`) y `monthly_to_daily.py` (adaptación
+mensual→diaria separada del contrato y documentada como aproximación; no
+entra en el camino del ABM, que sigue alimentándose del NetCDF diario).
+
+Verificación (reviewer de INT-004, 2026-12-16):
+- **Diff de schema = 0**: constantes del productor vs consumidor idénticas
+  (campos, orden, metadatos, unidades, versión `1.0`).
+- **Roundtrip real**: `write_forcing` (mal-data-climate) →
+  `read_forcing_interannual` (mal-core): diff de campos = 0 (solo la
+  cuantización float32 esperada) y diff de metadatos = 0 en las 12 claves;
+  la fila nodata se lee como `None`.
+- **Sin bump**: el contrato sigue en v1.0 porque no hubo diferencia.
+- Tests de mal-core: 48 passed (`test_forcing_interannual.py` +
+  `test_monthly_to_daily.py`).
+- `pyarrow` no es dependencia directa de mal-core, pero `mal-commonlib` ya
+  la requiere (`pyarrow>=15`), así que el lector la encuentra siempre; el
+  import es perezoso con error explicativo.
+
+La evidencia previa de la ausencia (2026-12-15), el diff contra
+`DailyForcing` del ABM y la propuesta original están en
+`docs/references/18-int004-alineacion.md`. Si el schema de mal-core
+cambia, se ajusta aquí con bump de versión según la política anterior, no
+en silencio.
